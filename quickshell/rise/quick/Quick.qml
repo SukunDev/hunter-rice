@@ -108,7 +108,7 @@ PanelWindow {
                         Row {
                             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             spacing: 14
-                            Round { icon: "\u{F0C27}"; onClicked: { root.close(); root.questsRequested(); } } // quest log
+                            Round { icon: "\u{F0BC1}"; onClicked: { root.close(); root.questsRequested(); } } // quest log (a scroll)
                             Round { icon: "\u{F0493}"; onClicked: { root.close(); root.settingsRequested(); } } // настройки; шеллы — в их SHELL
                             Round { icon: "\u{F0425}"; onClicked: { root.close(); root.powerRequested(); } }
                         }

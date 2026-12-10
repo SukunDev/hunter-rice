@@ -1,5 +1,7 @@
 # RISE · SUNBREAK
 
+![RISE · Sunbreak desktop](docs/screenshots/desktop.jpg)
+
 A **Monster Hunter Rise: Sunbreak** rice for Hyprland + Quickshell. Kamura's ink meets Elgado's gothic brass: midnight
 navy, moon silver, brass filigree, one Malzeno crimson for what is live, Lunagaron ice for gauges. Soft, rounded,
 flowing shapes; the sun-and-moon crest as the mark. Japanese appears only as decoration (seals, panel accents);
@@ -20,6 +22,18 @@ rice switch glyph       # back to glyph at any time
 **Login (SDDM):** `sddm/rise` — the Quest Paused look before any session: crest, Cinzel clock, a hunter picker
 (←/→), a brass-diamond password plate that turns qurio pink and shakes on failure, session chips (Tab), and
 Sleep / Reboot / Power off plates. Self-contained (SDDM can't read your home), with its own fonts and background.
+
+## Screenshots
+
+| | |
+|:---:|:---:|
+| ![Hunter's Kit](docs/screenshots/hunters-kit.jpg) **Hunter's Kit** — quick settings | ![Hunter Status](docs/screenshots/hunter-status.jpg) **Hunter Status** — dashboard |
+| ![Quest Board](docs/screenshots/quest-board.jpg) **Quest Board** — launcher | ![Camp](docs/screenshots/camp.jpg) **Camp** — power menu |
+| ![Options](docs/screenshots/options.jpg) **Options** — settings | ![Scenery](docs/screenshots/scenery.jpg) **Scenery** — wallpapers |
+| ![Quest Log](docs/screenshots/quest-log.jpg) **Quest Log** — quests & Hunter Rank | ![Quest Update](docs/screenshots/quest-update.jpg) **Quest Update** — notifications |
+| ![Rampage alert](docs/screenshots/rampage.jpg) **Rampage alert** | ![Quest Paused](docs/screenshots/lock.jpg) **Quest Paused** — lock screen |
+| ![Login](docs/screenshots/login.jpg) **Login** — SDDM | ![GRUB](docs/screenshots/grub.jpg) **Boot menu** — GRUB |
+| ![Plymouth](docs/screenshots/plymouth.jpg) **Boot splash** — Plymouth | |
 
 ## Surfaces
 
