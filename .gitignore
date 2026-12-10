@@ -1,0 +1,6 @@
+# editor / os noise
+*.swp
+*~
+.DS_Store
+# local scratch
+*.tmp

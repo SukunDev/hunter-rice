@@ -1,0 +1,8 @@
+{
+    "name": "SUNBREAK",
+    "tagline": "elgado night · brass · malzeno crimson",
+    "title": "Cinzel",
+    "text": "Zen Maru Gothic",
+    "bg": "#090B12", "surface": "#10131D", "line": "#5E4D2E", "fg": "#E8E4D8", "dim": "#8C91A7", "accent": "#C8233F",
+    "palette": ["#090B12", "#10131D", "#181C2A", "#272C3F", "#8C91A7", "#C3C9D6", "#E8E4D8", "#C9A35B", "#C8233F", "#7CC3E8"]
+}

@@ -1,0 +1,8 @@
+{
+    "name": "RISE",
+    "tagline": "sumi ink · washi · one vermilion",
+    "title": "Yuji Syuku",
+    "text": "Shippori Mincho B1",
+    "bg": "#0E0D0C", "surface": "#161412", "line": "#6E5A35", "fg": "#ECE4D2", "dim": "#9C9384", "accent": "#C93A26",
+    "palette": ["#0E0D0C", "#161412", "#34302A", "#9C9384", "#ECE4D2", "#C8A15A", "#C93A26", "#5FD0C2"]
+}
