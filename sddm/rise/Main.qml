@@ -42,11 +42,16 @@ Rectangle {
     property int si: Math.max(0, sessionModel.lastIndex)
     property bool failed: false
     property bool busy: false
-    readonly property string who: users.itemAt(ui)?.login ?? userModel.lastUser
-    readonly property string whoName: users.itemAt(ui)?.real || who
-    readonly property string whoIcon: users.itemAt(ui)?.icon ?? ""
+    // itemAt() is a call, not a property: a binding on it alone is evaluated once — before the Repeater has made its
+    // items — and never again, which left the login name empty. users.count changes as the items arrive, so it re-runs
+    readonly property var whoItem: users.count > 0 ? users.itemAt(Math.min(ui, users.count - 1)) : null
+    readonly property string who: whoItem?.login || userModel.lastUser || ""
+    readonly property string whoName: whoItem?.real || who
+    // sddm's stock silhouette reads as an empty dark disc here: no portrait → the initial in Cinzel instead
+    readonly property string whoIcon: (whoItem?.icon ?? "").includes("/sddm/faces/") ? "" : (whoItem?.icon ?? "")
     function login() {
         if (busy) return;
+        if (!who) { failed = true; shake.restart(); return; } // never hand PAM an empty name
         busy = true;
         failed = false;
         sddm.login(who, pwd.text, si);
@@ -127,7 +132,7 @@ Rectangle {
                 Image {
                     id: face
                     anchors { fill: parent; margins: 10 }
-                    source: root.whoIcon ? "file://" + root.whoIcon : ""
+                    source: !root.whoIcon ? "" : root.whoIcon.startsWith("file:") ? root.whoIcon : "file://" + root.whoIcon // sddm may hand a url already
                     fillMode: Image.PreserveAspectCrop
                     visible: false
                 }
