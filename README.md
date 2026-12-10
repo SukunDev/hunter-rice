@@ -54,10 +54,10 @@ Sleep / Reboot / Power off plates. Self-contained (SDDM can't read your home), w
 
 | | | |
 |---|---|---|
-| **Hunting Map** | every workspace as a zone with live window thumbnails; click a zone or window, drag a window to another zone, middle-click to close; hold Super and tap Tab to step through zones, release to go | `Super Tab` |
+| **Hunting Map** | every workspace as a zone with live window thumbnails; click a zone or window, drag a window to another zone, middle-click to close | `Super Tab` |
 | **Alt-Tab** | cards with live thumbnails, most recent first; release Alt to focus | `Alt Tab` |
 
-> Release-to-go (Super for the Hunting Map, Alt for Alt-Tab) needs your user in the `input` group: Hyprland reports no modifier release once Tab was pressed, so the shell reads those two keys from `/dev/input` while the panel is open (`bin/modup.py`, nothing else is read). Without it, pick with Enter or a click.
+> Release-Alt-to-focus needs your user in the `input` group: Hyprland reports no modifier release once Tab was pressed, so the switcher reads the Alt key from `/dev/input` while it is open (`bin/modup.py`, nothing else is read). Without it, pick with Enter or a click.
 | **Quest Log** | to-dos as quests, a QUEST CLEAR stamp, a Hunter Rank from cleared quests (+50 HRP) and focus sessions (+25) — shown on the Guild Card | `Super J`, Hunter's Kit |
 | **Rampage alerts** | a great banner when cpu is under siege, it runs hot, memory or a disk is nearly full (click: btop) | |
 | **Lyrics** | the line being sung (lrclib) on Now Playing and in Hunter Status | |

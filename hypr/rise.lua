@@ -6,17 +6,13 @@
 -- RISE · Sunbreak: Hunting Map (workspace overview) on Super+Tab.
 -- Super+Tab wasn't bound; register the launcher interrupt too, or a Super tap would open the launcher after it.
 -- Under glyph the global does nothing (glyph has no overview).
--- Super+Tab opens it. Keep Super held and press Tab again (Shift+Tab back) to step through the zones — letting go of Super
--- jumps there. A single Super+Tab leaves it open for the mouse, arrows, Tab and Enter.
 hl.bind("SUPER + Tab", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
-hl.bind("SUPER + Tab", hl.dsp.global("shell:overviewNext"), { repeating = true })
-hl.bind("SUPER + SHIFT + Tab", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
-hl.bind("SUPER + SHIFT + Tab", hl.dsp.global("shell:overviewPrev"), { repeating = true })
--- (Hyprland sends no release bind for a modifier once Tab was pressed; the shell watches Super / Alt itself: bin/modup.py)
+hl.bind("SUPER + Tab", hl.dsp.global("shell:overview"))
 
 -- ============================================================
 -- RISE · Sunbreak: Alt-Tab window switcher (cards with live thumbnails, most recent first).
 -- Replaces glyph's Alt+Tab (cycle within a group). Hold Alt, Tab / Shift+Tab to choose, release Alt to focus.
+-- (Hyprland sends no Alt release bind once Tab was pressed; the switcher watches Alt itself: bin/modup.py)
 -- Under glyph these globals do nothing — remove this block to get the old Alt+Tab back.
 hl.unbind("ALT + TAB")
 hl.unbind("SHIFT + ALT + TAB")
