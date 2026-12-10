@@ -176,7 +176,7 @@ Singleton {
             property bool grid: true       // сетка точек на обоях
             property bool orb: true        // полутоновый шар
             // обои (пикер wall/Walls, рисует components/Wall): путь к картинке; пусто — сетка и шар. Папку пикера можно сменить здесь
-            property string wall: Quickshell.shellPath("assets/wall.jpg") // rise: the Kamura ink painting by default
+            property string wall: Quickshell.shellPath("assets/walls/kamura-ink.jpg") // rise: the Kamura ink painting by default (assets/walls has three)
             property string wallDir: ""    // пусто — ~/Pictures/Wallpapers
             property int wallLook: 2       // rise: 0 ink wash, 1 mono, 2 colour (default: keep the painting's own colours)
             property real wallLum: 0.3     // rise: mean luminance of the wallpaper (shell.qml) — bright walls get dimmed / shaded more

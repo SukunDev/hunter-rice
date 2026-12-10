@@ -35,9 +35,11 @@ case "${1:-}" in
             printf '\n-- RISE · Sunbreak: its own binds live in the theme repo\nlocal rise_binds = "%s/hypr/rise.lua"\nlocal f = io.open(rise_binds) if f then f:close(); dofile(rise_binds) end\n' "$DIR" >> "$U"
             echo "  $U: loads $DIR/hypr/rise.lua"
         fi
-        # the wallpaper, so the picker (Super+Shift+W) lists it — rise's and glyph's alike. Never overwrites
+        # the bundled wallpapers, so the picker (Super+Shift+W) lists it — rise's and glyph's alike. Never overwrites
         mkdir -p "$HOME/Pictures/Wallpapers"
-        [ -e "$HOME/Pictures/Wallpapers/kamura-ink.jpg" ] || cp "$DIR/quickshell/rise/assets/wall.jpg" "$HOME/Pictures/Wallpapers/kamura-ink.jpg"
+        for w in "$DIR"/quickshell/rise/assets/walls/*.jpg; do
+            [ -e "$HOME/Pictures/Wallpapers/${w##*/}" ] || cp "$w" "$HOME/Pictures/Wallpapers/"
+        done
         for b in slurp grim wl-copy magick; do command -v "$b" >/dev/null || say "optional: '$b' not found (screenshots / wallpaper copies)"; done
         say "installed. try it:   rice switch rise      back:   rice switch glyph" ;;
     --sddm)
