@@ -13,7 +13,13 @@ shared Hyprland config and the `rice` switcher). Every surface on top has been r
 rice switch rise        # try it
 rice switch glyph       # back to glyph at any time
 ./install.sh --remove   # unlink (switches back to glyph first)
+./install.sh --sddm     # login theme (sudo) — preview first: sddm-greeter-qt6 --test-mode --theme sddm/rise
+./install.sh --sddm-off # back to glyph's login theme (sudo)
 ```
+
+**Login (SDDM):** `sddm/rise` — the Quest Paused look before any session: crest, Cinzel clock, a hunter picker
+(←/→), a brass-diamond password plate that turns qurio pink and shakes on failure, session chips (Tab), and
+Sleep / Reboot / Power off plates. Self-contained (SDDM can't read your home), with its own fonts and background.
 
 ## Surfaces
 

@@ -2,6 +2,8 @@
 # RISE — Monster Hunter Rise shell for Hyprland + Quickshell, installed beside glyph-rice.
 #   ./install.sh            link the shell and fonts; then: rice switch rise
 #   ./install.sh --remove   switch back to glyph (if rise is live) and remove the links
+#   ./install.sh --sddm     install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
+#   ./install.sh --sddm-off back to glyph's login theme (sudo)
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -32,5 +34,16 @@ case "${1:-}" in
         [ -e "$HOME/Pictures/Wallpapers/kamura-ink.jpg" ] || cp "$DIR/quickshell/rise/assets/wall.jpg" "$HOME/Pictures/Wallpapers/kamura-ink.jpg"
         for b in slurp grim wl-copy magick; do command -v "$b" >/dev/null || say "optional: '$b' not found (screenshots / wallpaper copies)"; done
         say "installed. try it:   rice switch rise      back:   rice switch glyph" ;;
-    *) echo "usage: $0 [--remove]"; exit 1 ;;
+    --sddm)
+        # a copy, not a link: the sddm user can't read your home. Same conf.d trick as glyph (zz- sorts last)
+        sudo rm -rf /usr/share/sddm/themes/rise
+        sudo cp -rLT "$DIR/sddm/rise" /usr/share/sddm/themes/rise
+        sudo sed -i 's/^snapshot=.*/snapshot=/' /usr/share/sddm/themes/rise/theme.conf
+        sudo chmod -R a+rX /usr/share/sddm/themes/rise
+        printf '[Theme]\nCurrent=rise\n\n[General]\nInputMethod=\n' | sudo tee /etc/sddm.conf.d/zz-glyph.conf >/dev/null
+        say "login theme: rise (preview: sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rise)" ;;
+    --sddm-off)
+        printf '[Theme]\nCurrent=glyph\n\n[General]\nInputMethod=\n' | sudo tee /etc/sddm.conf.d/zz-glyph.conf >/dev/null
+        say "login theme: glyph" ;;
+    *) echo "usage: $0 [--remove | --sddm | --sddm-off]"; exit 1 ;;
 esac

@@ -24,7 +24,7 @@ Image {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`
             + `<circle cx="50" cy="50" r="48" fill="none" stroke="${r}" stroke-width="1.6" opacity="0.7"/>`
             + rays + `<circle cx="50" cy="50" r="23" fill="${s}"/>`
-            + `<path fill="${m}" d="M50 29 A21 21 0 1 0 50 71 A16 16 0 1 1 50 29 Z" transform="rotate(-25 50 50)"/>`
+            + `<path fill="${m}" d="M50 29 A21 21 0 1 0 50 71 A27 27 0 0 1 50 29 Z" transform="rotate(-25 50 50)"/>`
             + `</svg>`;
     }
     source: "data:image/svg+xml;utf8," + encodeURIComponent(svg)

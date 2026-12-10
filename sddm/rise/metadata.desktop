@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=rise
+Description=RISE · Sunbreak login — Monster Hunter Rise: Sunbreak style, brass and qurio crimson
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=rise
+Theme-API=2.0
+QtVersion=6
