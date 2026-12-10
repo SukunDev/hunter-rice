@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Networking
-import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -37,7 +36,7 @@ PanelWindow {
     mask: Region { item: scroll }
 
     readonly property int active: Hyprland.focusedWorkspace?.id ?? 0
-    readonly property int count: Math.min(10, Math.max(5, active, ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.toplevels.values.length).map(w => w.id)))
+    readonly property int count: 5 // selalu 5 workspace
     readonly property var top: ToplevelManager.activeToplevel
     readonly property var bat: UPower.displayDevice
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -240,39 +239,12 @@ PanelWindow {
             TapHandler { onTapped: root.clockClicked() }
         }
 
-        // ---- bottom: tray, status, power ----
+        // ---- bottom: status, power ----
         Column {
             id: foot
             anchors { horizontalCenter: paper.horizontalCenter; bottom: paper.bottom; bottomMargin: 16 }
             spacing: 10
 
-            Grid {
-                anchors.horizontalCenter: parent.horizontalCenter
-                columns: SystemTray.items.values.length > 3 ? 2 : 1
-                spacing: 8
-                Repeater {
-                    model: SystemTray.items
-                    Item {
-                        id: ti
-                        required property var modelData
-                        width: 18; height: 18
-                        IconImage { anchors.fill: parent; source: ti.modelData.icon; asynchronous: true }
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: e => {
-                                const m = ti.modelData;
-                                if (e.button === Qt.RightButton || (e.button === Qt.LeftButton && m.onlyMenu)) {
-                                    if (m.hasMenu) { const p = ti.mapToItem(null, ti.width + 16, 0); m.display(root, p.x, p.y); }
-                                } else if (e.button === Qt.MiddleButton) m.secondaryActivate();
-                                else m.activate();
-                            }
-                        }
-                    }
-                }
-            }
-            Diamond { visible: SystemTray.items.values.length > 0; anchors.horizontalCenter: parent.horizontalCenter; size: 6; color: Theme.goldDim }
 
             Repeater {
                 model: Theme.state.bar
