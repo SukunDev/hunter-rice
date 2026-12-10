@@ -77,7 +77,7 @@ PanelWindow {
                 id: panel
                 anchors { right: parent.right; rightMargin: 16 - 30 * (1 - root.t); top: parent.top; topMargin: 6 }
                 width: 470
-                height: col.height + 58
+                height: flick.height + 58
                 opacity: root.t
                 padding: 0
                 tab: "Hunter's Kit"
@@ -86,21 +86,29 @@ PanelWindow {
                 Keys.onEscapePressed: root.close()
                 MouseArea { anchors.fill: parent } // клик по панели не закрывает
 
-                Column {
-                    id: col
+                // never taller than the screen: what doesn't fit scrolls (a long quest log, a picker open)
+                Flickable {
+                    id: flick
                     x: 20
                     y: 34
                     width: parent.width - 40
-                    spacing: 12
+                    height: Math.min(col.height, stage.height - 28 - 34 - 24 - 20)
+                    contentHeight: col.height
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: col
+                    width: flick.width
+                    spacing: 10
 
                     Item {
                         width: parent.width
-                        height: 54
+                        height: 44
                         Column {
                             x: 4
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
-                            Num { text: `${Theme.hh(clock.date)}:${Qt.formatTime(clock.date, "mm")}`; font.pixelSize: 34 }
+                            Num { text: `${Theme.hh(clock.date)}:${Qt.formatTime(clock.date, "mm")}`; font.pixelSize: 30 }
                             Lb { text: Qt.locale("en_US").toString(clock.date, "dddd · d MMMM"); px: 10; color: Theme.hilite }
                         }
                         Row {
@@ -116,6 +124,7 @@ PanelWindow {
                         title: "connections"; kanji: "通信"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         Column {
                             width: parent.width
                             spacing: 12
@@ -163,7 +172,7 @@ PanelWindow {
                                 Rectangle {
                                     id: anc
                                     width: parent.width
-                                    height: 54
+                                    height: 44
                                     radius: Theme.corner(27)
                                     color: Theme.s2
                                     readonly property real cell: (width - 12) / Sys.ancModes.length
@@ -201,6 +210,7 @@ PanelWindow {
                         title: "tools"; kanji: "道具"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         Column {
                             width: parent.width
                             spacing: 12
@@ -226,6 +236,7 @@ PanelWindow {
                         title: "levels"; kanji: "調整"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         Column {
                             width: parent.width
                             spacing: 12
@@ -238,6 +249,7 @@ PanelWindow {
                         title: "power"; kanji: "力"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         Column {
                             width: parent.width
                             spacing: 12
@@ -250,7 +262,7 @@ PanelWindow {
                                 Rectangle {
                                     id: modes
                                     width: parent.width - game.width - 12
-                                    height: 54
+                                    height: 44
                                     radius: 10
                                     color: Theme.s2
                                     border { width: 1; color: Theme.fade(Theme.gold, 0.18) }
@@ -302,8 +314,8 @@ PanelWindow {
                                 }
                                 Rectangle {
                                     id: game
-                                    width: 54
-                                    height: 54
+                                    width: 44
+                                    height: 44
                                     radius: 10
                                     color: Rules.store.game ? Theme.accent : Theme.s2
                                     border { width: 1; color: Theme.fade(Theme.gold, Rules.store.game ? 0.8 : 0.18) }
@@ -320,6 +332,7 @@ PanelWindow {
                         title: "song"; kanji: "音"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         visible: !!Media.player
                         Column {
                             width: parent.width
@@ -328,15 +341,15 @@ PanelWindow {
                             Rectangle {
                                 visible: !!Media.player
                                 width: parent.width
-                                height: 70
+                                height: 52
                                 color: "transparent"
-                                Art { id: mart; x: 0; anchors.verticalCenter: parent.verticalCenter; width: 62; height: 62; step: 4; url: Media.player?.trackArtUrl ?? "" }
+                                Art { id: mart; x: 0; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; step: 4; url: Media.player?.trackArtUrl ?? "" }
                                 Column {
                                     anchors { left: mart.right; leftMargin: 16; right: mctl.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
                                     Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackTitle || "Nothing on"; font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold } color: Theme.fg }
                                     Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
                                 }
-                                Controls { id: mctl; anchors { right: parent.right; rightMargin: 0; verticalCenter: parent.verticalCenter } size: 20; play: 44 }
+                                Controls { id: mctl; anchors { right: parent.right; rightMargin: 0; verticalCenter: parent.verticalCenter } size: 18; play: 38 }
                             }
                         }
                     }
@@ -345,6 +358,7 @@ PanelWindow {
                         title: "quest log"; kanji: "依頼"
                         width: parent.width
                         height: implicitHeight
+                        padding: 12
                         Column {
                             width: parent.width
                             spacing: 12
@@ -437,6 +451,7 @@ PanelWindow {
                     }
 
                 }
+                }
             }
         }
     }
@@ -472,7 +487,7 @@ PanelWindow {
         property string sub
         signal clicked
         width: (root.cw - 12) / 2
-        height: 76
+        height: 58
         radius: 10
         color: Theme.s2
         border { width: 1; color: Theme.fade(Theme.gold, on ? 0.7 : 0.18) }
@@ -487,13 +502,13 @@ PanelWindow {
         }
         Rectangle {
             id: pi
-            x: 12
+            x: 9
             anchors.verticalCenter: parent.verticalCenter
-            width: 52
-            height: 52
-            radius: 26
+            width: 40
+            height: 40
+            radius: 20
             color: pill.on ? Theme.fade(Theme.bg, 0.35) : Theme.s3
-            Icon { anchors.centerIn: parent; text: pill.icon; font.pixelSize: 22; color: pill.on ? Theme.fg : Theme.silver }
+            Icon { anchors.centerIn: parent; text: pill.icon; font.pixelSize: 18; color: pill.on ? Theme.fg : Theme.silver }
         }
         Column {
             anchors { left: pi.right; leftMargin: 12; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
@@ -533,14 +548,14 @@ PanelWindow {
         spacing: 8
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 68
-            height: 68
-            radius: 34
+            width: 52
+            height: 52
+            radius: 26
             color: tile.on ? Theme.accent : Theme.s2
             border { width: 1; color: Theme.fade(Theme.gold, tile.on ? 0.85 : 0.2) }
             Behavior on color { ColorAnimation { duration: Theme.t } }
             Rectangle { anchors { fill: parent; margins: -5 } radius: width / 2; color: "transparent"; border { width: 4; color: Theme.fade(Theme.glow, tile.on ? 0.18 : 0) } }
-            Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 24; color: tile.on ? Theme.fg : Theme.silver }
+            Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 20; color: tile.on ? Theme.fg : Theme.silver }
             TapHandler { onTapped: { root.pin(); tile.clicked(); } }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { root.pin(); tile.menu(); } }
         }
@@ -554,7 +569,7 @@ PanelWindow {
         signal moved(real v)
         readonly property real shown: area.pressed ? area.v : value
         width: root.cw
-        height: 54
+        height: 44
         radius: 10
         color: Theme.s2
         border { width: 1; color: Theme.fade(Theme.gold, 0.18) }
