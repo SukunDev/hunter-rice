@@ -333,7 +333,8 @@ PanelWindow {
                         width: parent.width
                         height: implicitHeight
                         padding: 12
-                        visible: !!Media.player
+                        // only while something is actually on — an idle browser tab doesn't count
+                        visible: !!(Media.player?.trackTitle)
                         Column {
                             width: parent.width
                             spacing: 12
@@ -360,6 +361,7 @@ PanelWindow {
                         width: parent.width
                         height: implicitHeight
                         padding: 12
+                        visible: Notes.list.length > 0
                         Column {
                             width: parent.width
                             spacing: 12
