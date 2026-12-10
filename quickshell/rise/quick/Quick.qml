@@ -355,6 +355,7 @@ PanelWindow {
                     }
 
                     Card {
+                        id: questCard
                         title: "quest log"; kanji: "依頼"
                         width: parent.width
                         height: implicitHeight
@@ -380,7 +381,8 @@ PanelWindow {
                             ListView {
                                 id: notes
                                 width: parent.width
-                                height: Math.min(contentHeight, 360)
+                                // fills what is left of the screen under the quest log heading, never past it — scrolls inside
+                                height: Math.min(contentHeight, Math.max(140, (stage.height - 28 - 34 - 24 - 20) - questCard.y - 12 - 30 - 20 - 12 - 12))
                                 clip: true
                                 spacing: 10
                                 model: Notes.list.slice().reverse()
