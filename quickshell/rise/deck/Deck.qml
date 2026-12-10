@@ -22,7 +22,9 @@ Scope {
     property var on: null // the screen it's open on
     function toggle() { on = on ? null : Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]; }
 
-    readonly property var ids: Theme.state.deck.filter(id => Theme.decks.includes(id))
+    // the song card only while something is actually on — an idle browser tab doesn't count
+    readonly property bool songOn: !!(Media.player?.trackTitle)
+    readonly property var ids: Theme.state.deck.filter(id => Theme.decks.includes(id) && (id !== "media" || songOn))
     readonly property int h: 214 // card height
 
     Binding { target: Sys; property: "deckOpen"; value: root.on !== null }
