@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -6,34 +7,44 @@ import qs
 import qs.components
 import qs.services
 
-// deck: дашборд снизу по центру, как у caelestia, только из-под нижнего края. Курсор у края (полоса 2 px) 150 мс —
-// панель выезжает, ушёл с неё — через 300 мс прячется. Секции — Theme.state.deck по порядку (id из Theme.decks), колонками.
-// Без scrim и клавиатуры: подсмотреть и уйти. Окно на каждом экране, открыто не больше одного
+// rise · sunbreak — Hunter Status: the drawer that rises from the bottom edge (hover it, or Super+Space). A wide MH plate
+// with a title tab on its top edge; each section is its own card — "◆ Title" over a dashed rule, a kanji beside it
+// (decoration). Sections and their order come from Options → DECK (Theme.state.deck):
+//   clock — Time of Day: the time, the date, the sun's arc from rise to set
+//   weather — Expedition: now and the days ahead
+//   perf — Vitals: health (cpu), stamina (memory), forge (gpu), heat (cpu temperature), the busiest process
+//   net — Courier: down / up speeds over a flowing wave
+//   media — Song: cover, title, the line being sung, progress, controls
+//   quests — Quests: Hunter Rank and the first active quests
 Scope {
     id: root
 
-    property var on: null // экран, где открыта
+    property var on: null // the screen it's open on
     function toggle() { on = on ? null : Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]; }
 
     readonly property var ids: Theme.state.deck.filter(id => Theme.decks.includes(id))
-    readonly property int h: 232 // высота секций в пикселях макета
+    readonly property int h: 214 // card height
 
-    // открыта — подробный опрос (detailed ставит Home по deckOpen) и процессы с частотой
     Binding { target: Sys; property: "deckOpen"; value: root.on !== null }
     Binding { target: SysStats; property: "perf"; value: root.on !== null }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property var en: Qt.locale("en_US")
     function hm(d) { return Qt.formatTime(d, Theme.state.clock24 ? "hh:mm" : "h:mm ap"); }
-    function week(d) { // ISO-неделя, как в Home
+    function week(d) {
         const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
         return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
     }
+    readonly property real sunF: Weather.sun ? Math.max(0, Math.min(1, (clock.date - Weather.sun.rise) / (Weather.sun.set - Weather.sun.rise))) : 0
+    readonly property bool daylight: Weather.sun ? clock.date >= Weather.sun.rise && clock.date <= Weather.sun.set : true
 
-    // сеть за 40 с — столбцы матрицы, [rx, tx]. Свой такт: SysStats пишет rx/tx раз в те же 2 с
     property var net: []
-    Timer { running: root.on !== null; interval: 2000; repeat: true; onTriggered: root.net = root.net.concat([[SysStats.rx, SysStats.tx]]).slice(-20) }
+    Timer { running: root.on !== null; interval: 2000; repeat: true; onTriggered: root.net = root.net.concat([[SysStats.rx, SysStats.tx]]).slice(-24) }
+
+    // width and look of each section
+    readonly property var widths: ({ clock: 240, weather: 250, perf: 290, net: 220, media: 320, quests: 270 })
+    readonly property var titles: ({ clock: ["time of day", "刻"], weather: ["expedition", "天候"], perf: ["vitals", "体力"], net: ["courier", "伝書"], media: ["song", "音"], quests: ["quests", "依頼"] })
 
     Variants {
         model: Quickshell.screens
@@ -49,21 +60,18 @@ Scope {
             screen: modelData
             visible: Theme.state.deckHover && root.ids.length > 0 || t > 0
             anchors.bottom: true
-            implicitWidth: Math.ceil(panel.width * Theme.s)
-            implicitHeight: Math.ceil((panel.height + 14) * Theme.s)
+            implicitWidth: Math.ceil((plate.width + 40) * Theme.s)
+            implicitHeight: Math.ceil((plate.height + 40) * Theme.s)
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            // ponytail: Top, не Overlay — под полноэкранным окном край не ловит; Glyph-полоса прогресса рисуется поверх
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.namespace: "rise-deck"
-            // закрыта — мышь ловит только полоса у края (углы экрана свободны), открыта — всё окно вместе со щелью под панелью
             mask: Region { y: win.open ? 0 : win.height - 2; width: win.width; height: win.open ? win.height : 2 }
 
             Timer { id: dwell; interval: 150; onTriggered: root.on = win.modelData }
             Timer { id: leave; interval: 300; onTriggered: if (win.open) root.on = null }
 
             Stage {
-                // полоса и панель — одно окно: курсор не перескакивает между поверхностями, hovered не мигает
                 HoverHandler {
                     onHoveredChanged: {
                         if (hovered) {
@@ -76,295 +84,315 @@ Scope {
                     }
                 }
 
-                // rise · sunbreak: Hunter Status — an Elgado panel rising from the bottom edge
-                Panel {
-                    id: panel
+                Item {
+                    id: plate
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: (1 - win.t) * (height + 14) // выезжает из-под края
-                    width: row.width + 52
-                    height: root.h + 52
-                    opacity: win.t // не visible: у скрытого Row ширина 0, а по ней меряется окно
-                    padding: 0
+                    // rises from under the edge; leaves room above for the title tab
+                    y: 22 + (1 - win.t) * (height + 14)
+                    width: cards.width + 48
+                    height: root.h + 56
+                    opacity: win.t // not visible: a hidden Row has width 0, and the window is sized by it
+
+                    Panel { anchors.fill: parent; padding: 0 }
+
+                    // the title tab, set into the top edge like a menu tab in the game
+                    Item {
+                        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.top }
+                        width: tab.implicitWidth + 64
+                        height: 36
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 6
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: Qt.lighter(Theme.s1, Theme.light ? 1 : 1.35) }
+                                GradientStop { position: 1; color: Theme.s1 }
+                            }
+                            border { width: 1; color: Theme.fade(Theme.gold, 0.6) }
+                        }
+                        Row {
+                            id: tab
+                            anchors.centerIn: parent
+                            spacing: 10
+                            Diamond { anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: "HUNTER STATUS"; color: Theme.fg; font { family: Theme.dot; pixelSize: 15; weight: Font.Bold; letterSpacing: 3 } }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: "狩人の状態"; color: Theme.fade(Theme.hilite, 0.75); font { family: Theme.brush; pixelSize: 16 } }
+                            Diamond { anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+                        }
+                    }
 
                     Row {
-                        id: row
-                        x: 26
-                        y: 26
-                        spacing: 16
+                        id: cards
+                        x: 24
+                        y: 30
+                        spacing: 14
                         Repeater {
                             model: root.ids
-                            Row {
-                                id: cell
+                            Item {
+                                id: card
                                 required property string modelData
-                                required property int index
-                                spacing: 16
-                                // между секциями — столбик точек
-                                // rise: between sections — a thin ink line that fades out at both ends
+                                width: root.widths[modelData] ?? 240
+                                height: root.h
                                 Rectangle {
-                                    visible: cell.index > 0
-                                    width: 1
-                                    height: root.h
-                                    gradient: Gradient {
-                                        GradientStop { position: 0; color: Theme.fade(Theme.gold, 0) }
-                                        GradientStop { position: 0.5; color: Theme.fade(Theme.gold, 0.45) }
-                                        GradientStop { position: 1; color: Theme.fade(Theme.gold, 0) }
-                                    }
+                                    anchors.fill: parent
+                                    radius: 6
+                                    color: Theme.light ? Theme.fade(Theme.s2, 0.7) : Qt.rgba(1, 1, 1, 0.025)
+                                    border { width: 1; color: Theme.fade(Theme.silver, 0.14) }
                                 }
-                                Loader { sourceComponent: ({ clock: clockC, weather: weatherC, perf: perfC, net: netC, media: mediaC })[cell.modelData] }
+                                Title {
+                                    x: 16; y: 14
+                                    width: parent.width - 32
+                                    text: root.titles[card.modelData]?.[0] ?? card.modelData
+                                    kanji: root.titles[card.modelData]?.[1] ?? ""
+                                    px: 11
+                                }
+                                Loader {
+                                    x: 16; y: 44
+                                    width: parent.width - 32
+                                    height: parent.height - 58
+                                    sourceComponent: ({ clock: clockC, weather: weatherC, perf: perfC, net: netC, media: mediaC, quests: questsC })[card.modelData] ?? null
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // часы, дата, неделя; световой день сегментами от восхода до заката
+            // ---- Time of Day: the time, the date, and the sun's arc from rise to set ----
             Component {
                 id: clockC
-                Column {
-                    width: 216
-                    Lb { text: root.en.dayName(clock.date.getDay()) + (Theme.state.clock24 ? "" : clock.date.getHours() < 12 ? " · am" : " · pm") }
-                    Num {
-                        topPadding: lead + 10
-                        text: Theme.state.clock24 ? Qt.formatTime(clock.date, "hh:mm") : (clock.date.getHours() % 12 || 12) + Qt.formatTime(clock.date, ":mm")
-                        font.pixelSize: 72
+                Item {
+                    Column {
+                        spacing: 2
+                        Row {
+                            spacing: 8
+                            Num { text: Theme.state.clock24 ? Qt.formatTime(clock.date, "hh") : String(clock.date.getHours() % 12 || 12); font.pixelSize: 56 }
+                            Num { text: ":"; font.pixelSize: 56; color: Theme.accent }
+                            Num { text: Qt.formatTime(clock.date, "mm"); font.pixelSize: 56 }
+                        }
+                        Text { text: root.en.toString(clock.date, "dddd, d MMMM"); color: Theme.fg; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
+                        Lb { text: `week ${root.week(clock.date)}` + (Theme.state.clock24 ? "" : clock.date.getHours() < 12 ? " · am" : " · pm"); px: 10; color: Theme.hilite }
                     }
-                    Lb { topPadding: 12; text: `${root.en.toString(clock.date, "d MMMM")} · week ${root.week(clock.date)}` }
-                    Item { width: 1; height: 24 }
-                    Seg { width: parent.width; height: 6; n: 24; f: Weather.sun ? (clock.date - Weather.sun.rise) / (Weather.sun.set - Weather.sun.rise) : 0 }
+                    // the sun's arc
                     Item {
-                        width: parent.width
-                        height: 28
-                        Meta { y: 12; icon: "\u{F059C}"; text: Weather.sun ? root.hm(Weather.sun.rise) : "--:--" }
-                        Meta { y: 12; anchors.right: parent.right; icon: "\u{F059B}"; text: Weather.sun ? root.hm(Weather.sun.set) : "--:--" }
+                        id: arc
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: 46
+                        readonly property real r: Math.min(width / 2 - 8, height - 6)
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                fillColor: "transparent"; strokeColor: Theme.fade(Theme.silver, 0.25); strokeWidth: 1.5
+                                strokeStyle: ShapePath.DashLine; dashPattern: [3, 3]
+                                PathAngleArc { centerX: arc.width / 2; centerY: arc.height; radiusX: arc.r; radiusY: arc.r; startAngle: 180; sweepAngle: 180 }
+                            }
+                            ShapePath {
+                                fillColor: "transparent"; strokeColor: Theme.gold; strokeWidth: 2; capStyle: ShapePath.RoundCap
+                                PathAngleArc { centerX: arc.width / 2; centerY: arc.height; radiusX: arc.r; radiusY: arc.r; startAngle: 180; sweepAngle: 180 * root.sunF }
+                            }
+                        }
+                        Rectangle { // the sun — or, at night, a pale moon at the horizon
+                            readonly property real a: Math.PI * (1 + root.sunF)
+                            width: 12; height: 12; radius: 6
+                            color: root.daylight ? Theme.hilite : Theme.silver
+                            x: arc.width / 2 + arc.r * Math.cos(a) - 6
+                            y: arc.height + arc.r * Math.sin(a) - 6
+                            Rectangle { anchors { fill: parent; margins: -4 } radius: 10; color: "transparent"; border { width: 3; color: Theme.fade(root.daylight ? Theme.hilite : Theme.silver, 0.25) } }
+                        }
+                        Lb { anchors { left: parent.left; bottom: parent.bottom } text: Weather.sun ? root.hm(Weather.sun.rise) : "--:--"; px: 9 }
+                        Lb { anchors { right: parent.right; bottom: parent.bottom } text: Weather.sun ? root.hm(Weather.sun.set) : "--:--"; px: 9 }
                     }
                 }
             }
 
-            // сейчас крупно и четыре дня вперёд, глифы через маску точек
+            // ---- Expedition: weather now and the days ahead ----
             Component {
                 id: weatherC
-                Column {
-                    width: 188
-                    Lb { width: parent.width; elide: Text.ElideRight; text: Weather.ok ? Weather.name(Weather.now.code) : "no sky" }
-                    Item { width: 1; height: 10 }
+                Item {
                     Row {
-                        spacing: 8
-                        Icon {
+                        spacing: 12
+                        Icon { anchors.verticalCenter: parent.verticalCenter; text: Weather.glyph(Weather.now?.code ?? 3, Weather.now?.day); font.pixelSize: 40; color: Theme.silver }
+                        Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Weather.glyph(Weather.now?.code ?? 3, Weather.now?.day)
-                            font.pixelSize: 48
-                            layer.enabled: true
-                            layer.effect: Dm { step: 3 }
+                            Num { text: Weather.ok ? Math.round(Weather.now.temp) + "°" : "--"; font.pixelSize: 40 }
+                            Text { text: Weather.ok ? Weather.name(Weather.now.code) : "no sky"; color: Theme.fg; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold; capitalization: Font.Capitalize } }
+                            Lb { visible: Weather.ok; text: `feels ${Math.round(Weather.now?.feels ?? 0)}° · ${Math.round(Weather.now?.wind ?? 0)} m/s`; px: 9 }
                         }
-                        Num { anchors.verticalCenter: parent.verticalCenter; text: Weather.ok ? Math.round(Weather.now.temp) + "°" : "--"; font.pixelSize: 54 }
                     }
-                    Lb { topPadding: 8; visible: Weather.ok; text: `feels ${Math.round(Weather.now?.feels)}° · ${Math.round(Weather.now?.wind)} m/s`; px: 11 }
-                    Item { width: 1; height: 18 }
+                    Dash { anchors { left: parent.left; right: parent.right; bottom: forecast.top; bottomMargin: 8 } }
                     Row {
-                        spacing: 8
+                        id: forecast
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                         Repeater {
                             model: Weather.days.slice(1, 5)
                             Column {
                                 required property var modelData
                                 required property int index
-                                width: 41
-                                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: root.en.dayName((clock.date.getDay() + index + 1) % 7, Locale.ShortFormat); px: 10 }
-                                Icon {
+                                width: parent.width / 4
+                                spacing: 2
+                                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: root.en.dayName((clock.date.getDay() + index + 1) % 7, Locale.ShortFormat); px: 9 }
+                                Icon { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.glyph(modelData.code, true); font.pixelSize: 18; color: Theme.silver }
+                                Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    topPadding: lead + 6
-                                    text: Weather.glyph(modelData.code, true)
-                                    font.pixelSize: 24
-                                    layer.enabled: true
-                                    layer.effect: Dm { step: 2 }
+                                    textFormat: Text.StyledText
+                                    text: `<b><font color="${Theme.hilite}">${Math.round(modelData.max)}°</font></b> <font color="${Theme.grey}">${Math.round(modelData.min)}°</font>`
+                                    font { family: Theme.ui; pixelSize: 11 }
                                 }
-                                Lb { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 6; text: Math.round(modelData.max) + "°"; px: 11; color: Theme.fg }
-                                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: Math.round(modelData.min) + "°"; px: 11 }
                             }
                         }
                     }
                 }
             }
 
-            // кольца cpu/mem/gpu с температурами, топ процессов сегментами, ядра матрицей
+            // ---- Vitals: Anomaly-Research rows ----
             Component {
                 id: perfC
                 Column {
-                    width: 300
+                    spacing: 6
+                    Stat { width: parent.width; name: "health"; sub: "cpu"; f: SysStats.cpu; value: Math.round(SysStats.cpu * 100) + "%"; tint: Theme.health }
+                    Stat { width: parent.width; name: "stamina"; sub: "memory"; f: SysStats.mem; value: SysStats.memUsed.toFixed(1) + " G"; tint: Theme.stamina }
+                    Stat { width: parent.width; name: "forge"; sub: "gpu"; f: SysStats.gpu; value: Math.round(SysStats.gpu * 100) + "%"; tint: Theme.teal }
+                    Stat { width: parent.width; name: "heat"; sub: "cpu temp"; f: Math.min(1, SysStats.cpuTemp / 100); value: Math.round(SysStats.cpuTemp) + "°"; tint: SysStats.cpuTemp >= 85 ? Theme.glow : Theme.accent }
                     Row {
-                        spacing: 18
-                        Gauge { on: win.open; f: SysStats.cpu; label: `cpu · ${Math.round(SysStats.cpuTemp)}°` }
-                        Gauge { on: win.open; f: SysStats.mem; label: `mem · ${SysStats.memUsed.toFixed(1)}g` }
-                        Gauge { on: win.open; f: SysStats.gpu; label: `gpu · ${Math.round(SysStats.gpuTemp)}°` }
-                    }
-                    Item { width: 1; height: 18 }
-                    Row {
-                        spacing: 14
-                        Column {
-                            width: 160
-                            spacing: 4
-                            Lb { bottomPadding: 2; text: "processes"; px: 10 }
-                            Repeater {
-                                model: SysStats.procs
-                                Row {
-                                    required property var modelData
-                                    spacing: 6
-                                    Lb { width: 78; elide: Text.ElideRight; text: modelData[0]; px: 10; color: Theme.fg }
-                                    Lb { width: 34; horizontalAlignment: Text.AlignRight; text: Math.round(modelData[1]) + "%"; px: 10 }
-                                    Seg { anchors.verticalCenter: parent.verticalCenter; width: 36; height: 5; n: 6; spacing: 3; f: modelData[1] / 100 }
-                                }
-                            }
-                        }
-                        Column {
-                            width: 126
-                            spacing: 6
-                            Lb { text: `cores · ${SysStats.cpuFreq.toFixed(1)} ghz`; px: 10 }
-                            // rise: a soft vertical gauge per core
-                            Row {
-                                id: cores
-                                readonly property int n: Math.max(1, SysStats.cores.length)
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                spacing: Math.max(2, Math.min(5, 40 / n))
-                                Repeater {
-                                    model: cores.n
-                                    Seg {
-                                        required property int index
-                                        width: Math.max(3, Math.min(10, (126 - (cores.n - 1) * cores.spacing) / cores.n))
-                                        height: 86
-                                        vertical: true
-                                        f: SysStats.cores[index] ?? 0
-                                        on: (SysStats.cores[index] ?? 0) > 0.85 ? Theme.accent : Theme.fg
-                                        off: Theme.s2
-                                    }
-                                }
-                            }
-                        }
+                        spacing: 6
+                        Lb { anchors.verticalCenter: parent.verticalCenter; text: "busiest"; px: 9 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 200); elide: Text.ElideRight; text: SysStats.procs[0] ? `${SysStats.procs[0][0]} · ${Math.round(SysStats.procs[0][1])}%` : "—"; color: Theme.silver; font { family: Theme.ui; pixelSize: 11; weight: Font.Bold } }
                     }
                 }
             }
 
-            // приём/отдача Doto и 40 с матрицей: приём растёт вверх от середины, отдача (серая) — вниз
+            // ---- Courier: network down / up ----
             Component {
                 id: netC
-                Column {
-                    width: 176
-                    Lb { width: parent.width; elide: Text.ElideRight; text: "net · " + (SysStats.iface || "offline") }
-                    Item { width: 1; height: 10 }
-                    Speed { icon: "\u{F0045}"; b: SysStats.rx }
-                    Item { width: 1; height: 8 }
-                    Speed { icon: "\u{F005D}"; b: SysStats.tx }
-                    Item { width: 1; height: 18 }
-                    // rise: download as a wave rising from the middle, upload (grey) hanging below it
+                Item {
+                    Column {
+                        spacing: 2
+                        Lb { width: 190; elide: Text.ElideRight; text: SysStats.iface || "offline"; px: 9; color: Theme.hilite }
+                        Speed { icon: "\u{F0045}"; b: SysStats.rx; tint: Theme.teal }
+                        Speed { icon: "\u{F005D}"; b: SysStats.tx; tint: Theme.silver }
+                    }
                     Item {
                         id: hist
                         readonly property real peak: Math.max(10240, ...root.net.map(p => Math.max(p[0], p[1])))
-                        width: parent.width
-                        height: 88
-                        Wave {
-                            width: parent.width; height: parent.height / 2
-                            values: root.net.map(p => p[0] / hist.peak)
-                            count: 20
-                            line: Theme.fg
-                            wash: Theme.teal
-                        }
-                        Wave {
-                            y: parent.height / 2
-                            width: parent.width; height: parent.height / 2
-                            values: root.net.map(p => p[1] / hist.peak)
-                            count: 20
-                            down: true
-                            line: Theme.grey
-                            wash: Theme.grey
-                            lineWidth: 1.5
-                        }
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: 64
+                        Wave { width: parent.width; height: parent.height / 2; values: root.net.map(p => p[0] / hist.peak); count: 24; line: Theme.teal; wash: Theme.teal }
+                        Wave { y: parent.height / 2; width: parent.width; height: parent.height / 2; values: root.net.map(p => p[1] / hist.peak); count: 24; down: true; line: Theme.silver; wash: Theme.silver; lineWidth: 1.5 }
                     }
                 }
             }
 
-            // плеер: обложка точками крутится, пока играет и deck открыта
+            // ---- Song: now playing, with the line being sung ----
             Component {
                 id: mediaC
-                Column {
-                    width: 240
-                    Lb { width: parent.width; elide: Text.ElideRight; text: Media.player?.identity ?? "silence" }
-                    Item { width: 1; height: 12 }
-                    Row {
-                        spacing: 14
-                        Item {
-                            id: art
-                            width: 84
-                            height: 84
-                            property real turn: 0
-                            Timer { running: win.open && Media.playing; interval: 33; repeat: true; onTriggered: art.turn = (art.turn + 360 / 14 / 30) % 360 }
-                            Art { anchors.fill: parent; rotation: art.turn; url: Media.player?.trackArtUrl ?? ""; step: 5 }
-                        }
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 142
-                            Text {
-                                width: parent.width
-                                wrapMode: Text.Wrap
-                                maximumLineCount: 2
-                                elide: Text.ElideRight
-                                text: Media.player?.trackTitle || "Nothing on"
-                                font { family: Theme.ui; pixelSize: 17; weight: Font.DemiBold }
-                                color: Theme.fg
-                            }
-                            Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
-                            // rise: synced lyrics — the line being sung, the next one dimmer
-                            Text { visible: Media.lyrics.length > 0; width: parent.width; elide: Text.ElideRight; text: Media.line >= 0 ? "♪ " + Media.lyrics[Media.line][1] : "♪"; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } color: Theme.hilite }
-                            Text { visible: Media.lyrics.length > 0 && Media.line + 1 < Media.lyrics.length; width: parent.width; elide: Text.ElideRight; text: Media.lyrics[Media.line + 1]?.[1] ?? ""; font { family: Theme.ui; pixelSize: 11 } color: Theme.mute }
-                        }
-                    }
-                    Item { width: 1; height: 16 }
-                    // firefox длину не шлёт
-                    Seg { width: parent.width; height: 6; n: 20; f: Media.player?.lengthSupported && Media.player.length > 0 ? Media.position / Media.player.length : 0 }
+                Item {
                     Item {
-                        width: parent.width
-                        height: 26
-                        visible: !!Media.player
-                        Lb { y: 8; text: Media.time(Media.position); px: 11 }
-                        Lb { y: 8; anchors.right: parent.right; visible: !!Media.player?.lengthSupported; text: Media.time(Media.player?.length); px: 11 }
+                        id: art
+                        width: 92; height: 92
+                        property real turn: 0
+                        Timer { running: root.on !== null && Media.playing; interval: 33; repeat: true; onTriggered: art.turn = (art.turn + 360 / 14 / 30) % 360 }
+                        Rectangle { anchors { fill: parent; margins: -4 } radius: width / 2; color: "transparent"; border { width: 1; color: Theme.fade(Theme.gold, 0.5) } }
+                        Art { anchors.fill: parent; rotation: art.turn; url: Media.player?.trackArtUrl ?? ""; step: 4 }
                     }
-                    Item { width: 1; height: 8 }
-                    Controls { anchors.horizontalCenter: parent.horizontalCenter; size: 20; play: 48 }
+                    Column {
+                        anchors { left: art.right; leftMargin: 14; right: parent.right; top: parent.top }
+                        spacing: 3
+                        Lb { width: parent.width; elide: Text.ElideRight; text: Media.player?.identity ?? "silence"; px: 9; color: Theme.hilite }
+                        Text { width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap; text: Media.player?.trackTitle || "Silence in the village"; color: Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold } }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            readonly property bool sung: Media.lyrics.length > 0 && Media.line >= 0
+                            text: sung ? "♪ " + Media.lyrics[Media.line][1] : Media.player?.trackArtist ?? ""
+                            color: sung ? Theme.hilite : Theme.grey
+                            font { family: Theme.ui; pixelSize: 12; weight: sung ? Font.Bold : Font.Normal }
+                        }
+                    }
+                    Column {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        spacing: 6
+                        Item {
+                            width: parent.width; height: 12
+                            Gauge { anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter } height: 7; f: Media.player?.lengthSupported && Media.player.length > 0 ? Media.position / Media.player.length : 0; color: Theme.silver }
+                        }
+                        Item {
+                            width: parent.width; height: 36
+                            Lb { anchors.verticalCenter: parent.verticalCenter; text: Media.time(Media.position); px: 9 }
+                            Controls { anchors.centerIn: parent; size: 18; play: 36 }
+                            Lb { anchors { right: parent.right; verticalCenter: parent.verticalCenter } visible: !!Media.player?.lengthSupported; text: Media.time(Media.player?.length); px: 9 }
+                        }
+                    }
+                }
+            }
+
+            // ---- Quests: Hunter Rank and the first active quests ----
+            Component {
+                id: questsC
+                Item {
+                    Row {
+                        id: rank
+                        spacing: 6
+                        Text { anchors.baseline: hrn.baseline; text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 16; weight: Font.Bold } }
+                        Text { id: hrn; text: Quests.rank; color: Theme.fg; font { family: Theme.dot; pixelSize: 34; weight: Font.Bold } }
+                    }
+                    Column {
+                        anchors { left: rank.right; leftMargin: 16; right: parent.right; verticalCenter: rank.verticalCenter }
+                        spacing: 5
+                        Lb { anchors.right: parent.right; text: `${Quests.points - Quests.floor} / ${Quests.ceil - Quests.floor} hrp`; px: 9; color: Theme.hilite }
+                        Gauge { width: parent.width; height: 8; f: Quests.progress; color: Theme.accent }
+                    }
+                    Column {
+                        anchors { left: parent.left; right: parent.right; top: rank.bottom; topMargin: 10 }
+                        spacing: 4
+                        Text { visible: !Quests.active.length; text: "No quests posted · Super+J"; color: Theme.mute; font { family: Theme.ui; pixelSize: 12 } }
+                        Repeater {
+                            model: Quests.active.slice(0, 3)
+                            Item {
+                                required property var modelData
+                                width: parent.width; height: 26
+                                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 7; color: Theme.hilite }
+                                Text { anchors { left: parent.left; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: parent.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold } }
+                                Dash { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
+                            }
+                        }
+                        Lb { visible: Quests.active.length > 3; text: `+${Quests.active.length - 3} more in the quest log`; px: 9 }
+                    }
                 }
             }
         }
     }
 
-    // кольцо с числом внутри и подписью; on — точки загораются волной при открытии
-    component Gauge: Column {
-        id: g
-        property real f
-        property bool on
-        property string label
-        spacing: 8
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 88
-            height: 88
-            Ring { anchors.fill: parent; n: 32; dot: 4; f: g.on ? g.f : 0 }
-            Num { anchors.centerIn: parent; text: Math.round(g.f * 100); font.pixelSize: 30 }
-        }
-        Lb { anchors.horizontalCenter: parent.horizontalCenter; text: g.label; px: 10 }
-    }
-    // скорость: стрелка, число Doto, единица меткой
     component Speed: Row {
         id: sp
         property string icon
         property real b
+        property color tint: Theme.fg
         readonly property var v: SysStats.rate(b).split(" ")
         spacing: 8
-        Icon { anchors.verticalCenter: parent.verticalCenter; text: sp.icon; font.pixelSize: 18 }
-        Num { anchors.verticalCenter: parent.verticalCenter; text: sp.v[0]; font.pixelSize: 44 }
-        Lb { anchors.verticalCenter: parent.verticalCenter; text: sp.v[1]; px: 11 }
+        Icon { anchors.verticalCenter: parent.verticalCenter; text: sp.icon; font.pixelSize: 16; color: sp.tint }
+        Num { anchors.verticalCenter: parent.verticalCenter; text: sp.v[0]; font.pixelSize: 32 }
+        Lb { anchors.verticalCenter: parent.verticalCenter; text: sp.v[1]; px: 10 }
     }
-    component Meta: Row {
-        id: m
-        property string icon
-        property string text
-        spacing: 8
-        Icon { anchors.verticalCenter: parent.verticalCenter; text: m.icon; font.pixelSize: 16 }
-        Lb { anchors.verticalCenter: parent.verticalCenter; text: m.text; px: 11 }
+    // an Anomaly-Research row: "◆ Health · cpu ........ 12%", a slim gauge beneath
+    component Stat: Column {
+        property string name
+        property string sub
+        property real f
+        property string value
+        property color tint
+        spacing: 3
+        Item {
+            width: parent.width
+            height: 16
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.fg }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: parent.parent.parent.name; color: Theme.fg; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold; capitalization: Font.Capitalize } }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: parent.parent.parent.sub; px: 8 }
+            }
+            Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: parent.parent.value; color: Theme.hilite; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold } }
+        }
+        Gauge { x: 12; width: parent.width - 12; height: 6; f: parent.f; color: parent.tint }
     }
 }
