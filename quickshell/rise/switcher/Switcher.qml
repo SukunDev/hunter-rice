@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -18,20 +19,34 @@ Scope {
     function build() {
         list = Hyprland.toplevels.values.filter(t => t.lastIpcObject && !t.lastIpcObject.hidden && (t.lastIpcObject.workspace?.id ?? 0) > 0)
             .sort((a, b) => (a.lastIpcObject.focusHistoryID ?? 99) - (b.lastIpcObject.focusHistoryID ?? 99));
+        // focus history can lag a refresh behind: the window that has focus right now always leads
+        const act = Hyprland.activeToplevel, i = act ? list.findIndex(t => t.address === act.address) : -1;
+        if (i > 0) list = [list[i]].concat(list.slice(0, i), list.slice(i + 1));
     }
+    property bool stepped: false // Tab pressed again since opening: keep that choice through the rebuild
     function step(d) {
         if (!shown) {
             Hyprland.refreshToplevels();
             build();
             if (list.length < 1) return;
             sel = list.length > 1 ? (d > 0 ? 1 : list.length - 1) : 0;
+            first = d;
+            stepped = false;
             shown = true;
             rebuild.restart(); // the refresh lands a moment later — rebuild once with fresh order
             return;
         }
+        stepped = true;
         if (list.length) sel = (sel + d + list.length) % list.length;
     }
-    Timer { id: rebuild; interval: 120; onTriggered: { const a = root.list[root.sel]?.address; root.build(); const i = root.list.findIndex(t => t.address === a); if (i >= 0) root.sel = i; } }
+    property int first: 1
+    Timer { id: rebuild; interval: 120; onTriggered: {
+        const a = root.list[root.sel]?.address;
+        root.build();
+        const n = root.list.length;
+        if (!root.stepped) root.sel = n > 1 ? (root.first > 0 ? 1 : n - 1) : 0; // the fresh order decides "previous window"
+        else { const i = root.list.findIndex(t => t.address === a); if (i >= 0) root.sel = i; }
+    } }
     function commit() {
         if (!shown) return;
         const t = list[sel];
@@ -39,6 +54,13 @@ Scope {
         if (t) Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${t.address}" })`);
     }
     function cancel() { shown = false; }
+    // Alt let go → focus the chosen window. Hyprland sends no Alt release bind once Tab was pressed, so bin/modup.py
+    // watches the key (only while the switcher is open, only Alt's key codes); a quick tap is answered at once
+    Process {
+        running: root.shown
+        command: ["python3", Quickshell.shellPath("bin/modup.py"), "56", "100"]
+        stdout: SplitParser { onRead: l => { if (l === "up") root.commit(); } }
+    }
 
     GlobalShortcut { appid: "shell"; name: "switchNext"; description: "alt-tab: next window"; onPressed: root.step(1) }
     GlobalShortcut { appid: "shell"; name: "switchPrev"; description: "alt-tab: previous window"; onPressed: root.step(-1) }

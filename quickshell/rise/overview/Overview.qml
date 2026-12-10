@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -18,8 +19,8 @@ PanelWindow {
     Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     function toggle() { shown ? close() : open(); }
-    // Super+Tab opens the map; more Tabs (Shift+Tab back) step through the zones — with Super still held or not
-    // Enter / Space / a click picks the zone. If Super's release does reach the shell, commit() jumps straight there
+    // Super+Tab opens the map; more Tabs (Shift+Tab back) step through the zones, and letting go of Super then jumps to the
+    // chosen one. A single Super+Tab leaves it open: Tab / arrows / Enter / a click
     property bool cycling: false
     function step(d) {
         if (!shown) { open(); return; }
@@ -27,6 +28,13 @@ PanelWindow {
         sel = (sel - 1 + d + zones) % zones + 1;
     }
     function commit() { if (shown && cycling) go(sel); cycling = false; }
+    // Super let go → commit. Hyprland has no release bind for that once Tab was pressed, so bin/modup.py watches the key
+    // (only while the map is open, only Super's key codes)
+    Process {
+        running: root.shown
+        command: ["python3", Quickshell.shellPath("bin/modup.py"), "125", "126"]
+        stdout: SplitParser { onRead: l => { if (l === "up") root.commit(); } }
+    }
     GlobalShortcut { appid: "shell"; name: "overviewNext"; description: "hunting map: open, or the next zone"; onPressed: root.step(1) }
     GlobalShortcut { appid: "shell"; name: "overviewPrev"; description: "hunting map: the previous zone"; onPressed: root.step(-1) }
     GlobalShortcut { appid: "shell"; name: "overviewCommit"; description: "super released: go to the chosen zone (only after cycling)"; onPressed: root.commit() }
@@ -256,7 +264,7 @@ PanelWindow {
         Row {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
             spacing: 30
-            Lb { text: "tab · next zone" }
+            Lb { text: "hold super · tab · release" }
             Lb { text: "↵ / click zone · go" }
             Lb { text: "click window · focus" }
             Lb { text: "drag window · move" }
