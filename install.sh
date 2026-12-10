@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # RISE — Monster Hunter Rise shell for Hyprland + Quickshell, installed beside glyph-rice.
 #   ./install.sh            link the shell and fonts; then: rice switch rise
-#   ./install.sh --remove   switch back to glyph (if rise is live) and remove the links
+#   ./install.sh --remove   stop the rise shell (if it is live) and remove the links
 #   ./install.sh --sddm     install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off back to glyph's login theme (sudo)
 set -euo pipefail
@@ -15,7 +15,7 @@ say() { printf '\e[38;2;201;58;38m◆\e[0m %s\n' "$*"; }
 
 case "${1:-}" in
     --remove)
-        [ -x "$RICE" ] && [ "$("$RICE")" = rise ] && { say "switching back to glyph"; "$RICE" switch glyph >/dev/null 2>&1 & sleep 1; }
+        [ -x "$RICE" ] && [ "$("$RICE")" = rise ] && { say "stopping rise"; "$RICE" kill >/dev/null 2>&1 || true; }
         rm -f "$Q/rise" "$FONTS"
         fc-cache -f >/dev/null
         say "removed. your files in $DIR are untouched" ;;
@@ -41,7 +41,7 @@ case "${1:-}" in
             [ -e "$HOME/Pictures/Wallpapers/${w##*/}" ] || cp "$w" "$HOME/Pictures/Wallpapers/"
         done
         for b in slurp grim wl-copy magick; do command -v "$b" >/dev/null || say "optional: '$b' not found (screenshots / wallpaper copies)"; done
-        say "installed. try it:   rice switch rise      back:   rice switch glyph" ;;
+        say "installed. try it:   rice switch rise" ;;
     --sddm)
         # a copy, not a link: the sddm user can't read your home. Same conf.d trick as glyph (zz- sorts last)
         sudo rm -rf /usr/share/sddm/themes/rise
