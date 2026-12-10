@@ -1,0 +1,76 @@
+# RISE · Sunbreak — Plymouth splash. All text is pre-rendered (no fonts in the initramfs).
+W = Window.GetWidth();
+H = Window.GetHeight();
+Window.SetBackgroundTopColor(0.035, 0.043, 0.07);
+Window.SetBackgroundBottomColor(0.035, 0.043, 0.07);
+
+# backdrop, scaled to cover the screen
+bg_img = Image("background.png");
+bg = Sprite(bg_img.Scale(W, H));
+bg.SetZ(-100);
+
+# the crest, centred a little above the middle
+crest_img = Image("crest.png");
+crest = Sprite(crest_img);
+cx = W / 2 - crest_img.GetWidth() / 2;
+cy = H / 2 - crest_img.GetHeight() / 2 - 70;
+crest.SetPosition(cx, cy, 10);
+
+title_img = Image("title.png");
+title = Sprite(title_img);
+title.SetPosition(W / 2 - title_img.GetWidth() / 2, cy + crest_img.GetHeight() + 26, 10);
+sub_img = Image("subtitle.png");
+sub = Sprite(sub_img);
+sub.SetPosition(W / 2 - sub_img.GetWidth() / 2, cy + crest_img.GetHeight() + 82, 10);
+
+# progress gauge
+track_img = Image("track.png");
+track = Sprite(track_img);
+tx = W / 2 - track_img.GetWidth() / 2;
+ty = cy + crest_img.GetHeight() + 130;
+track.SetPosition(tx, ty, 10);
+fill_img = Image("fill.png");
+fill = Sprite();
+fill.SetPosition(tx + 2, ty + 2, 11);
+fun progress_cb(duration, progress) {
+    w = Math.Int(fill_img.GetWidth() * progress);
+    if (w < 1) w = 1;
+    fill.SetImage(fill_img.Scale(w, fill_img.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progress_cb);
+
+# the crest breathes
+t = 0;
+fun refresh_cb() {
+    t++;
+    crest.SetOpacity(0.72 + 0.28 * Math.Sin(t / 18));
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+# passphrase (encrypted disks): a plate with brass diamonds, one per character
+box_img = Image("box.png");
+prompt_img = Image("prompt.png");
+bullet_img = Image("bullet.png");
+box = Sprite();
+prompt = Sprite();
+bullets = [];
+fun password_cb(prompt_text, count) {
+    bx = W / 2 - box_img.GetWidth() / 2;
+    by = ty + 50;
+    box.SetImage(box_img); box.SetPosition(bx, by, 20); box.SetOpacity(1);
+    prompt.SetImage(prompt_img); prompt.SetPosition(W / 2 - prompt_img.GetWidth() / 2, by - 30, 20); prompt.SetOpacity(1);
+    for (i = 0; bullets[i] || i < count; i++) {
+        if (!bullets[i]) bullets[i] = Sprite(bullet_img);
+        if (i < count && i < 24) {
+            bullets[i].SetPosition(W / 2 - (Math.Min(count, 24) * 22) / 2 + i * 22 + 4, by + box_img.GetHeight() / 2 - 7, 21);
+            bullets[i].SetOpacity(1);
+        } else bullets[i].SetOpacity(0);
+    }
+}
+fun normal_cb() {
+    box.SetOpacity(0); prompt.SetOpacity(0);
+    for (i = 0; bullets[i]; i++) bullets[i].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(password_cb);
+Plymouth.SetDisplayNormalFunction(normal_cb);
+Plymouth.SetQuitFunction(normal_cb);

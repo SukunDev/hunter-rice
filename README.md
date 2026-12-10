@@ -36,6 +36,27 @@ Sleep / Reboot / Power off plates. Self-contained (SDDM can't read your home), w
 | **Quest Paused** | lock screen | `Super L` |
 | **Options, Item Box, Charm Pouch, Snapshot, Scenery, Hunt Calendar, VPN** | prefs, clipboard, charms, screenshots, wallpapers, calendar, VPN | `Super I`, `Super V`, `Super .`, `Print`, `Super Shift W`, clock, `Super P` |
 
+## More from the hunt
+
+| | | |
+|---|---|---|
+| **Hunting Map** | every workspace as a zone with live window thumbnails; click a zone or window, drag a window to another zone, middle-click to close | `Super Tab` |
+| **Alt-Tab** | cards with live thumbnails, most recent first; release Alt to focus | `Alt Tab` |
+| **Quest Log** | to-dos as quests, a QUEST CLEAR stamp, a Hunter Rank from cleared quests (+50 HRP) and focus sessions (+25) — shown on the Guild Card | `Super J`, Hunter's Kit |
+| **Rampage alerts** | a great banner when cpu is under siege, it runs hot, memory or a disk is nearly full (click: btop) | |
+| **Lyrics** | the line being sung (lrclib) on Now Playing and in Hunter Status | |
+
+The binds for these live in `hypr/rise.lua`; `install.sh` adds one line to `~/.config/hypr/user.lua` that loads it.
+
+## Beyond the shell
+
+| | how |
+|---|---|
+| **VS Code** — "RISE · Sunbreak" colour theme | `apps/vscode/build.sh && code --install-extension apps/vscode/rise-sunbreak.vsix`, then Ctrl+K Ctrl+T |
+| **Chrome** — frame, toolbar, tabs, new-tab page | `chrome://extensions` → Developer mode → Load unpacked → `apps/chrome` |
+| **Login** (SDDM) | `./install.sh --sddm` (sudo) |
+| **Boot** — GRUB "Select your quest" menu + Plymouth splash with a breathing crest | `boot/install-boot.sh` (sudo); undo: `boot/install-boot.sh --off` |
+
 ## Palette — Elgado Night
 
 | role | hex | | role | hex |

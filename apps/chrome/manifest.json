@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "RISE · Sunbreak",
+  "version": "0.1.0",
+  "description": "Elgado Night — a Monster Hunter Rise: Sunbreak inspired theme: midnight navy, moon silver, brass, qurio crimson. Companion to the RISE Hyprland rice.",
+  "theme": {
+    "images": {
+      "theme_frame": "images/frame.png",
+      "theme_ntp_background": "images/ntp.png"
+    },
+    "colors": {
+      "frame": [9, 11, 18],
+      "frame_inactive": [9, 11, 18],
+      "frame_incognito": [24, 10, 18],
+      "frame_incognito_inactive": [24, 10, 18],
+      "background_tab": [12, 14, 22],
+      "background_tab_inactive": [12, 14, 22],
+      "toolbar": [20, 23, 34],
+      "tab_text": [232, 228, 216],
+      "tab_background_text": [140, 145, 167],
+      "tab_background_text_inactive": [110, 115, 137],
+      "bookmark_text": [234, 211, 124],
+      "toolbar_button_icon": [201, 163, 91],
+      "toolbar_text": [232, 228, 216],
+      "omnibox_background": [13, 15, 23],
+      "omnibox_text": [232, 228, 216],
+      "ntp_background": [9, 11, 18],
+      "ntp_text": [232, 228, 216],
+      "ntp_link": [234, 211, 124],
+      "ntp_header": [199, 42, 92],
+      "button_background": [199, 42, 92, 1]
+    },
+    "tints": {
+      "buttons": [0.11, 0.45, 0.65]
+    },
+    "properties": {
+      "ntp_background_alignment": "center",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

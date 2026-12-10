@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=RISE · Sunbreak
+Description=Monster Hunter Rise: Sunbreak style boot splash — a pulsing sun-and-moon crest, a qurio progress gauge
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/rise
+ScriptFile=/usr/share/plymouth/themes/rise/rise.script
