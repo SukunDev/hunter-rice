@@ -216,8 +216,8 @@ Singleton {
     // their opaque parts (ignore_alpha keeps the transparent areas of full-screen layers clear)
     function layerRules() {
         hypr('hl.layer_rule({ match = { namespace = "rise-power" }, animation = "fade" }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|vpn|deck|prefs|hot|cal|wall|back)" }, no_anim = true }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(bar|island|quick|home|deck|cal|edge|buds|launcher|clip|charms|vpn)" }, blur = true, ignore_alpha = 0.55 })');
+           + 'hl.layer_rule({ match = { namespace = "rise-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|vpn|deck|prefs|hot|cal|wall|back|overview)" }, no_anim = true }); '
+           + 'hl.layer_rule({ match = { namespace = "rise-(bar|island|quick|home|deck|cal|edge|buds|launcher|clip|charms|vpn|overview)" }, blur = true, ignore_alpha = 0.55 })');
     }
     readonly property var kanjiDigits: ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
     function kn(n) {

@@ -310,6 +310,9 @@ Scope {
                                 color: Theme.fg
                             }
                             Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
+                            // rise: synced lyrics — the line being sung, the next one dimmer
+                            Text { visible: Media.lyrics.length > 0; width: parent.width; elide: Text.ElideRight; text: Media.line >= 0 ? "♪ " + Media.lyrics[Media.line][1] : "♪"; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } color: Theme.hilite }
+                            Text { visible: Media.lyrics.length > 0 && Media.line + 1 < Media.lyrics.length; width: parent.width; elide: Text.ElideRight; text: Media.lyrics[Media.line + 1]?.[1] ?? ""; font { family: Theme.ui; pixelSize: 11 } color: Theme.mute }
                         }
                     }
                     Item { width: 1; height: 16 }

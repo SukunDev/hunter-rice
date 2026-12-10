@@ -265,7 +265,15 @@ PanelWindow {
                 spacing: 4
                 Title { width: parent.width; text: "now playing"; kanji: "音"; px: 10 }
                 Text { width: parent.width; topPadding: 6; elide: Text.ElideRight; text: root.player?.trackTitle || "Silence in the village"; color: Theme.fg; font { family: Theme.ui; pixelSize: 20; weight: Font.Bold } }
-                Text { width: parent.width; elide: Text.ElideRight; text: root.player?.trackArtist ?? ""; color: Theme.grey; font { family: Theme.ui; pixelSize: 14 } }
+                // the artist — or, while synced lyrics are known (lrclib), the line being sung, in MH yellow
+                Text {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    readonly property bool sung: Media.lyrics.length > 0 && Media.line >= 0
+                    text: sung ? "♪ " + Media.lyrics[Media.line][1] : root.player?.trackArtist ?? ""
+                    color: sung ? Theme.hilite : Theme.grey
+                    font { family: Theme.ui; pixelSize: 14; weight: sung ? Font.Bold : Font.Normal }
+                }
                 Item { width: 1; height: 8 }
                 Gauge { width: parent.width; height: 8; f: root.player?.lengthSupported && root.player.length > 0 ? Media.position / root.player.length : 0; color: Theme.silver }
                 Item { width: 1; height: 8 }
@@ -292,7 +300,13 @@ PanelWindow {
                         Num { anchors.right: parent.right; text: root.hm(SysStats.uptime); font.pixelSize: 26; color: Theme.hilite }
                     }
                 }
-                Text { width: parent.width; elide: Text.ElideRight; text: root.who; color: Theme.fg; font { family: Theme.dot; pixelSize: 26; weight: Font.Bold } }
+                Row {
+                    spacing: 14
+                    Text { width: Math.min(implicitWidth, 380); elide: Text.ElideRight; text: root.who; color: Theme.fg; font { family: Theme.dot; pixelSize: 26; weight: Font.Bold } }
+                    Row { anchors.baseline: parent.children[0].baseline; spacing: 4
+                        Text { text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 14; weight: Font.Bold } }
+                        Text { text: Quests.rank; color: Theme.hilite; font { family: Theme.dot; pixelSize: 20; weight: Font.Bold } } }
+                }
                 Grid {
                     width: parent.width
                     columns: 2

@@ -11,11 +11,15 @@ import "deck"
 import "glyph"
 import "home"
 import "launcher"
+import "overview"
 import "power"
 import "prefs"
+import "quest"
 import "quick"
+import "rampage"
 import "settings"
 import "shot"
+import "switcher"
 import "vpn"
 import "wall"
 
@@ -26,10 +30,14 @@ ShellRoot {
     id: shell
 
     Launcher { id: launcher }
-    Quick { id: quick; onPowerRequested: power.open(); onSettingsRequested: prefs.open() }
+    Quick { id: quick; onPowerRequested: power.open(); onSettingsRequested: prefs.open(); onQuestsRequested: questLog.open() }
     Power { id: power }
     Prefs { id: prefs; onWallRequested: walls.open() }
     Glyph {}
+    Rampage {}
+    Overview { id: overview }
+    Switcher {}
+    QuestLog { id: questLog }
     Buds {}
     Cal { id: cal }
     Clip { id: clip }
@@ -149,6 +157,8 @@ ShellRoot {
     Shortcut { name: "clip"; description: "буфер обмена"; onPressed: clip.toggle() }
     Shortcut { name: "charms"; description: "эмодзи, каомодзи, символы"; onPressed: charms.toggle() }
     Shortcut { name: "wall"; description: "обои"; onPressed: walls.toggle() }
+    Shortcut { name: "quests"; description: "quest log"; onPressed: questLog.toggle() }
+    Shortcut { name: "overview"; description: "hunting map: all workspaces"; onPressed: overview.toggle() }
     Shortcut { name: "game"; description: "игровой режим"; onPressed: Rules.store.game = !Rules.store.game }
 
     component Shortcut: GlobalShortcut { appid: "shell" }
