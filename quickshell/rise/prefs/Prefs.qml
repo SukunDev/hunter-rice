@@ -124,13 +124,6 @@ PanelWindow {
     // имя и подпись текущего шелла — из его rice.json (тот же, что рисует приложение Rice)
     property var meta: ({})
     FileView { path: Quickshell.shellPath("rice.json"); onLoaded: try { root.meta = JSON.parse(text()); } catch (e) {} }
-    // «switch shell» — только когда есть из чего выбирать: другие шеллы, папки с rice.json рядом (Demon's Shot…)
-    property int shells: 1
-    Process {
-        running: root.visible
-        command: [Quickshell.env("HOME") + "/.config/quickshell/rice/rice", "list"]
-        stdout: StdioCollector { onStreamFinished: root.shells = text.trim().split("\n").length }
-    }
 
     visible: t > 0
     anchors { left: true; right: true; top: true; bottom: true }
@@ -1415,15 +1408,6 @@ PanelWindow {
                 width: 900
                 Row {
                     spacing: 20
-                    Act {
-                        visible: root.shells > 1
-                        icon: "\u{F04E1}"
-                        text: "switch shell"
-                        onHit: {
-                            root.close();
-                            Quickshell.execDetached(["qs", "-c", "rice"]);
-                        }
-                    }
                     Act { icon: "\u{F0450}"; text: "reload"; onHit: Quickshell.reload(false) }
                     Toggle { text: "do not disturb"; on: Theme.state.dnd; onFlip: Theme.state.dnd = !Theme.state.dnd }
                 }

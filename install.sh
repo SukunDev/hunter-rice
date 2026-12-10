@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RISE — Monster Hunter Rise shell for Hyprland + Quickshell, installed beside glyph-rice.
-#   ./install.sh            link the shell and fonts; then: rice switch rise
+#   ./install.sh            link the shell and fonts and start rise
 #   ./install.sh --remove   stop the rise shell (if it is live) and remove the links
 #   ./install.sh --sddm     install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off back to glyph's login theme (sudo)
@@ -41,7 +41,9 @@ case "${1:-}" in
             [ -e "$HOME/Pictures/Wallpapers/${w##*/}" ] || cp "$w" "$HOME/Pictures/Wallpapers/"
         done
         for b in slurp grim wl-copy magick; do command -v "$b" >/dev/null || say "optional: '$b' not found (screenshots / wallpaper copies)"; done
-        say "installed. try it:   rice switch rise" ;;
+        mkdir -p "$HOME/.local/state/rice"; echo rise > "$HOME/.local/state/rice/shell"
+        [ -x "$RICE" ] && { "$RICE" restart >/dev/null 2>&1 & }
+        say "installed. rise is running" ;;
     --sddm)
         # a copy, not a link: the sddm user can't read your home. Same conf.d trick as glyph (zz- sorts last)
         sudo rm -rf /usr/share/sddm/themes/rise

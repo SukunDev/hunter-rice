@@ -11,8 +11,7 @@ The engine underneath is [glyph-rice](https://github.com/Nebelung-cloud/glyph-ri
 shared Hyprland config and the `rice` switcher). Every surface on top has been redrawn with its own layout.
 
 ```sh
-./install.sh            # links ~/.config/quickshell/rise + fonts, adds the wallpaper to ~/Pictures/Wallpapers
-rice switch rise        # try it
+./install.sh            # links ~/.config/quickshell/rise + fonts, adds the wallpaper to ~/Pictures/Wallpapers, starts rise
 ./install.sh --remove   # stop the rise shell and unlink
 ./install.sh --sddm     # login theme (sudo) — preview first: sddm-greeter-qt6 --test-mode --theme sddm/rise
 ./install.sh --sddm-off # back to glyph's login theme (sudo)
