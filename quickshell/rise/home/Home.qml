@@ -53,26 +53,6 @@ PanelWindow {
     Stage {
         id: stage
 
-        // ---- a soft pool of ink behind the clock ----
-        Shape {
-            x: 0
-            y: stage.height - 560
-            width: 1000
-            height: 560
-            opacity: 0.55 + 0.3 * Theme.wallBright
-            ShapePath {
-                strokeWidth: -1
-                fillGradient: RadialGradient {
-                    centerX: 380; centerY: 360; centerRadius: 560
-                    focalX: 380; focalY: 360
-                    GradientStop { position: 0; color: Theme.fade(Theme.bg, 0.85) }
-                    GradientStop { position: 0.55; color: Theme.fade(Theme.bg, 0.45) }
-                    GradientStop { position: 1; color: Theme.fade(Theme.bg, 0) }
-                }
-                PathRectangle { width: 1000; height: 560 }
-            }
-        }
-
         // ---- the hunt clock ----
         Column {
             x: 150
