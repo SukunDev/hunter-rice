@@ -49,7 +49,14 @@ case "${1:-}" in
         sudo sed -i 's/^snapshot=.*/snapshot=/' /usr/share/sddm/themes/rise/theme.conf
         sudo chmod -R a+rX /usr/share/sddm/themes/rise
         printf '[Theme]\nCurrent=rise\n\n[General]\nInputMethod=\n' | sudo tee /etc/sddm.conf.d/zz-glyph.conf >/dev/null
-        say "login theme: rise (preview: sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rise)" ;;
+        say "login theme: rise (preview: sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rise)"
+        # CachyOS's Hyprland edition logs in through greetd (noctalia-greeter), and sddm sits there disabled
+        dm=$(basename "$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null)" .service)
+        if [ "$dm" != sddm ]; then
+            say "note: your login screen is ${dm:-not sddm}, so this theme won't show yet. To log in through sddm:"
+            echo "    sudo systemctl disable ${dm:-greetd} && sudo systemctl enable sddm   # then reboot"
+            echo "    back: sudo systemctl disable sddm && sudo systemctl enable ${dm:-greetd}"
+        fi ;;
     --sddm-off)
         printf '[Theme]\nCurrent=glyph\n\n[General]\nInputMethod=\n' | sudo tee /etc/sddm.conf.d/zz-glyph.conf >/dev/null
         say "login theme: glyph" ;;
