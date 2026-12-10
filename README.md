@@ -101,7 +101,7 @@ quickshell/rise/          the shell
   bar/ home/ quick/ deck/ launcher/ power/ glyph/ (toasts + gauges) lock/ prefs/ clip/ charms/ shot/ wall/ cal/ buds/ vpn/
   services/ settings/     from glyph: system data, house rules (~/.config/demonshot/rules.json)
   term/                   starship, fastfetch, btop, cava, gtk, qt
-  assets/walls/           bundled wallpapers (kamura-ink is the default)
+  assets/walls/           bundled wallpapers (magnamalo-dusk is the default)
 fonts/
 archive/rise-v1/          the first standalone attempt
 ```

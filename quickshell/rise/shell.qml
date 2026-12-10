@@ -68,8 +68,8 @@ ShellRoot {
     // hypr как у demonshot: его Rules (settings/Rules.qml, тот же ~/.config/demonshot/rules.json) ставит монитор, ввод,
     // движение, ночник и hypridle; сверху Theme.apply — свои цвета рамок, скругление и kitty. Его же зовём при смене темы
     Component.onCompleted: {
-        // rise: the default wallpaper moved from assets/wall.jpg to assets/walls/kamura-ink.jpg
-        if (Theme.state.wall.endsWith("/assets/wall.jpg")) Theme.state.wall = Quickshell.shellPath("assets/walls/kamura-ink.jpg");
+        // rise: the default wallpaper moved from assets/wall.jpg to assets/walls/magnamalo-dusk.jpg
+        if (Theme.state.wall.endsWith("/assets/wall.jpg")) Theme.state.wall = Quickshell.shellPath("assets/walls/magnamalo-dusk.jpg");
         hypr();
         if (Theme.state.paint) Theme.apps(); // rice start ставит ссылки на term/ — цвет надо вернуть
         wallCache.running = true;
@@ -118,7 +118,7 @@ ShellRoot {
         target: Theme.state
         function onRoundingChanged() { Theme.apply(); }
     }
-    // rise: the wallpaper is drawn from a screen-sized copy the picker makes; the default (assets/walls/kamura-ink.jpg) or a cleared
+    // rise: the wallpaper is drawn from a screen-sized copy the picker makes; the default (assets/walls/magnamalo-dusk.jpg) or a cleared
     // cache would have none — make it once on start
     Process {
         id: wallCache
