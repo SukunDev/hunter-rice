@@ -8,7 +8,7 @@ import qs.components
 
 // rise · sunbreak — the Hunting Map (Super+Tab): every workspace is a zone on the map, its windows drawn where they sit,
 // with live thumbnails. Click a zone — go there; click a window — focus it; drag a window onto another zone — move it
-// there; middle-click a window — close it. ←→↑↓ choose a zone, ↵ enter, 1–9 jump, Esc close.
+// there; middle-click a window — close it. Tab / Shift+Tab or ←→↑↓ choose a zone, ↵ enter, 1–9 jump, Esc close.
 PanelWindow {
     id: root
 
@@ -18,14 +18,27 @@ PanelWindow {
     Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
     function toggle() { shown ? close() : open(); }
+    // Super+Tab opens the map; more Tabs (Shift+Tab back) step through the zones — with Super still held or not
+    // Enter / Space / a click picks the zone. If Super's release does reach the shell, commit() jumps straight there
+    property bool cycling: false
+    function step(d) {
+        if (!shown) { open(); return; }
+        cycling = true;
+        sel = (sel - 1 + d + zones) % zones + 1;
+    }
+    function commit() { if (shown && cycling) go(sel); cycling = false; }
+    GlobalShortcut { appid: "shell"; name: "overviewNext"; description: "hunting map: open, or the next zone"; onPressed: root.step(1) }
+    GlobalShortcut { appid: "shell"; name: "overviewPrev"; description: "hunting map: the previous zone"; onPressed: root.step(-1) }
+    GlobalShortcut { appid: "shell"; name: "overviewCommit"; description: "super released: go to the chosen zone (only after cycling)"; onPressed: root.commit() }
     function open() {
+        cycling = false;
         Hyprland.refreshToplevels();
         Hyprland.refreshWorkspaces();
         sel = Math.max(1, Hyprland.focusedWorkspace?.id ?? 1);
         shown = true;
         keys.forceActiveFocus();
     }
-    function close() { shown = false; dragging = null; }
+    function close() { shown = false; dragging = null; cycling = false; }
     function go(n) { Hyprland.dispatch(`hl.dsp.focus({ workspace = "${n}" })`); close(); }
     function focusWin(addr) { Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${addr}" })`); close(); }
     function moveWin(addr, n) { Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${n}", window = "address:0x${addr}", follow = false })`); Qt.callLater(Hyprland.refreshToplevels); }
@@ -65,7 +78,7 @@ PanelWindow {
         focus: true
         Keys.onPressed: e => {
             const n = root.zones;
-            if (e.key === Qt.Key_Escape || (e.key === Qt.Key_Tab && (e.modifiers & Qt.MetaModifier))) root.close();
+            if (e.key === Qt.Key_Escape) root.close();
             else if (e.key === Qt.Key_Right || e.key === Qt.Key_L || e.key === Qt.Key_Tab) root.sel = root.sel % n + 1;
             else if (e.key === Qt.Key_Left || e.key === Qt.Key_H || e.key === Qt.Key_Backtab) root.sel = (root.sel + n - 2) % n + 1;
             else if (e.key === Qt.Key_Down || e.key === Qt.Key_J) root.sel = Math.min(n, root.sel + root.cols);
@@ -148,6 +161,14 @@ PanelWindow {
                         scale: zone.picked ? 1.03 : 1
                         Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
+                        Rectangle { // the chosen zone: an MH-yellow cursor frame, clear enough to follow while tabbing
+                            anchors { fill: parent; margins: -6 }
+                            radius: Theme.corner(8) + 5
+                            color: "transparent"
+                            border { width: 2; color: Theme.hilite }
+                            opacity: zone.picked ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                        }
                         Text { // the zone's kanji, faint, behind the windows
                             anchors.centerIn: parent
                             text: Theme.kn(zone.n)
@@ -235,7 +256,8 @@ PanelWindow {
         Row {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
             spacing: 30
-            Lb { text: "click zone · go" }
+            Lb { text: "tab · next zone" }
+            Lb { text: "↵ / click zone · go" }
             Lb { text: "click window · focus" }
             Lb { text: "drag window · move" }
             Lb { text: "middle-click · close" }

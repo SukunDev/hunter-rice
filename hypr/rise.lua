@@ -6,8 +6,12 @@
 -- RISE · Sunbreak: Hunting Map (workspace overview) on Super+Tab.
 -- Super+Tab wasn't bound; register the launcher interrupt too, or a Super tap would open the launcher after it.
 -- Under glyph the global does nothing (glyph has no overview).
+-- Super+Tab opens it; Tab again (Shift+Tab back) steps through the zones, Super held or not; Enter / a click goes there.
 hl.bind("SUPER + Tab", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
-hl.bind("SUPER + Tab", hl.dsp.global("shell:overview"))
+hl.bind("SUPER + Tab", hl.dsp.global("shell:overviewNext"), { repeating = true })
+hl.bind("SUPER + SHIFT + Tab", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
+hl.bind("SUPER + SHIFT + Tab", hl.dsp.global("shell:overviewPrev"), { repeating = true })
+-- (Hyprland sends no Super-release bind once another key was pressed, so letting go of Super can't be the "go")
 
 -- ============================================================
 -- RISE · Sunbreak: Alt-Tab window switcher (cards with live thumbnails, most recent first).

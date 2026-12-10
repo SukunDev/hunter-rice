@@ -142,6 +142,7 @@ ShellRoot {
         name: "launcher"
         description: "лаунчер (тап Super)"
         onReleased: {
+            overview.commit(); // rise: Super let go after Super+Tab — jump to the zone cycled to, or let the map take the keyboard
             if (!shell.interrupted) launcher.toggle();
             shell.interrupted = false;
         }
