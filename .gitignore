@@ -4,3 +4,4 @@
 .DS_Store
 # local scratch
 *.tmp
+*.vsix

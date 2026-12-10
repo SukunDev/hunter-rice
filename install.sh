@@ -29,6 +29,12 @@ case "${1:-}" in
             echo "  $dst -> $src"
         done
         fc-cache -f >/dev/null
+        # RISE's own Hyprland binds (Hunting Map, Alt-Tab, Quest Log): user.lua loads hypr/rise.lua — added once
+        U="$HOME/.config/hypr/user.lua"
+        if [ -e "$U" ] && ! grep -q "theme/mh/hypr/rise.lua\|hypr/rise.lua" "$U"; then
+            printf '\n-- RISE · Sunbreak: its own binds live in the theme repo\nlocal rise_binds = "%s/hypr/rise.lua"\nlocal f = io.open(rise_binds) if f then f:close(); dofile(rise_binds) end\n' "$DIR" >> "$U"
+            echo "  $U: loads $DIR/hypr/rise.lua"
+        fi
         # the wallpaper, so the picker (Super+Shift+W) lists it — rise's and glyph's alike. Never overwrites
         mkdir -p "$HOME/Pictures/Wallpapers"
         [ -e "$HOME/Pictures/Wallpapers/kamura-ink.jpg" ] || cp "$DIR/quickshell/rise/assets/wall.jpg" "$HOME/Pictures/Wallpapers/kamura-ink.jpg"

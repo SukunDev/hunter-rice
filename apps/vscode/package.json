@@ -1,0 +1,15 @@
+{
+  "name": "rise-sunbreak",
+  "displayName": "RISE · Sunbreak",
+  "description": "Elgado Night — a Monster Hunter Rise: Sunbreak inspired dark theme: midnight navy, moon silver, brass, qurio crimson. Companion to the RISE Hyprland rice.",
+  "version": "0.1.0",
+  "publisher": "rise",
+  "license": "MIT",
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      { "label": "RISE · Sunbreak", "uiTheme": "vs-dark", "path": "./themes/rise-sunbreak-color-theme.json" }
+    ]
+  }
+}
