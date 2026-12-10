@@ -19,6 +19,7 @@ PanelWindow {
     signal questsRequested
 
     property bool open: false
+    readonly property real cw: col.width - 32 // inside a card
     // peeked — открыта наведением на правый край (Hot): клавиатуру не забирает, курсор ушёл с панели — закрывается сама
     property bool peeked: false
     function toggle() { peeked = false; open = !open; }
@@ -68,7 +69,7 @@ PanelWindow {
         // и тут же открылась. Панель внутри зоны, а не соседом: HoverHandler кнопки (клетки режимов, строки Picker) гасит
         // наведение соседа под собой, а предка — нет
         Item {
-            anchors { right: parent.right; top: parent.top; topMargin: 8 }
+            anchors { right: parent.right; top: parent.top; topMargin: 28 }
             width: panel.width + panel.anchors.rightMargin
             height: panel.height + 14
             HoverHandler { id: keep }
@@ -76,34 +77,31 @@ PanelWindow {
                 id: panel
                 anchors { right: parent.right; rightMargin: 16 - 30 * (1 - root.t); top: parent.top; topMargin: 6 }
                 width: 470
-                height: col.height + 48
+                height: col.height + 58
                 opacity: root.t
                 padding: 0
+                tab: "Hunter's Kit"
+                tabKanji: "道具袋"
                 focus: true
                 Keys.onEscapePressed: root.close()
                 MouseArea { anchors.fill: parent } // клик по панели не закрывает
 
                 Column {
                     id: col
-                    x: 22
-                    y: 24
-                    width: parent.width - 44
-                    spacing: 16
+                    x: 20
+                    y: 34
+                    width: parent.width - 40
+                    spacing: 12
 
                     Item {
                         width: parent.width
                         height: 54
-                        Row {
+                        Column {
                             x: 4
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 14
-                            Crest { anchors.verticalCenter: parent.verticalCenter; size: 44 }
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 2
-                                Text { text: "Hunter's Kit"; color: Theme.fg; font { family: Theme.dot; pixelSize: 22; weight: Font.Bold } }
-                                Lb { text: `${Theme.hh(clock.date)}:${Qt.formatTime(clock.date, "mm")} · ` + Qt.locale("en_US").toString(clock.date, "ddd d MMM"); px: 10; color: Theme.gold }
-                            }
+                            spacing: 2
+                            Num { text: `${Theme.hh(clock.date)}:${Qt.formatTime(clock.date, "mm")}`; font.pixelSize: 34 }
+                            Lb { text: Qt.locale("en_US").toString(clock.date, "dddd · d MMMM"); px: 10; color: Theme.hilite }
                         }
                         Row {
                             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -114,276 +112,330 @@ PanelWindow {
                         }
                     }
 
-                    Row {
+                    Card {
+                        title: "connections"; kanji: "通信"
                         width: parent.width
-                        spacing: 12
-                        Pill {
-                            on: Networking.wifiEnabled
-                            icon: on ? "\u{F05A9}" : "\u{F05AA}"
-                            name: "Wi-Fi"
-                            sub: !on ? "off" : (Networking.connectivity === NetworkConnectivity.Portal ? "sign in · " : "") + (root.net?.name ?? "no network")
-                            picked: root.pick === "wifi"
-                            onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-                            onMenu: root.pick = picked ? "" : "wifi"
-                        }
-                        Pill {
-                            on: root.bt?.enabled ?? false
-                            icon: on ? "\u{F00AF}" : "\u{F00B2}"
-                            name: "Bluetooth"
-                            sub: !on ? "off" : root.btDev?.name ?? "on"
-                            picked: root.pick === "bt"
-                            onClicked: if (root.bt) root.bt.enabled = !root.bt.enabled
-                            onMenu: root.pick = picked ? "" : "bt"
-                        }
-                    }
-
-                    Picker { width: parent.width; kind: root.pick; onTouched: root.pin() }
-
-                    // наушники Nothing / CMF (Sys.ear): имя и заряд, под ними шумодав — клетки как у режимов питания
-                    Column {
-                        visible: !!Sys.ear
-                        width: parent.width
-                        spacing: 10
-                        Item {
-                            width: parent.width
-                            height: 20
-                            Lb { x: 6; text: Sys.buds?.name ?? "" }
-                            Lb {
-                                anchors.right: parent.right
-                                rightPadding: 6
-                                text: ["l", "r", "case"].filter(k => Sys.ear?.[k] !== undefined).map(k => `${k} ${Sys.ear[k]}`).join(" · ")
-                                color: Theme.fg
-                            }
-                        }
-                        Rectangle {
-                            id: anc
-                            width: parent.width
-                            height: 54
-                            radius: Theme.corner(27)
-                            color: Theme.s2
-                            readonly property real cell: (width - 12) / Sys.ancModes.length
-                            readonly property int at: Sys.ancModes.findIndex(m => m[0] === Sys.ear?.mode)
-                            Rectangle {
-                                visible: anc.at >= 0
-                                x: 6 + anc.cell * anc.at
-                                y: 6
-                                width: anc.cell
-                                height: parent.height - 12
-                                radius: 6
-                                color: Theme.accent
-                                Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                            }
-                            Repeater {
-                                model: Sys.ancModes
-                                Item {
-                                    id: am
-                                    required property var modelData
-                                    required property int index
-                                    x: 6 + anc.cell * index
-                                    width: anc.cell
-                                    height: anc.height
-                                    Lb { anchors.centerIn: parent; text: am.modelData[1]; color: anc.at === am.index ? Theme.fg : Theme.grey }
-                                    TapHandler { onTapped: { root.pin(); Sys.setAnc(am.modelData[0]); } }
-                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                                }
-                            }
-                        }
-                    }
-
-                    Grid {
-                        width: parent.width
-                        columns: 4
-                        rowSpacing: 14
-                        Tile { icon: "\u{F009B}"; name: "dnd"; on: Theme.state.dnd; onClicked: Theme.state.dnd = !Theme.state.dnd }
-                        Tile { icon: "\u{F0594}"; name: "night"; on: Sys.night; onClicked: Sys.toggleNight() }
-                        Tile { icon: "\u{F001D}"; name: "airplane"; on: Sys.air; onClicked: Sys.toggleAir() }
-                        Tile { icon: "\u{F0176}"; name: "caffeine"; on: Sys.caffeine; onClicked: Sys.caffeine = !Sys.caffeine }
-                        Tile { icon: on ? "\u{F036C}" : "\u{F036D}"; name: "mic"; on: Sys.micOn; onClicked: Sys.toggleMic() }
-                        Tile { icon: "\u{F044A}"; name: "record"; on: Sys.rec; picked: root.pick === "rec"; onClicked: { root.close(); Sys.toggleRec(); } onMenu: root.pick = picked ? "" : "rec" }
-                        Tile { icon: "\u{F0483}"; name: "vpn"; on: Sys.vpn; onClicked: Sys.toggleVpn() }
-                        Tile { icon: "\u{F050E}"; name: "dark"; on: !Theme.light; onClicked: Theme.setLight(!Theme.light) }
-                    }
-
-                    Rec { width: parent.width; visible: root.pick === "rec"; onTouched: root.pin(); onStart: { root.close(); Sys.toggleRec(); } }
-
-                    Slider { icon: "\u{F00E0}"; visible: Sys.hasBri; value: Sys.bri; onMoved: v => Sys.setBri(v) }
-                    Slider { icon: Sys.muted ? "\u{F075F}" : "\u{F057E}"; value: Sys.muted ? 0 : Sys.vol; onMoved: v => Sys.setVol(v) }
-
-                    // режим питания, как в caelestia: четыре клетки, белая заливка переезжает к выбранной; засечки — сила.
-                    // ultra — ещё 60 Гц и без анимаций, blur и теней (Rules.modes)
-                    // справа — игровой режим, как в caelestia (Rules.store.game): без анимаций, blur, теней и зазоров, tearing
-                    Row {
-                        width: parent.width
-                        spacing: 12
-                        Rectangle {
-                            id: modes
-                            width: parent.width - game.width - 12
-                            height: 54
-                            radius: 10
-                            color: Theme.s2
-                            border { width: 1; color: Theme.fade(Theme.gold, 0.18) }
-                            readonly property real cell: (width - 12) / Rules.modeCount
-                            Rectangle {
-                                x: 6 + modes.cell * Rules.mode
-                                y: 6
-                                width: modes.cell
-                                height: parent.height - 12
-                                radius: 6
-                                gradient: Gradient { orientation: Gradient.Horizontal
-                                    GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.25) }
-                                    GradientStop { position: 1; color: Theme.accent } }
-                                Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                            }
-                            Repeater {
-                                model: Rules.modeCount
-                                Item {
-                                    id: mc
-                                    required property int index
-                                    readonly property bool on: Rules.mode === index
-                                    x: 6 + modes.cell * index
-                                    width: modes.cell
-                                    height: modes.height
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 10
-                                        Row {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            spacing: 3
-                                            Repeater {
-                                                model: 4
-                                                Rectangle {
-                                                    required property int index
-                                                    anchors.bottom: parent.bottom
-                                                    width: 4
-                                                    height: 6 + index * 4
-                                                    radius: 2
-                                                    color: index <= mc.index ? Theme.fg : (mc.on ? Theme.fade(Theme.fg, 0.35) : Theme.s3)
-                                                }
-                                            }
-                                        }
-                                        Lb { anchors.verticalCenter: parent.verticalCenter; text: Rules.modes[mc.index].short; color: mc.on ? Theme.fg : Theme.grey }
-                                    }
-                                    TapHandler { onTapped: { root.pin(); Rules.setMode(mc.index); } }
-                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                                }
-                            }
-                        }
-                        Rectangle {
-                            id: game
-                            width: 54
-                            height: 54
-                            radius: 10
-                            color: Rules.store.game ? Theme.accent : Theme.s2
-                            border { width: 1; color: Theme.fade(Theme.gold, Rules.store.game ? 0.8 : 0.18) }
-                            Behavior on color { ColorAnimation { duration: Theme.t } }
-                            Icon { anchors.centerIn: parent; text: "\u{F0297}"; font.pixelSize: 22; color: Theme.fg }
-                            TapHandler { onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        }
-                    }
-
-                    // мини-плеер
-                    Rectangle {
-                        visible: !!Media.player
-                        width: parent.width
-                        height: 86
-                        radius: 8
-                        color: Theme.s2
-                        border { width: 1; color: Theme.fade(Theme.gold, 0.18) }
-                        Art { id: mart; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 62; height: 62; step: 4; url: Media.player?.trackArtUrl ?? "" }
+                        height: implicitHeight
                         Column {
-                            anchors { left: mart.right; leftMargin: 16; right: mctl.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                            Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackTitle || "Nothing on"; font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold } color: Theme.fg }
-                            Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
-                        }
-                        Controls { id: mctl; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } size: 20; play: 44 }
-                    }
-
-                    Item {
-                        width: parent.width
-                        height: 20
-                        Lb { x: 6; text: `quest log · ${Notes.list.length}`; color: Theme.gold }
-                        Lb {
-                            anchors.right: parent.right
-                            rightPadding: 6
-                            visible: Notes.list.length > 0
-                            text: "clear all"
-                            color: Theme.fg
-                            TapHandler { onTapped: { root.pin(); Notes.clear(); } }
-                        }
-                    }
-
-                    // карточки уведомлений, свежие сверху; не влезли — листаются
-                    ListView {
-                        id: notes
-                        width: parent.width
-                        height: Math.min(contentHeight, stage.height - 28 - 44 - y)
-                        clip: true
-                        spacing: 10
-                        model: Notes.list.slice().reverse()
-                        boundsBehavior: Flickable.StopAtBounds
-
-                        delegate: Rectangle {
-                            required property var modelData
-                            readonly property var n: modelData
-                            width: notes.width
-                            height: body.height + 32
-                            radius: 8
-                            color: Theme.s2
-                            border { width: 1; color: n.urgency === NotificationUrgency.Critical ? Theme.glow : Theme.fade(Theme.gold, 0.18) }
-
-                            Rectangle {
-                                x: 18
-                                y: 16
-                                width: 42
-                                height: 42
-                                radius: 21
-                                color: Theme.s3
-                                Icon { anchors.centerIn: parent; text: "\u{F009A}"; visible: !nicon.visible }
-                                Image {
-                                    id: nicon
-                                    anchors.centerIn: parent
-                                    width: 24
-                                    height: 24
-                                    visible: status === Image.Ready
-                                    source: n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""
-                                    sourceSize: Qt.size(24, 24)
-                                    layer.enabled: true
-                                    layer.effect: Dm { step: 2 }
+                            width: parent.width
+                            spacing: 12
+                            Row {
+                                width: parent.width
+                                spacing: 12
+                                Pill {
+                                    on: Networking.wifiEnabled
+                                    icon: on ? "\u{F05A9}" : "\u{F05AA}"
+                                    name: "Wi-Fi"
+                                    sub: !on ? "off" : (Networking.connectivity === NetworkConnectivity.Portal ? "sign in · " : "") + (root.net?.name ?? "no network")
+                                    picked: root.pick === "wifi"
+                                    onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+                                    onMenu: root.pick = picked ? "" : "wifi"
+                                }
+                                Pill {
+                                    on: root.bt?.enabled ?? false
+                                    icon: on ? "\u{F00AF}" : "\u{F00B2}"
+                                    name: "Bluetooth"
+                                    sub: !on ? "off" : root.btDev?.name ?? "on"
+                                    picked: root.pick === "bt"
+                                    onClicked: if (root.bt) root.bt.enabled = !root.bt.enabled
+                                    onMenu: root.pick = picked ? "" : "bt"
                                 }
                             }
+
+                            Picker { width: parent.width; kind: root.pick; onTouched: root.pin() }
+
+                            // наушники Nothing / CMF (Sys.ear): имя и заряд, под ними шумодав — клетки как у режимов питания
                             Column {
-                                id: body
-                                x: 74
-                                y: 16
-                                width: parent.width - x - 18
-                                Lb { width: parent.width; elide: Text.ElideRight; text: `${n.appName || "app"} · ${Notes.ago(n, clock.date.getTime())}`; px: 11 }
-                                Text { width: parent.width; elide: Text.ElideRight; text: n.summary; font { family: Theme.ui; pixelSize: 15; weight: Font.DemiBold } color: Theme.fg }
-                                Text {
+                                visible: !!Sys.ear
+                                width: parent.width
+                                spacing: 10
+                                Item {
                                     width: parent.width
-                                    visible: !!n.body
-                                    topPadding: 2
-                                    wrapMode: Text.Wrap
-                                    maximumLineCount: 3
-                                    elide: Text.ElideRight
-                                    textFormat: Text.PlainText
-                                    text: n.body
-                                    font { family: Theme.ui; pixelSize: 14 }
-                                    color: Theme.grey
+                                    height: 20
+                                    Lb { x: 6; text: Sys.buds?.name ?? "" }
+                                    Lb {
+                                        anchors.right: parent.right
+                                        rightPadding: 6
+                                        text: ["l", "r", "case"].filter(k => Sys.ear?.[k] !== undefined).map(k => `${k} ${Sys.ear[k]}`).join(" · ")
+                                        color: Theme.fg
+                                    }
                                 }
-                            }
-                            // клик — действие по умолчанию (если есть) и убрать. invoke() сам закрывает уведомление, а с ним
-                            // и эту карточку — дальше только через свою ссылку, и dismiss, лишь если ещё живо
-                            TapHandler {
-                                onTapped: {
-                                    root.pin();
-                                    const it = n;
-                                    it.actions.find(a => a.identifier === "default")?.invoke();
-                                    if (it.tracked) it.dismiss();
+                                Rectangle {
+                                    id: anc
+                                    width: parent.width
+                                    height: 54
+                                    radius: Theme.corner(27)
+                                    color: Theme.s2
+                                    readonly property real cell: (width - 12) / Sys.ancModes.length
+                                    readonly property int at: Sys.ancModes.findIndex(m => m[0] === Sys.ear?.mode)
+                                    Rectangle {
+                                        visible: anc.at >= 0
+                                        x: 6 + anc.cell * anc.at
+                                        y: 6
+                                        width: anc.cell
+                                        height: parent.height - 12
+                                        radius: 6
+                                        color: Theme.accent
+                                        Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                                    }
+                                    Repeater {
+                                        model: Sys.ancModes
+                                        Item {
+                                            id: am
+                                            required property var modelData
+                                            required property int index
+                                            x: 6 + anc.cell * index
+                                            width: anc.cell
+                                            height: anc.height
+                                            Lb { anchors.centerIn: parent; text: am.modelData[1]; color: anc.at === am.index ? Theme.fg : Theme.grey }
+                                            TapHandler { onTapped: { root.pin(); Sys.setAnc(am.modelData[0]); } }
+                                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+
+                    Card {
+                        title: "tools"; kanji: "道具"
+                        width: parent.width
+                        height: implicitHeight
+                        Column {
+                            width: parent.width
+                            spacing: 12
+                            Grid {
+                                width: parent.width
+                                columns: 4
+                                rowSpacing: 14
+                                Tile { icon: "\u{F009B}"; name: "dnd"; on: Theme.state.dnd; onClicked: Theme.state.dnd = !Theme.state.dnd }
+                                Tile { icon: "\u{F0594}"; name: "night"; on: Sys.night; onClicked: Sys.toggleNight() }
+                                Tile { icon: "\u{F001D}"; name: "airplane"; on: Sys.air; onClicked: Sys.toggleAir() }
+                                Tile { icon: "\u{F0176}"; name: "caffeine"; on: Sys.caffeine; onClicked: Sys.caffeine = !Sys.caffeine }
+                                Tile { icon: on ? "\u{F036C}" : "\u{F036D}"; name: "mic"; on: Sys.micOn; onClicked: Sys.toggleMic() }
+                                Tile { icon: "\u{F044A}"; name: "record"; on: Sys.rec; picked: root.pick === "rec"; onClicked: { root.close(); Sys.toggleRec(); } onMenu: root.pick = picked ? "" : "rec" }
+                                Tile { icon: "\u{F0483}"; name: "vpn"; on: Sys.vpn; onClicked: Sys.toggleVpn() }
+                                Tile { icon: "\u{F050E}"; name: "dark"; on: !Theme.light; onClicked: Theme.setLight(!Theme.light) }
+                            }
+
+                            Rec { width: parent.width; visible: root.pick === "rec"; onTouched: root.pin(); onStart: { root.close(); Sys.toggleRec(); } }
+                        }
+                    }
+
+                    Card {
+                        title: "levels"; kanji: "調整"
+                        width: parent.width
+                        height: implicitHeight
+                        Column {
+                            width: parent.width
+                            spacing: 12
+                            Slider { icon: "\u{F00E0}"; visible: Sys.hasBri; value: Sys.bri; onMoved: v => Sys.setBri(v) }
+                            Slider { icon: Sys.muted ? "\u{F075F}" : "\u{F057E}"; value: Sys.muted ? 0 : Sys.vol; onMoved: v => Sys.setVol(v) }
+                        }
+                    }
+
+                    Card {
+                        title: "power"; kanji: "力"
+                        width: parent.width
+                        height: implicitHeight
+                        Column {
+                            width: parent.width
+                            spacing: 12
+                            // режим питания, как в caelestia: четыре клетки, белая заливка переезжает к выбранной; засечки — сила.
+                            // ultra — ещё 60 Гц и без анимаций, blur и теней (Rules.modes)
+                            // справа — игровой режим, как в caelestia (Rules.store.game): без анимаций, blur, теней и зазоров, tearing
+                            Row {
+                                width: parent.width
+                                spacing: 12
+                                Rectangle {
+                                    id: modes
+                                    width: parent.width - game.width - 12
+                                    height: 54
+                                    radius: 10
+                                    color: Theme.s2
+                                    border { width: 1; color: Theme.fade(Theme.gold, 0.18) }
+                                    readonly property real cell: (width - 12) / Rules.modeCount
+                                    Rectangle {
+                                        x: 6 + modes.cell * Rules.mode
+                                        y: 6
+                                        width: modes.cell
+                                        height: parent.height - 12
+                                        radius: 6
+                                        gradient: Gradient { orientation: Gradient.Horizontal
+                                            GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.25) }
+                                            GradientStop { position: 1; color: Theme.accent } }
+                                        Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                                    }
+                                    Repeater {
+                                        model: Rules.modeCount
+                                        Item {
+                                            id: mc
+                                            required property int index
+                                            readonly property bool on: Rules.mode === index
+                                            x: 6 + modes.cell * index
+                                            width: modes.cell
+                                            height: modes.height
+                                            Row {
+                                                anchors.centerIn: parent
+                                                spacing: 10
+                                                Row {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    spacing: 3
+                                                    Repeater {
+                                                        model: 4
+                                                        Rectangle {
+                                                            required property int index
+                                                            anchors.bottom: parent.bottom
+                                                            width: 4
+                                                            height: 6 + index * 4
+                                                            radius: 2
+                                                            color: index <= mc.index ? Theme.fg : (mc.on ? Theme.fade(Theme.fg, 0.35) : Theme.s3)
+                                                        }
+                                                    }
+                                                }
+                                                Lb { anchors.verticalCenter: parent.verticalCenter; text: Rules.modes[mc.index].short; color: mc.on ? Theme.fg : Theme.grey }
+                                            }
+                                            TapHandler { onTapped: { root.pin(); Rules.setMode(mc.index); } }
+                                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                        }
+                                    }
+                                }
+                                Rectangle {
+                                    id: game
+                                    width: 54
+                                    height: 54
+                                    radius: 10
+                                    color: Rules.store.game ? Theme.accent : Theme.s2
+                                    border { width: 1; color: Theme.fade(Theme.gold, Rules.store.game ? 0.8 : 0.18) }
+                                    Behavior on color { ColorAnimation { duration: Theme.t } }
+                                    Icon { anchors.centerIn: parent; text: "\u{F0297}"; font.pixelSize: 22; color: Theme.fg }
+                                    TapHandler { onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                }
+                            }
+                        }
+                    }
+
+                    Card {
+                        title: "song"; kanji: "音"
+                        width: parent.width
+                        height: implicitHeight
+                        visible: !!Media.player
+                        Column {
+                            width: parent.width
+                            spacing: 12
+                            // мини-плеер
+                            Rectangle {
+                                visible: !!Media.player
+                                width: parent.width
+                                height: 70
+                                color: "transparent"
+                                Art { id: mart; x: 0; anchors.verticalCenter: parent.verticalCenter; width: 62; height: 62; step: 4; url: Media.player?.trackArtUrl ?? "" }
+                                Column {
+                                    anchors { left: mart.right; leftMargin: 16; right: mctl.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                                    Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackTitle || "Nothing on"; font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold } color: Theme.fg }
+                                    Text { width: parent.width; elide: Text.ElideRight; text: Media.player?.trackArtist ?? ""; font { family: Theme.ui; pixelSize: 13 } color: Theme.grey }
+                                }
+                                Controls { id: mctl; anchors { right: parent.right; rightMargin: 0; verticalCenter: parent.verticalCenter } size: 20; play: 44 }
+                            }
+                        }
+                    }
+
+                    Card {
+                        title: "quest log"; kanji: "依頼"
+                        width: parent.width
+                        height: implicitHeight
+                        Column {
+                            width: parent.width
+                            spacing: 12
+                            Item {
+                                width: parent.width
+                                height: 20
+                                Lb { x: 0; text: Notes.list.length ? `${Notes.list.length} waiting` : "all quiet"; px: 10; color: Theme.grey }
+                                Lb {
+                                    anchors.right: parent.right
+                                    rightPadding: 6
+                                    visible: Notes.list.length > 0
+                                    text: "clear all"
+                                    color: Theme.fg
+                                    TapHandler { onTapped: { root.pin(); Notes.clear(); } }
+                                }
+                            }
+
+                            // карточки уведомлений, свежие сверху; не влезли — листаются
+                            ListView {
+                                id: notes
+                                width: parent.width
+                                height: Math.min(contentHeight, 360)
+                                clip: true
+                                spacing: 10
+                                model: Notes.list.slice().reverse()
+                                boundsBehavior: Flickable.StopAtBounds
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property var n: modelData
+                                    width: notes.width
+                                    height: body.height + 32
+                                    radius: 8
+                                    color: Theme.s2
+                                    border { width: 1; color: n.urgency === NotificationUrgency.Critical ? Theme.glow : Theme.fade(Theme.gold, 0.18) }
+
+                                    Rectangle {
+                                        x: 18
+                                        y: 16
+                                        width: 42
+                                        height: 42
+                                        radius: 21
+                                        color: Theme.s3
+                                        Icon { anchors.centerIn: parent; text: "\u{F009A}"; visible: !nicon.visible }
+                                        Image {
+                                            id: nicon
+                                            anchors.centerIn: parent
+                                            width: 24
+                                            height: 24
+                                            visible: status === Image.Ready
+                                            source: n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""
+                                            sourceSize: Qt.size(24, 24)
+                                            layer.enabled: true
+                                            layer.effect: Dm { step: 2 }
+                                        }
+                                    }
+                                    Column {
+                                        id: body
+                                        x: 74
+                                        y: 16
+                                        width: parent.width - x - 18
+                                        Lb { width: parent.width; elide: Text.ElideRight; text: `${n.appName || "app"} · ${Notes.ago(n, clock.date.getTime())}`; px: 11 }
+                                        Text { width: parent.width; elide: Text.ElideRight; text: n.summary; font { family: Theme.ui; pixelSize: 15; weight: Font.DemiBold } color: Theme.fg }
+                                        Text {
+                                            width: parent.width
+                                            visible: !!n.body
+                                            topPadding: 2
+                                            wrapMode: Text.Wrap
+                                            maximumLineCount: 3
+                                            elide: Text.ElideRight
+                                            textFormat: Text.PlainText
+                                            text: n.body
+                                            font { family: Theme.ui; pixelSize: 14 }
+                                            color: Theme.grey
+                                        }
+                                    }
+                                    // клик — действие по умолчанию (если есть) и убрать. invoke() сам закрывает уведомление, а с ним
+                                    // и эту карточку — дальше только через свою ссылку, и dismiss, лишь если ещё живо
+                                    TapHandler {
+                                        onTapped: {
+                                            root.pin();
+                                            const it = n;
+                                            it.actions.find(a => a.identifier === "default")?.invoke();
+                                            if (it.tracked) it.dismiss();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                 }
             }
         }
@@ -419,7 +471,7 @@ PanelWindow {
         property string name
         property string sub
         signal clicked
-        width: (col.width - 12) / 2
+        width: (root.cw - 12) / 2
         height: 76
         radius: 10
         color: Theme.s2
@@ -477,7 +529,7 @@ PanelWindow {
         property string icon
         property string name
         signal clicked
-        width: col.width / 4
+        width: root.cw / 4
         spacing: 8
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -501,7 +553,7 @@ PanelWindow {
         property string icon
         signal moved(real v)
         readonly property real shown: area.pressed ? area.v : value
-        width: col.width
+        width: root.cw
         height: 54
         radius: 10
         color: Theme.s2

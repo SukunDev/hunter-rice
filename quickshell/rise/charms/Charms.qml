@@ -73,31 +73,15 @@ PanelWindow {
             height: Math.min(stage.height - 240, 800)
             opacity: root.t
             padding: 0
-            crest: true
+            tab: "Charm Pouch"
+            tabKanji: "護符"
             MouseArea { anchors.fill: parent }
-
-            // rise · sunbreak: the Charm Pouch header — a crimson brush stroke under 護符 (decoration), the English title beside it
-            Item {
-                id: board
-                x: 34; y: 34
-                width: parent.width - 68
-                height: 56
-                Brush { x: -6; width: 128; height: 50; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent; seed: 7 }
-                Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "護符"; color: Theme.fg; font { family: Theme.brush; pixelSize: 32 } }
-                Column {
-                    x: 140
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    Text { text: "Charm Pouch"; color: Theme.fg; font { family: Theme.dot; pixelSize: 24; weight: Font.Bold } }
-                    Lb { text: ["kaomoji — faces of the village", "emoji — trinkets and talismans", "symbols — runes of the smithy"][root.tab]; px: 10; color: Theme.gold }
-                }
-            }
 
             Rectangle {
                 id: search
-                x: 34
-                y: board.y + board.height + 18
-                width: parent.width - 68
+                x: 28
+                y: 34 // clear of the title tab
+                width: parent.width - 56
                 height: 66
                 radius: 33
                 color: Theme.s2
@@ -162,22 +146,26 @@ PanelWindow {
                 }
             }
 
+            // what the section holds (was the pouch's subtitle)
             Row {
                 id: head
-                x: 42
-                y: search.y + search.height + 22
-                spacing: 12
-                Diamond { anchors.verticalCenter: hlab.verticalCenter; size: 7; color: Theme.gold }
-                Num { anchors.baseline: hlab.baseline; text: root.view.length; font.pixelSize: 30; color: Theme.silver }
-                Lb { id: hlab; text: root.tabs[root.tab] }
+                x: 30
+                y: search.y + search.height + 10
+                height: 14
+                spacing: 8
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: ["kaomoji — faces of the village", "emoji — trinkets and talismans", "symbols — runes of the smithy"][root.tab]; px: 10; color: Theme.gold }
             }
 
             // по сетке на вкладку, живут все три: Tab только прячет — пересборка плиток стоила кадры. Без запроса у всех
             // полный список и от tab модели не зависят; поиск фильтрует только видимую
-            Item {
+            Card {
                 id: grid
-                anchors { left: parent.left; leftMargin: 34; top: head.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 34 }
-                width: 620
+                implicitHeight: 0 // sized by its anchors
+                anchors { left: parent.left; leftMargin: 24; top: head.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 24 }
+                width: 652
+                title: `${root.tabs[root.tab]} · ${root.view.length}`
+                kanji: "袋"
 
                 Repeater {
                     id: grids
@@ -247,36 +235,14 @@ PanelWindow {
             }
 
             // выбранное крупно
-            Rectangle {
+            Card {
                 id: card
-                anchors { left: grid.right; leftMargin: 24; right: parent.right; rightMargin: 34; top: head.top; bottom: parent.bottom; bottomMargin: 34 }
-                radius: 30
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.lighter(Theme.s2, Theme.light ? 1.0 : 1.12) }
-                    GradientStop { position: 1; color: Theme.s2 }
-                }
-                border { width: 1; color: Theme.fade(Theme.gold, 0.22) }
-                Rectangle { // inner hairline, like the house panel
-                    anchors { fill: parent; margins: 5 }
-                    radius: 25
-                    color: "transparent"
-                    border { width: 1; color: Theme.fade(Theme.gold, 0.08) }
-                }
+                implicitHeight: 0 // sized by its anchors
+                anchors { left: grid.right; leftMargin: 14; right: parent.right; rightMargin: 24; top: grid.top; bottom: grid.bottom }
+                padding: 20
+                title: root.cur ? `charm · ${root.sel + 1} of ${root.view.length}` : "charm"
+                kanji: ["顔", "絵", "印"][root.tab]
 
-                Title {
-                    id: kindLb
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 30; topMargin: 26 }
-                    text: root.tabs[root.tab]
-                    kanji: ["顔", "絵", "印"][root.tab]
-                    px: 12
-                }
-                Lb {
-                    id: meta
-                    anchors { horizontalCenter: parent.horizontalCenter; top: kindLb.bottom; topMargin: 10 }
-                    text: root.cur ? `${root.sel + 1} of ${root.view.length}` : ""
-                    px: 10
-                    color: Theme.silver
-                }
                 Rectangle { // a faint crimson halo behind the chosen charm
                     visible: !!root.cur
                     anchors.centerIn: big
@@ -288,7 +254,7 @@ PanelWindow {
                 }
                 Text {
                     id: big
-                    anchors { left: parent.left; right: parent.right; top: meta.bottom; bottom: keys.top; margins: 30 }
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: rule.top; margins: 20 }
                     text: root.cur?.[0] ?? ""
                     textFormat: Text.PlainText
                     horizontalAlignment: Text.AlignHCenter
@@ -298,13 +264,28 @@ PanelWindow {
                     font { family: Theme.ui; pixelSize: 140 }
                     color: Theme.fg
                 }
-                Lb {
+                Dash { id: rule; visible: !!root.cur; anchors { left: parent.left; right: parent.right; bottom: keys.top; bottomMargin: 10 } }
+                // an Anomaly-Research row: "◆ Name ........ U+1F600"
+                Item {
                     id: keys
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 30 }
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    text: root.cur?.[1] ?? ""
-                    color: Theme.gold
+                    visible: !!root.cur
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 18
+                    Diamond { id: kd; anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.fg }
+                    Text {
+                        anchors { left: kd.right; leftMargin: 8; right: code.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        elide: Text.ElideRight
+                        text: root.cur?.[1] ?? ""
+                        color: Theme.fg
+                        font { family: Theme.ui; pixelSize: 13; weight: Font.Bold; capitalization: Font.Capitalize }
+                    }
+                    Text {
+                        id: code
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        text: root.cur ? [...root.cur[0]].length === 1 ? "U+" + root.cur[0].codePointAt(0).toString(16).toUpperCase() : `${[...root.cur[0]].length} glyphs` : ""
+                        color: Theme.hilite
+                        font { family: Theme.ui; pixelSize: 13; weight: Font.Bold }
+                    }
                 }
                 Lb { anchors.centerIn: parent; visible: !root.cur; text: "no matches" }
             }

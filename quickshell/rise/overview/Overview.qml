@@ -81,24 +81,24 @@ PanelWindow {
         id: stage
         opacity: root.t
 
-        // ---- header ----
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 70 + 20 * (1 - root.t)
-            spacing: 8
+        // ---- the map: a translucent plate behind the zones, the title tab on its top edge ----
+        Panel {
+            id: map
+            x: grid.x - 36
+            y: grid.y - 66 + 20 * (1 - root.t)
+            width: grid.width + 72
+            height: grid.height + 66 + 26
+            padding: 0
+            fill: Theme.light ? Theme.fade(Theme.s1, 0.8) : Qt.rgba(0.07, 0.07, 0.085, 0.55)
+            tab: "Hunting Map"
+            tabKanji: "狩場"
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 18
-                Crest { anchors.verticalCenter: parent.verticalCenter; size: 54 }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    Text { text: "Hunting Map"; color: Theme.fg; font { family: Theme.dot; pixelSize: 40; weight: Font.Bold; letterSpacing: 2 } }
-                    Row {
-                        spacing: 10
-                        Lb { anchors.verticalCenter: parent.verticalCenter; text: `${root.zones} zones · ${root.wins.length} windows`; px: 12; color: Theme.hilite }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "狩場"; color: Theme.fade(Theme.hilite, 0.75); font { family: Theme.brush; pixelSize: 20 } }
-                    }
-                }
+                y: 28
+                spacing: 8
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: `${root.zones} zones · ${root.wins.length} windows`; px: 10; color: Theme.hilite }
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
             }
         }
 
@@ -127,8 +127,19 @@ PanelWindow {
                     width: grid.zw
                     height: grid.zh + 30
 
+                    // the zone's heading, as on a section card: "◆ ZONE 1 一" over a dashed rule
+                    Title {
+                        width: parent.width
+                        height: 20
+                        text: `zone ${zone.n}` + (zone.active ? " · here" : "")
+                        kanji: Theme.kn(zone.n)
+                        px: 11
+                        color: zone.picked ? Theme.hilite : zone.active ? Theme.fg : Theme.silver
+                    }
+
                     Panel {
                         id: plate
+                        y: 30
                         width: parent.width
                         height: grid.zh
                         padding: 0
@@ -217,19 +228,12 @@ PanelWindow {
                             }
                         }
                     }
-                    Row {
-                        anchors { horizontalCenter: parent.horizontalCenter; top: plate.bottom; topMargin: 8 }
-                        spacing: 8
-                        Diamond { anchors.verticalCenter: parent.verticalCenter; size: 7; color: zone.active ? Theme.accent : Theme.gold }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: Theme.kn(zone.n); color: zone.picked ? Theme.hilite : Theme.silver; font { family: Theme.brush; pixelSize: 16 } }
-                        Lb { anchors.verticalCenter: parent.verticalCenter; text: `zone ${zone.n}`; px: 11; color: zone.picked ? Theme.fg : Theme.grey }
-                    }
                 }
             }
         }
 
         Row {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 60 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
             spacing: 30
             Lb { text: "click zone · go" }
             Lb { text: "click window · focus" }

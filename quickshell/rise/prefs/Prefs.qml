@@ -169,8 +169,9 @@ PanelWindow {
             e.accepted = true;
         }
 
-        // rise · sunbreak: the options menu — a slim brass-rimmed list on the left (crest, "Options", the sections; the chosen
-        // one rides a crimson brush capsule with a gold diamond), the section itself on a large panel to the right
+        // rise · sunbreak: the options menu — a slim brass-rimmed list on the left (an "Options" tab, the sections; the chosen
+        // one rides a crimson brush capsule with a gold diamond), the section itself on a large panel to the right — its tab
+        // names the section, its controls grouped into Cards as in Hunter Status
         Panel {
             id: menu
             x: 40 - 40 * (1 - root.t)
@@ -178,20 +179,15 @@ PanelWindow {
             width: 360
             height: 984
             padding: 26
+            tab: "Options"
+            tabKanji: "設定"
 
-            Column {
+            Title {
                 id: head
+                y: 18
                 width: parent.width
-                spacing: 10
-                Item { width: 1; height: 8 }
-                Crest { anchors.horizontalCenter: parent.horizontalCenter; size: 64 }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Options"
-                    color: Theme.fg
-                    font { family: Theme.dot; pixelSize: 32; weight: Font.DemiBold; letterSpacing: 3 }
-                }
-                Title { width: parent.width; text: "rise · sunbreak"; kanji: "設定"; px: 11 }
+                text: "sections"
+                px: 11
             }
 
             Item {
@@ -278,19 +274,12 @@ PanelWindow {
             width: 1456
             height: 984
             padding: 28
-            crest: true
-
-            Title {
-                id: sheetTitle
-                anchors { top: parent.top; topMargin: 14; left: parent.left; right: parent.right; leftMargin: 40; rightMargin: 40 }
-                text: root.sections[root.sel]
-                kanji: root.kanji[root.sel] ?? ""
-                px: 15
-            }
+            tab: root.sections[root.sel]
+            tabKanji: root.kanji[root.sel] ?? ""
 
             Item {
                 id: body
-                anchors { fill: parent; topMargin: 50 }
+                anchors { fill: parent; topMargin: 14 }
 
         // ---- HOME: дом в масштабе 168/220 — те же виды, порядок и укладка. Клик — выбрать, ещё клик или ↵ — следующий вид,
         // тянуть — встать на место того, на кого бросили. Что не влезло в 3 × 3 — справа бледным контуром ----
@@ -319,123 +308,143 @@ PanelWindow {
             }
 
             Row {
-                spacing: 60
+                spacing: 14
 
-                Item {
-                    id: grid
-                    width: 536
-                    height: 536
-                    activeFocusOnTab: true
-                    Keys.onPressed: e => {
-                        const c = root.nav(e, "widgets", home.cur, Object.keys(Theme.kinds));
-                        if (c < 0) return;
-                        home.cur = c;
-                        e.accepted = true;
-                    }
-                    Repeater {
-                        model: 9
-                        Dots {
-                            required property int index
-                            x: index % 3 * 184
-                            y: Math.floor(index / 3) * 184
+                Card {
+                    title: "bento"
+                    kanji: "拠点"
+                    width: grid.width + 2 * padding
+                    height: implicitHeight
+                    Item {
+                        id: grid
+                        width: 536
+                        height: 536
+                        activeFocusOnTab: true
+                        Keys.onPressed: e => {
+                            const c = root.nav(e, "widgets", home.cur, Object.keys(Theme.kinds));
+                            if (c < 0) return;
+                            home.cur = c;
+                            e.accepted = true;
                         }
-                    }
-                    Repeater {
-                        model: home.placed
-                        Tile {
-                            x: modelData.col * 184
-                            y: modelData.row * 184
+                        Repeater {
+                            model: 9
+                            Dots {
+                                required property int index
+                                x: index % 3 * 184
+                                y: Math.floor(index / 3) * 184
+                            }
+                        }
+                        Repeater {
+                            model: home.placed
+                            Tile {
+                                x: modelData.col * 184
+                                y: modelData.row * 184
+                            }
                         }
                     }
                 }
 
                 Column {
-                    width: 404
-                    spacing: 12
-                    Lb { text: "cells" }
-                    Row {
-                        spacing: 10
-                        Num { id: usedN; text: home.used; font.pixelSize: 150 }
-                        Num { anchors.baseline: usedN.baseline; text: "/9"; font.pixelSize: 54; color: Theme.mute }
-                    }
-                    Lb {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: !home.cur_ ? "empty · ↵ adds one" : `${home.cur_.id} · ${home.cur_.span} cell${home.cur_.span > 1 ? "s" : ""}${home.cur_.fits ? "" : " · off grid"}`
-                    }
-                    // гифка кота (services/Gifs) — пока выбран кот. Клик или ←→ в фокусе
-                    Column {
-                        id: gifPick
-                        visible: home.cur_?.id === "cat"
-                        topPadding: 28
-                        spacing: 12
-                        Lb {
-                            width: 404
-                            elide: Text.ElideRight
-                            text: `gif · ${Gifs.name(Gifs.cur)} · ${Gifs.sel + 1} of ${Gifs.list.length}`
-                            color: gifStrip.activeFocus ? Theme.gold : Theme.grey
-                        }
-                        ListView {
-                            id: gifStrip
-                            width: 404
-                            height: 58
-                            orientation: ListView.Horizontal
-                            spacing: (width - 6 * 58) / 5 // ровно шесть в ряд
-                            clip: true
-                            snapMode: ListView.SnapToItem
-                            boundsBehavior: Flickable.StopAtBounds
-                            keyNavigationEnabled: false
-                            activeFocusOnTab: true
-                            model: Gifs.list
-                            currentIndex: Gifs.sel
-                            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
-                            Keys.onPressed: e => {
-                                if (e.key === Qt.Key_Left) Gifs.step(-1);
-                                else if (e.key === Qt.Key_Right) Gifs.step(1);
-                                else return;
-                                e.accepted = true;
+                    spacing: 14
+                    Card {
+                        title: "cells"
+                        kanji: "枠"
+                        width: 632
+                        height: implicitHeight
+                        Column {
+                            width: 600
+                            spacing: 12
+                            Row {
+                                spacing: 10
+                                Num { id: usedN; text: home.used; font.pixelSize: 110 }
+                                Num { anchors.baseline: usedN.baseline; text: "/9"; font.pixelSize: 44; color: Theme.mute }
                             }
-                            delegate: Rectangle {
-                                id: th
-                                required property string modelData
-                                required property int index
-                                readonly property bool on: index === Gifs.sel
-                                width: 58
-                                height: 58
-                                radius: Theme.corner(width * 0.18)
-                                color: Theme.s2
-                                border { width: on ? 2 : 1; color: on ? Theme.accent : Theme.fade(Theme.gold, 0.2) }
-                                GifDots { anchors { fill: parent; margins: 6 } path: th.modelData; bg: th.color; playing: gifPick.visible && root.visible }
-                                TapHandler {
-                                    onTapped: {
-                                        Gifs.pick(th.modelData);
-                                        gifStrip.forceActiveFocus();
+                            Lb {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: !home.cur_ ? "empty · ↵ adds one" : `${home.cur_.id} · ${home.cur_.span} cell${home.cur_.span > 1 ? "s" : ""}${home.cur_.fits ? "" : " · off grid"}`
+                            }
+                            // гифка кота (services/Gifs) — пока выбран кот. Клик или ←→ в фокусе
+                            Column {
+                                id: gifPick
+                                visible: home.cur_?.id === "cat"
+                                topPadding: 28
+                                spacing: 12
+                                Lb {
+                                    width: 600
+                                    elide: Text.ElideRight
+                                    text: `gif · ${Gifs.name(Gifs.cur)} · ${Gifs.sel + 1} of ${Gifs.list.length}`
+                                    color: gifStrip.activeFocus ? Theme.gold : Theme.grey
+                                }
+                                ListView {
+                                    id: gifStrip
+                                    width: 600
+                                    height: 58
+                                    orientation: ListView.Horizontal
+                                    spacing: (width - 8 * 58) / 7 // ровно восемь в ряд
+                                    clip: true
+                                    snapMode: ListView.SnapToItem
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    keyNavigationEnabled: false
+                                    activeFocusOnTab: true
+                                    model: Gifs.list
+                                    currentIndex: Gifs.sel
+                                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                                    Keys.onPressed: e => {
+                                        if (e.key === Qt.Key_Left) Gifs.step(-1);
+                                        else if (e.key === Qt.Key_Right) Gifs.step(1);
+                                        else return;
+                                        e.accepted = true;
+                                    }
+                                    delegate: Rectangle {
+                                        id: th
+                                        required property string modelData
+                                        required property int index
+                                        readonly property bool on: index === Gifs.sel
+                                        width: 58
+                                        height: 58
+                                        radius: Theme.corner(width * 0.18)
+                                        color: Theme.s2
+                                        border { width: on ? 2 : 1; color: on ? Theme.accent : Theme.fade(Theme.gold, 0.2) }
+                                        GifDots { anchors { fill: parent; margins: 6 } path: th.modelData; bg: th.color; playing: gifPick.visible && root.visible }
+                                        TapHandler {
+                                            onTapped: {
+                                                Gifs.pick(th.modelData);
+                                                gifStrip.forceActiveFocus();
+                                            }
+                                        }
+                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                                     }
                                 }
-                                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            }
+                            Item { width: 1; height: 8 }
+                            Lb { text: home.off.length ? `off grid · ${home.off.length}` : "everything fits" }
+                            Flow {
+                                width: parent.width
+                                spacing: 10
+                                Repeater {
+                                    model: home.off
+                                    Tile { cell: 84; gap: 8 }
+                                }
                             }
                         }
                     }
-                    Item { width: 1; height: 40 }
-                    Lb { text: home.off.length ? `off grid · ${home.off.length}` : "everything fits" }
-                    Flow {
-                        width: parent.width
-                        spacing: 10
-                        Repeater {
-                            model: home.off
-                            Tile { cell: 84; gap: 8 }
+                    Card {
+                        title: "widgets"
+                        kanji: "道具"
+                        width: 632
+                        height: implicitHeight
+                        Tray {
+                            id: homeTray
+                            ids: Object.keys(Theme.kinds)
+                            icons: root.icons
+                            used: Theme.state.widgets
+                            dim: home.off.map(c => c.id)
+                            widths: Theme.kinds
+                            onToggled: key => home.cur = root.flip("widgets", key, home.cur)
                         }
                     }
                 }
-            }
-
-            Tray {
-                ids: Object.keys(Theme.kinds)
-                icons: root.icons
-                used: Theme.state.widgets
-                dim: home.off.map(c => c.id)
-                widths: Theme.kinds
-                onToggled: key => home.cur = root.flip("widgets", key, home.cur)
             }
         }
 
@@ -453,104 +462,110 @@ PanelWindow {
             readonly property int to: Math.round((at - 10) / 104)
 
             Row {
-                spacing: 40
+                spacing: 14
 
-                Mini {
-                    // края, что ловят курсор: снизу — deck, справа — быстрые настройки
-                    Seg {
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 }
-                        width: 320
-                        height: 4
-                        n: 24
-                        f: Theme.state.deckHover ? 1 : 0
-                    }
-                    Seg {
-                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                        width: 4
-                        height: 240
-                        n: 16
-                        vertical: true
-                        f: Theme.state.quickHover ? 1 : 0
-                    }
-
-                    Rectangle {
-                        id: strip
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
-                        width: Math.max(1, Theme.state.deck.length) * 104 + 20
-                        height: 116
-                        radius: Theme.corner(40)
-                        color: Theme.s1
-                        border { width: 1; color: strip.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.25) }
-                        Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                        activeFocusOnTab: true
-                        Keys.onPressed: e => {
-                            const c = root.nav(e, "deck", deck.cur, Theme.decks);
-                            if (c < 0) return;
-                            deck.cur = c;
-                            e.accepted = true;
+                Card {
+                    title: "preview"
+                    kanji: "甲板"
+                    width: 760 + 2 * padding
+                    height: Math.max(implicitHeight, dkTog.implicitHeight)
+                    Mini {
+                        // края, что ловят курсор: снизу — deck, справа — быстрые настройки
+                        Seg {
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 }
+                            width: 320
+                            height: 4
+                            n: 24
+                            f: Theme.state.deckHover ? 1 : 0
+                        }
+                        Seg {
+                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            width: 4
+                            height: 240
+                            n: 16
+                            vertical: true
+                            f: Theme.state.quickHover ? 1 : 0
                         }
 
-                        Lb { visible: !Theme.state.deck.length; anchors.centerIn: parent; text: "empty" }
-                        Repeater {
-                            model: Theme.state.deck
-                            Item {
-                                id: ds
-                                required property string modelData
-                                required property int index
-                                readonly property bool on: deck.cur === index
-                                readonly property bool hot: on && strip.activeFocus
-                                // пока тянут: эта — за курсором, те, что между ней и местом броска, — на шаг к её месту
-                                readonly property int slot: deck.from < 0 ? index
-                                    : index > deck.from && index <= deck.to ? index - 1
-                                    : index < deck.from && index >= deck.to ? index + 1 : index
-                                x: dd.active ? deck.at : 10 + slot * 104
-                                width: 104
-                                height: strip.height
-                                z: dd.active ? 1 : 0
-                                Behavior on x {
-                                    enabled: !dd.active
-                                    NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
-                                }
+                        Rectangle {
+                            id: strip
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
+                            width: Math.max(1, Theme.state.deck.length) * 104 + 20
+                            height: 116
+                            radius: Theme.corner(40)
+                            color: Theme.s1
+                            border { width: 1; color: strip.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.25) }
+                            Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                            activeFocusOnTab: true
+                            Keys.onPressed: e => {
+                                const c = root.nav(e, "deck", deck.cur, Theme.decks);
+                                if (c < 0) return;
+                                deck.cur = c;
+                                e.accepted = true;
+                            }
 
-                                Column {
-                                    anchors.centerIn: parent
-                                    spacing: 10
-                                    Rectangle {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: 56
-                                        height: 56
-                                        radius: 28
-                                        color: ds.hot ? Theme.accent : Theme.s2
-                                        border { width: 1; color: ds.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
-                                        Behavior on color { ColorAnimation { duration: Theme.t } }
-                                        Icon { anchors.centerIn: parent; text: root.icons[ds.modelData] ?? ""; font.pixelSize: 24; color: ds.hot ? Theme.fg : Theme.silver }
+                            Lb { visible: !Theme.state.deck.length; anchors.centerIn: parent; text: "empty" }
+                            Repeater {
+                                model: Theme.state.deck
+                                Item {
+                                    id: ds
+                                    required property string modelData
+                                    required property int index
+                                    readonly property bool on: deck.cur === index
+                                    readonly property bool hot: on && strip.activeFocus
+                                    // пока тянут: эта — за курсором, те, что между ней и местом броска, — на шаг к её месту
+                                    readonly property int slot: deck.from < 0 ? index
+                                        : index > deck.from && index <= deck.to ? index - 1
+                                        : index < deck.from && index >= deck.to ? index + 1 : index
+                                    x: dd.active ? deck.at : 10 + slot * 104
+                                    width: 104
+                                    height: strip.height
+                                    z: dd.active ? 1 : 0
+                                    Behavior on x {
+                                        enabled: !dd.active
+                                        NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
                                     }
-                                    Lb { anchors.horizontalCenter: parent.horizontalCenter; text: ds.modelData; px: 10; color: ds.on ? Theme.fg : Theme.grey }
-                                }
-                                TapHandler {
-                                    onTapped: {
-                                        strip.forceActiveFocus();
-                                        deck.cur = deck.cur === ds.index ? root.cycle("deck", ds.index, Theme.decks) : ds.index;
-                                    }
-                                }
-                                DragHandler {
-                                    id: dd
-                                    target: null
-                                    yAxis.enabled: false
-                                    // без target сдвиг — в px сцены, а Stage масштабирован
-                                    onActiveTranslationChanged: deck.dx = activeTranslation.x / Theme.s
-                                    onActiveChanged: {
-                                        if (active) {
-                                            deck.cur = ds.index;
-                                            deck.from = ds.index;
-                                            return;
+
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 10
+                                        Rectangle {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            width: 56
+                                            height: 56
+                                            radius: 28
+                                            color: ds.hot ? Theme.accent : Theme.s2
+                                            border { width: 1; color: ds.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
+                                            Behavior on color { ColorAnimation { duration: Theme.t } }
+                                            Icon { anchors.centerIn: parent; text: root.icons[ds.modelData] ?? ""; font.pixelSize: 24; color: ds.hot ? Theme.fg : Theme.silver }
                                         }
-                                        // бросок — после сигнала: смена списка пересоздаёт секции, в том числе эту
-                                        const from = deck.from, to = deck.to;
-                                        Qt.callLater(() => {
-                                            deck.from = -1;
-                                            deck.cur = root.move("deck", from, to);
-                                        });
+                                        Lb { anchors.horizontalCenter: parent.horizontalCenter; text: ds.modelData; px: 10; color: ds.on ? Theme.fg : Theme.grey }
+                                    }
+                                    TapHandler {
+                                        onTapped: {
+                                            strip.forceActiveFocus();
+                                            deck.cur = deck.cur === ds.index ? root.cycle("deck", ds.index, Theme.decks) : ds.index;
+                                        }
+                                    }
+                                    DragHandler {
+                                        id: dd
+                                        target: null
+                                        yAxis.enabled: false
+                                        // без target сдвиг — в px сцены, а Stage масштабирован
+                                        onActiveTranslationChanged: deck.dx = activeTranslation.x / Theme.s
+                                        onActiveChanged: {
+                                            if (active) {
+                                                deck.cur = ds.index;
+                                                deck.from = ds.index;
+                                                return;
+                                            }
+                                            // бросок — после сигнала: смена списка пересоздаёт секции, в том числе эту
+                                            const from = deck.from, to = deck.to;
+                                            Qt.callLater(() => {
+                                                deck.from = -1;
+                                                deck.cur = root.move("deck", from, to);
+                                            });
+                                        }
                                     }
                                 }
                             }
@@ -558,19 +573,31 @@ PanelWindow {
                     }
                 }
 
-                Column {
-                    spacing: 14
-                    Toggle { width: 250; text: "deck · hover"; on: Theme.state.deckHover; onFlip: Theme.state.deckHover = !Theme.state.deckHover }
-                    Toggle { width: 250; text: "quick · hover"; on: Theme.state.quickHover; onFlip: Theme.state.quickHover = !Theme.state.quickHover }
-                    Lb { topPadding: 6; text: "bottom edge · right edge"; px: 10 }
+                Card {
+                    id: dkTog
+                    title: "hover"
+                    kanji: "縁"
+                    width: 282
+                    Column {
+                        spacing: 14
+                        Toggle { width: 250; text: "deck · hover"; on: Theme.state.deckHover; onFlip: Theme.state.deckHover = !Theme.state.deckHover }
+                        Toggle { width: 250; text: "quick · hover"; on: Theme.state.quickHover; onFlip: Theme.state.quickHover = !Theme.state.quickHover }
+                        Lb { topPadding: 6; text: "bottom edge · right edge"; px: 10 }
+                    }
                 }
             }
 
-            Tray {
-                ids: Theme.decks
-                icons: root.icons
-                used: Theme.state.deck
-                onToggled: key => deck.cur = root.flip("deck", key, deck.cur)
+            Card {
+                title: "sections"
+                kanji: "区分"
+                width: 1088
+                Tray {
+                    id: deckTray
+                    ids: Theme.decks
+                    icons: root.icons
+                    used: Theme.state.deck
+                    onToggled: key => deck.cur = root.flip("deck", key, deck.cur)
+                }
             }
         }
 
@@ -591,93 +618,98 @@ PanelWindow {
 
             Grid {
                 columns: bar.onTop ? 1 : 2
-                columnSpacing: 200
-                rowSpacing: 40
+                columnSpacing: 14
+                rowSpacing: 14
 
-                Rectangle {
-                    id: col
-                    readonly property int n: Math.max(1, Theme.state.bar.length)
-                    width: bar.onTop ? n * 104 + 20 : 88
-                    height: bar.onTop ? 116 : n * 68 + 20
-                    radius: Theme.corner(bar.onTop ? 40 : 44)
-                    color: Theme.s1
-                    border { width: 1; color: col.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.25) }
-                    Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                    Behavior on height { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                    activeFocusOnTab: true
-                    Keys.onPressed: e => {
-                        const c = root.nav(e, "bar", bar.cur, Theme.bars);
-                        if (c < 0) return;
-                        bar.cur = c;
-                        e.accepted = true;
-                    }
+                Card {
+                    title: "tray"
+                    kanji: "帯"
+                    width: col.width + (bar.onTop ? 0 : 150) + 2 * padding
+                    Rectangle {
+                        id: col
+                        readonly property int n: Math.max(1, Theme.state.bar.length)
+                        width: bar.onTop ? n * 104 + 20 : 88
+                        height: bar.onTop ? 116 : n * 68 + 20
+                        radius: Theme.corner(bar.onTop ? 40 : 44)
+                        color: Theme.s1
+                        border { width: 1; color: col.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.25) }
+                        Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                        Behavior on height { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                        activeFocusOnTab: true
+                        Keys.onPressed: e => {
+                            const c = root.nav(e, "bar", bar.cur, Theme.bars);
+                            if (c < 0) return;
+                            bar.cur = c;
+                            e.accepted = true;
+                        }
 
-                    Lb { visible: !Theme.state.bar.length; anchors.centerIn: parent; text: "empty"; px: 10 }
-                    Repeater {
-                        model: Theme.state.bar
-                        Item {
-                            id: bs
-                            required property string modelData
-                            required property int index
-                            readonly property bool on: bar.cur === index
-                            readonly property bool hot: on && col.activeFocus
-                            readonly property int slot: bar.from < 0 ? index
-                                : index > bar.from && index <= bar.to ? index - 1
-                                : index < bar.from && index >= bar.to ? index + 1 : index
-                            // место вдоль бара: за курсором, пока тянут
-                            property real pos: bd.active ? bar.at : 10 + slot * bar.step
-                            Behavior on pos {
-                                enabled: !bd.active
-                                NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
-                            }
-                            x: bar.onTop ? pos : 0
-                            y: bar.onTop ? 0 : pos
-                            width: bar.onTop ? 104 : col.width
-                            height: bar.onTop ? col.height : 68
-                            z: bd.active ? 1 : 0
-
-                            Rectangle {
-                                id: bdot
-                                x: (parent.width - width) / 2
-                                y: bar.onTop ? 18 : (parent.height - height) / 2
-                                width: 52
-                                height: 52
-                                radius: 26
-                                color: bs.hot ? Theme.accent : Theme.s2
-                                border { width: 1; color: bs.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
-                                Behavior on color { ColorAnimation { duration: Theme.t } }
-                                Icon { anchors.centerIn: parent; text: root.icons[bs.modelData] ?? ""; font.pixelSize: 22; color: bs.hot ? Theme.fg : Theme.silver }
-                            }
-                            Lb {
-                                x: bar.onTop ? (parent.width - width) / 2 : parent.width + 24
-                                y: bar.onTop ? bdot.y + bdot.height + 10 : (parent.height - height) / 2
-                                text: bs.modelData
-                                px: 10
-                                color: bs.on ? Theme.fg : Theme.grey
-                            }
-                            TapHandler {
-                                onTapped: {
-                                    col.forceActiveFocus();
-                                    bar.cur = bar.cur === bs.index ? root.cycle("bar", bs.index, Theme.bars) : bs.index;
+                        Lb { visible: !Theme.state.bar.length; anchors.centerIn: parent; text: "empty"; px: 10 }
+                        Repeater {
+                            model: Theme.state.bar
+                            Item {
+                                id: bs
+                                required property string modelData
+                                required property int index
+                                readonly property bool on: bar.cur === index
+                                readonly property bool hot: on && col.activeFocus
+                                readonly property int slot: bar.from < 0 ? index
+                                    : index > bar.from && index <= bar.to ? index - 1
+                                    : index < bar.from && index >= bar.to ? index + 1 : index
+                                // место вдоль бара: за курсором, пока тянут
+                                property real pos: bd.active ? bar.at : 10 + slot * bar.step
+                                Behavior on pos {
+                                    enabled: !bd.active
+                                    NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
                                 }
-                            }
-                            DragHandler {
-                                id: bd
-                                target: null
-                                xAxis.enabled: bar.onTop
-                                yAxis.enabled: !bar.onTop
-                                onActiveTranslationChanged: bar.d = (bar.onTop ? activeTranslation.x : activeTranslation.y) / Theme.s
-                                onActiveChanged: {
-                                    if (active) {
-                                        bar.cur = bs.index;
-                                        bar.from = bs.index;
-                                        return;
+                                x: bar.onTop ? pos : 0
+                                y: bar.onTop ? 0 : pos
+                                width: bar.onTop ? 104 : col.width
+                                height: bar.onTop ? col.height : 68
+                                z: bd.active ? 1 : 0
+
+                                Rectangle {
+                                    id: bdot
+                                    x: (parent.width - width) / 2
+                                    y: bar.onTop ? 18 : (parent.height - height) / 2
+                                    width: 52
+                                    height: 52
+                                    radius: 26
+                                    color: bs.hot ? Theme.accent : Theme.s2
+                                    border { width: 1; color: bs.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
+                                    Behavior on color { ColorAnimation { duration: Theme.t } }
+                                    Icon { anchors.centerIn: parent; text: root.icons[bs.modelData] ?? ""; font.pixelSize: 22; color: bs.hot ? Theme.fg : Theme.silver }
+                                }
+                                Lb {
+                                    x: bar.onTop ? (parent.width - width) / 2 : parent.width + 24
+                                    y: bar.onTop ? bdot.y + bdot.height + 10 : (parent.height - height) / 2
+                                    text: bs.modelData
+                                    px: 10
+                                    color: bs.on ? Theme.fg : Theme.grey
+                                }
+                                TapHandler {
+                                    onTapped: {
+                                        col.forceActiveFocus();
+                                        bar.cur = bar.cur === bs.index ? root.cycle("bar", bs.index, Theme.bars) : bs.index;
                                     }
-                                    const from = bar.from, to = bar.to;
-                                    Qt.callLater(() => {
-                                        bar.from = -1;
-                                        bar.cur = root.move("bar", from, to);
-                                    });
+                                }
+                                DragHandler {
+                                    id: bd
+                                    target: null
+                                    xAxis.enabled: bar.onTop
+                                    yAxis.enabled: !bar.onTop
+                                    onActiveTranslationChanged: bar.d = (bar.onTop ? activeTranslation.x : activeTranslation.y) / Theme.s
+                                    onActiveChanged: {
+                                        if (active) {
+                                            bar.cur = bs.index;
+                                            bar.from = bs.index;
+                                            return;
+                                        }
+                                        const from = bar.from, to = bar.to;
+                                        Qt.callLater(() => {
+                                            bar.from = -1;
+                                            bar.cur = root.move("bar", from, to);
+                                        });
+                                    }
                                 }
                             }
                         }
@@ -732,14 +764,20 @@ PanelWindow {
                     Toggle { width: 250; text: "window title"; on: Theme.state.barTitle; onFlip: Theme.state.barTitle = !Theme.state.barTitle }
                     Lb { topPadding: 6; text: bar.onTop ? "left of the clock" : "above the clock"; px: 10 }
                 }
+                Card {
+                    title: "available"
+                    kanji: "道具"
+                    width: barTray.width + 2 * padding
+                    Tray {
+                        id: barTray
+                        ids: Theme.bars
+                        icons: root.icons
+                        used: Theme.state.bar
+                        onToggled: key => bar.cur = root.flip("bar", key, bar.cur)
+                    }
+                }
             }
 
-            Tray {
-                ids: Theme.bars
-                icons: root.icons
-                used: Theme.state.bar
-                onToggled: key => bar.cur = root.flip("bar", key, bar.cur)
-            }
         }
 
         // ---- LOOK: дом в миниатюре следует за тумблерами; имя — в пилюлю ----
@@ -751,82 +789,99 @@ PanelWindow {
             Timer { running: look.visible && root.visible && Theme.state.blink; interval: 500; repeat: true; onTriggered: look.dim = !look.dim }
 
             Row {
-                spacing: 40
+                spacing: 14
 
-                Mini {
-                    Orb { visible: Theme.state.orb; x: 400; y: 110; scale: 330 / 1100; transformOrigin: Item.TopLeft }
-                    Row {
-                        x: 60
-                        y: 52
-                        Num { id: hrs; text: Theme.hh(clock.date); font.pixelSize: 120 }
-                        Num { text: ":"; font.pixelSize: 120; opacity: Theme.state.blink && look.dim ? 0.2 : 1 }
-                        Num { text: Qt.formatTime(clock.date, "mm"); font.pixelSize: 120 }
-                        Lb { visible: !Theme.state.clock24; anchors.baseline: hrs.baseline; leftPadding: 12; text: clock.date.getHours() < 12 ? "am" : "pm" }
+                Card {
+                    title: "preview"
+                    kanji: "外観"
+                    width: 760 + 2 * padding
+                    height: Math.max(implicitHeight, lTog.implicitHeight)
+                    Mini {
+                        Orb { visible: Theme.state.orb; x: 400; y: 110; scale: 330 / 1100; transformOrigin: Item.TopLeft }
+                        Row {
+                            x: 60
+                            y: 52
+                            Num { id: hrs; text: Theme.hh(clock.date); font.pixelSize: 120 }
+                            Num { text: ":"; font.pixelSize: 120; opacity: Theme.state.blink && look.dim ? 0.2 : 1 }
+                            Num { text: Qt.formatTime(clock.date, "mm"); font.pixelSize: 120 }
+                            Lb { visible: !Theme.state.clock24; anchors.baseline: hrs.baseline; leftPadding: 12; text: clock.date.getHours() < 12 ? "am" : "pm" }
+                        }
+                        Lb { x: 64; y: 172; text: Qt.locale("en_US").toString(clock.date, "dddd · d MMMM"); px: 11 }
+                        Text {
+                            x: 62
+                            y: 232
+                            textFormat: Text.StyledText
+                            text: `${root.hello},<br><font color="${Theme.grey}">${root.who}.</font>`
+                            font { family: Theme.ui; pixelSize: 30; weight: Font.Light }
+                            lineHeight: 1.1
+                            color: Theme.fg
+                        }
+                        // Glyph-полосы: справа громкость, снизу прогресс
+                        Seg { visible: Theme.state.edges; x: parent.width - 12; y: 140; width: 4; height: 200; n: 12; f: 0.6; vertical: true }
+                        Seg { visible: Theme.state.edges; x: 230; y: parent.height - 10; width: 300; height: 4; n: 24; f: 0.4 }
                     }
-                    Lb { x: 64; y: 172; text: Qt.locale("en_US").toString(clock.date, "dddd · d MMMM"); px: 11 }
-                    Text {
-                        x: 62
-                        y: 232
-                        textFormat: Text.StyledText
-                        text: `${root.hello},<br><font color="${Theme.grey}">${root.who}.</font>`
-                        font { family: Theme.ui; pixelSize: 30; weight: Font.Light }
-                        lineHeight: 1.1
-                        color: Theme.fg
-                    }
-                    // Glyph-полосы: справа громкость, снизу прогресс
-                    Seg { visible: Theme.state.edges; x: parent.width - 12; y: 140; width: 4; height: 200; n: 12; f: 0.6; vertical: true }
-                    Seg { visible: Theme.state.edges; x: 230; y: parent.height - 10; width: 300; height: 4; n: 24; f: 0.4 }
                 }
 
-                Column {
-                    spacing: 14
-                    Toggle { width: 250; text: "light"; on: Theme.light; onFlip: Theme.setLight(!Theme.light) }
-                    Toggle { width: 250; text: "waves"; on: Theme.state.grid; onFlip: Theme.state.grid = !Theme.state.grid }
-                    Toggle { width: 250; text: "ensō"; on: Theme.state.orb; onFlip: Theme.state.orb = !Theme.state.orb }
-                    Toggle { width: 250; text: "24 hours"; on: Theme.state.clock24; onFlip: Theme.state.clock24 = !Theme.state.clock24 }
-                    Toggle { width: 250; text: "blink"; on: Theme.state.blink; onFlip: Theme.state.blink = !Theme.state.blink }
-                    Toggle { width: 250; text: "edges"; on: Theme.state.edges; onFlip: Theme.state.edges = !Theme.state.edges }
-                    Act {
-                        icon: "\u{F02E9}"
-                        text: "wallpaper"
-                        onHit: {
-                            root.close();
-                            root.wallRequested();
+                Card {
+                    id: lTog
+                    title: "toggles"
+                    kanji: "切替"
+                    width: 282
+                    Column {
+                        spacing: 14
+                        Toggle { width: 250; text: "light"; on: Theme.light; onFlip: Theme.setLight(!Theme.light) }
+                        Toggle { width: 250; text: "waves"; on: Theme.state.grid; onFlip: Theme.state.grid = !Theme.state.grid }
+                        Toggle { width: 250; text: "ensō"; on: Theme.state.orb; onFlip: Theme.state.orb = !Theme.state.orb }
+                        Toggle { width: 250; text: "24 hours"; on: Theme.state.clock24; onFlip: Theme.state.clock24 = !Theme.state.clock24 }
+                        Toggle { width: 250; text: "blink"; on: Theme.state.blink; onFlip: Theme.state.blink = !Theme.state.blink }
+                        Toggle { width: 250; text: "edges"; on: Theme.state.edges; onFlip: Theme.state.edges = !Theme.state.edges }
+                        Act {
+                            icon: "\u{F02E9}"
+                            text: "wallpaper"
+                            onHit: {
+                                root.close();
+                                root.wallRequested();
+                            }
                         }
                     }
                 }
             }
 
             // имя в приветствии; пусто — $USER
-            Rectangle {
-                width: 760
-                height: 72
-                radius: Theme.corner(36)
-                color: Theme.s2
-                border { width: 1; color: name.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
-                Lb { id: nameL; x: 30; anchors.verticalCenter: parent.verticalCenter; text: "hunter name"; color: name.activeFocus ? Theme.gold : Theme.grey }
-                TextInput {
-                    id: name
-                    anchors { left: nameL.right; leftMargin: 24; right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter }
-                    text: Theme.state.name
-                    maximumLength: 24
-                    activeFocusOnTab: true
-                    font { family: Theme.ui; pixelSize: 24 }
-                    color: Theme.fg
-                    selectionColor: Theme.fade(Theme.accent, 0.5)
-                    clip: true
-                    onTextEdited: Theme.state.name = text
-                    cursorDelegate: Rectangle {
-                        width: 2
-                        color: name.activeFocus ? Theme.accent : "transparent"
-                        Timer { running: name.activeFocus; interval: 500; repeat: true; onTriggered: parent.opacity = 1 - parent.opacity }
-                    }
-                    Text { visible: !name.text; text: Quickshell.env("USER"); font: name.font; color: Theme.mute }
-                    Keys.onPressed: e => {
-                        if (e.key === Qt.Key_Up || e.key === Qt.Key_Down) root.go(root.sel + (e.key === Qt.Key_Up ? -1 : 1));
-                        else if (e.key === Qt.Key_Escape || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) stage.forceActiveFocus();
-                        else return;
-                        e.accepted = true;
+            Card {
+                title: "hunter name"
+                kanji: "名"
+                width: 1088
+                Rectangle {
+                    width: parent.width
+                    height: 72
+                    radius: Theme.corner(36)
+                    color: Theme.s2
+                    border { width: 1; color: name.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
+                    Lb { id: nameL; x: 30; anchors.verticalCenter: parent.verticalCenter; text: "hunter name"; color: name.activeFocus ? Theme.gold : Theme.grey }
+                    TextInput {
+                        id: name
+                        anchors { left: nameL.right; leftMargin: 24; right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter }
+                        text: Theme.state.name
+                        maximumLength: 24
+                        activeFocusOnTab: true
+                        font { family: Theme.ui; pixelSize: 24 }
+                        color: Theme.fg
+                        selectionColor: Theme.fade(Theme.accent, 0.5)
+                        clip: true
+                        onTextEdited: Theme.state.name = text
+                        cursorDelegate: Rectangle {
+                            width: 2
+                            color: name.activeFocus ? Theme.accent : "transparent"
+                            Timer { running: name.activeFocus; interval: 500; repeat: true; onTriggered: parent.opacity = 1 - parent.opacity }
+                        }
+                        Text { visible: !name.text; text: Quickshell.env("USER"); font: name.font; color: Theme.mute }
+                        Keys.onPressed: e => {
+                            if (e.key === Qt.Key_Up || e.key === Qt.Key_Down) root.go(root.sel + (e.key === Qt.Key_Up ? -1 : 1));
+                            else if (e.key === Qt.Key_Escape || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) stage.forceActiveFocus();
+                            else return;
+                            e.accepted = true;
+                        }
                     }
                 }
             }
@@ -851,95 +906,108 @@ PanelWindow {
                 else if (hot === sw) hot = null;
             }
 
-            Desk { p: tint.p }
-
-            Row {
-                spacing: 24
-                Pick {
-                    label: "from"
-                    opts: ["kamura", "wall", "palette"]
-                    cur: ["", "wall", "scheme"].indexOf(Theme.state.paint)
-                    onPicked: i => Theme.state.paint = ["", "wall", "scheme"][i]
-                }
-                Pick { label: "theme"; opts: ["dark", "light"]; cur: Theme.light ? 1 : 0; onPicked: i => Theme.setLight(i === 1) }
+            Card {
+                title: "preview"
+                kanji: "彩"
+                width: 1400
+                Desk { anchors.horizontalCenter: parent.horizontalCenter; p: tint.p }
             }
 
-            // что у источника. Высота одна на все: Page по центру, и макет не прыгал бы при смене источника. ponytail: 300 — на
-            // глаз, палитры в два ряда; вырастет — Item растёт за ним
-            Item {
-                width: 1040
-                height: Math.max(300, own.height)
-                Column {
-                    id: own
-                    spacing: 28
-                    Lb { visible: !Theme.state.paint; text: "sumi ink · washi · one vermilion — nothing to pick"; color: Theme.mute }
-                    Row {
-                        visible: Theme.state.paint === "wall"
-                        spacing: 34
-                        // обои точками; клик — пикер
-                        Rectangle {
-                            width: 168
-                            height: 105
-                            radius: Theme.corner(14)
-                            color: "transparent"
-                            border { width: 1; color: Theme.fade(Theme.gold, Theme.state.wall ? 0.4 : 0.2) }
-                            Image {
-                                anchors.fill: parent
-                                source: visible ? Theme.url(Theme.wallSrc(Theme.state.wall)) : "" // не видно — без текстуры
-                                fillMode: Image.PreserveAspectCrop
-                                sourceSize: Qt.size(336, 210)
-                                asynchronous: true
-                                layer.enabled: true
-                                layer.effect: Dm { step: 4 }
-                            }
-                            Lb { visible: !Theme.state.wall; anchors.centerIn: parent; px: 10; text: "no wallpaper" }
-                            TapHandler {
-                                onTapped: {
-                                    root.close();
-                                    root.wallRequested();
-                                }
-                            }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        }
-                        Column {
-                            spacing: 6
-                            Lb { text: Theme.tones.length ? "tones · from the wallpaper" : "no colour in it · click it for another" }
-                            Row {
-                                Repeater {
-                                    model: tint.block("tones").length
-                                    Swatch { id: tw; item: tint.block("tones")[index] ?? ({ name: "" }); onPeekChanged: tint.peek(tw) }
-                                }
-                            }
-                        }
-                    }
+            Card {
+                title: "source"
+                kanji: "源"
+                width: 1400
+                Row {
+                    spacing: 30
                     Column {
-                        visible: Theme.state.paint === "wall" && Theme.tones.length > 0
-                        spacing: 6
-                        Lb { text: "variant · how much colour, like material you" }
-                        Row {
-                            Repeater {
-                                model: tint.block("variant").length
-                                Swatch { id: vw; item: tint.block("variant")[index] ?? ({ name: "" }); onPeekChanged: tint.peek(vw) }
-                            }
+                        spacing: 14
+                        Pick {
+                            label: "from"
+                            opts: ["kamura", "wall", "palette"]
+                            cur: ["", "wall", "scheme"].indexOf(Theme.state.paint)
+                            onPicked: i => Theme.state.paint = ["", "wall", "scheme"][i]
                         }
+                        Pick { label: "theme"; opts: ["dark", "light"]; cur: Theme.light ? 1 : 0; onPicked: i => Theme.setLight(i === 1) }
                     }
-                    // палитры по группам — блоки между source и theme
-                    Flow {
-                        visible: Theme.state.paint === "scheme"
-                        width: 1040
-                        spacing: 40
-                        Repeater {
-                            model: Theme.state.paint === "scheme" ? Theme.styles.length - 2 : 0
+
+                    // что у источника. Высота одна на все: Page по центру, и макет не прыгал бы при смене источника. ponytail: 300 — на
+                    // глаз, палитры в два ряда; вырастет — Item растёт за ним
+                    Item {
+                        width: 880
+                        height: Math.max(300, own.height)
+                        Column {
+                            id: own
+                            spacing: 28
+                            Lb { visible: !Theme.state.paint; text: "sumi ink · washi · one vermilion — nothing to pick"; color: Theme.mute }
+                            Row {
+                                visible: Theme.state.paint === "wall"
+                                spacing: 34
+                                // обои точками; клик — пикер
+                                Rectangle {
+                                    width: 168
+                                    height: 105
+                                    radius: Theme.corner(14)
+                                    color: "transparent"
+                                    border { width: 1; color: Theme.fade(Theme.gold, Theme.state.wall ? 0.4 : 0.2) }
+                                    Image {
+                                        anchors.fill: parent
+                                        source: visible ? Theme.url(Theme.wallSrc(Theme.state.wall)) : "" // не видно — без текстуры
+                                        fillMode: Image.PreserveAspectCrop
+                                        sourceSize: Qt.size(336, 210)
+                                        asynchronous: true
+                                        layer.enabled: true
+                                        layer.effect: Dm { step: 4 }
+                                    }
+                                    Lb { visible: !Theme.state.wall; anchors.centerIn: parent; px: 10; text: "no wallpaper" }
+                                    TapHandler {
+                                        onTapped: {
+                                            root.close();
+                                            root.wallRequested();
+                                        }
+                                    }
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                }
+                                Column {
+                                    spacing: 6
+                                    Lb { text: Theme.tones.length ? "tones · from the wallpaper" : "no colour in it · click it for another" }
+                                    Row {
+                                        Repeater {
+                                            model: tint.block("tones").length
+                                            Swatch { id: tw; item: tint.block("tones")[index] ?? ({ name: "" }); onPeekChanged: tint.peek(tw) }
+                                        }
+                                    }
+                                }
+                            }
                             Column {
-                                id: sb
-                                required property int index
-                                readonly property var block: Theme.styles[index + 1] ?? ({ head: "", items: [] })
+                                visible: Theme.state.paint === "wall" && Theme.tones.length > 0
                                 spacing: 6
-                                Lb { text: sb.block.head }
+                                Lb { text: "variant · how much colour, like material you" }
                                 Row {
                                     Repeater {
-                                        model: sb.block.items.length
-                                        Swatch { id: pw; item: sb.block.items[index] ?? ({ name: "" }); onPeekChanged: tint.peek(pw) }
+                                        model: tint.block("variant").length
+                                        Swatch { id: vw; item: tint.block("variant")[index] ?? ({ name: "" }); onPeekChanged: tint.peek(vw) }
+                                    }
+                                }
+                            }
+                            // палитры по группам — блоки между source и theme
+                            Flow {
+                                visible: Theme.state.paint === "scheme"
+                                width: 880
+                                spacing: 40
+                                Repeater {
+                                    model: Theme.state.paint === "scheme" ? Theme.styles.length - 2 : 0
+                                    Column {
+                                        id: sb
+                                        required property int index
+                                        readonly property var block: Theme.styles[index + 1] ?? ({ head: "", items: [] })
+                                        spacing: 6
+                                        Lb { text: sb.block.head }
+                                        Row {
+                                            Repeater {
+                                                model: sb.block.items.length
+                                                Swatch { id: pw; item: sb.block.items[index] ?? ({ name: "" }); onPeekChanged: tint.peek(pw) }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -955,44 +1023,50 @@ PanelWindow {
             caption: `windows · hyprland · gaps ${gIn.v} / ${gOut.v} · border ${bord.v} · rounding ${rnd.v} · panels ${pan.v} %`
 
             Row {
-                spacing: 40
+                spacing: 14
 
-                Mini {
-                    id: desk
-                    Repeater {
-                        model: 2
-                        Rectangle {
-                            id: wnd
-                            required property int index
-                            readonly property real o: gOut.v * desk.k
-                            readonly property real l: 78 * Theme.s * desk.k + o // бар 64 + отступ 14, в логических px
-                            readonly property real w: (desk.width - (at === "top" ? o : l) - o - 2 * gIn.v * desk.k) / 2
-                            readonly property string at: Theme.state.barAt
-                            x: (at !== "top" ? l : o) + (index ? w + 2 * gIn.v * desk.k : 0)
-                            y: at === "top" ? l : o
-                            width: w
-                            height: desk.height - (at === "top" ? l : o) - o
-                            radius: rnd.v * desk.k
-                            color: Theme.s1
-                            border { width: bord.v ? Math.max(1, bord.v * desk.k) : 0; color: index ? Theme.s3 : Theme.gold }
-                            Behavior on x { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                            Behavior on y { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                            Behavior on width { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                            Behavior on height { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                Card {
+                    id: wPrev
+                    title: "preview"
+                    kanji: "窓"
+                    width: 760 + 2 * padding
+                    Mini {
+                        id: desk
+                        Repeater {
+                            model: 2
+                            Rectangle {
+                                id: wnd
+                                required property int index
+                                readonly property real o: gOut.v * desk.k
+                                readonly property real l: 78 * Theme.s * desk.k + o // бар 64 + отступ 14, в логических px
+                                readonly property real w: (desk.width - (at === "top" ? o : l) - o - 2 * gIn.v * desk.k) / 2
+                                readonly property string at: Theme.state.barAt
+                                x: (at !== "top" ? l : o) + (index ? w + 2 * gIn.v * desk.k : 0)
+                                y: at === "top" ? l : o
+                                width: w
+                                height: desk.height - (at === "top" ? l : o) - o
+                                radius: rnd.v * desk.k
+                                color: Theme.s1
+                                border { width: bord.v ? Math.max(1, bord.v * desk.k) : 0; color: index ? Theme.s3 : Theme.gold }
+                                Behavior on x { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                                Behavior on y { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                                Behavior on width { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                                Behavior on height { enabled: root.r.motion; NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
 
-                            Column {
-                                x: 20
-                                y: 20
-                                spacing: 9
-                                Lb { text: wnd.index ? "zen" : "kitty"; px: 10; color: wnd.index ? Theme.mute : Theme.grey }
-                                Repeater {
-                                    model: [0.7, 0.45, 0.85, 0.3, 0.6, 0.5]
-                                    Rectangle {
-                                        required property real modelData
-                                        width: (wnd.width - 40) * modelData
-                                        height: 5
-                                        radius: 2.5
-                                        color: Theme.s3
+                                Column {
+                                    x: 20
+                                    y: 20
+                                    spacing: 9
+                                    Lb { text: wnd.index ? "zen" : "kitty"; px: 10; color: wnd.index ? Theme.mute : Theme.grey }
+                                    Repeater {
+                                        model: [0.7, 0.45, 0.85, 0.3, 0.6, 0.5]
+                                        Rectangle {
+                                            required property real modelData
+                                            width: (wnd.width - 40) * modelData
+                                            height: 5
+                                            radius: 2.5
+                                            color: Theme.s3
+                                        }
                                     }
                                 }
                             }
@@ -1001,21 +1075,32 @@ PanelWindow {
                 }
 
                 // ponytail: blur и тени в макете не видны (плоский чёрный) — только тумблеры
-                Column {
-                    spacing: 14
-                    Toggle { width: 250; text: "blur"; on: root.r.blur; onFlip: { root.r.blur = !root.r.blur; Theme.apply(); } }
-                    Toggle { width: 250; text: "shadow"; on: root.r.shadow; onFlip: { root.r.shadow = !root.r.shadow; Theme.apply(); } }
-                    Toggle { width: 250; text: "motion"; on: root.r.motion; onFlip: { root.r.motion = !root.r.motion; Rules.motion(); } }
+                Card {
+                    title: "effects"
+                    kanji: "効果"
+                    width: 282
+                    height: Math.max(implicitHeight, wPrev.implicitHeight)
+                    Column {
+                        spacing: 14
+                        Toggle { width: 250; text: "blur"; on: root.r.blur; onFlip: { root.r.blur = !root.r.blur; Theme.apply(); } }
+                        Toggle { width: 250; text: "shadow"; on: root.r.shadow; onFlip: { root.r.shadow = !root.r.shadow; Theme.apply(); } }
+                        Toggle { width: 250; text: "motion"; on: root.r.motion; onFlip: { root.r.motion = !root.r.motion; Rules.motion(); } }
+                    }
                 }
             }
 
-            Row {
-                spacing: 40
-                Dial { id: gIn; label: "gaps in"; to: 30; value: root.r.gapsIn; onMoved: v => { root.r.gapsIn = v; Theme.apply(); } }
-                Dial { id: gOut; label: "gaps out"; to: 60; value: root.r.gapsOut; onMoved: v => { root.r.gapsOut = v; Theme.apply(); } }
-                Dial { id: bord; label: "border"; to: 6; n: 24; value: root.r.border; onMoved: v => { root.r.border = v; Theme.apply(); } }
-                Dial { id: rnd; label: "rounding"; to: 40; value: Theme.state.rounding; onMoved: v => Theme.state.rounding = v } // shell.qml сам зовёт Theme.apply
-                Dial { id: pan; label: "panels"; to: 100; step: 5; value: Theme.state.corners; onMoved: v => Theme.state.corners = v } // углы шелла, %
+            Card {
+                title: "geometry"
+                kanji: "寸法"
+                width: 1088
+                Row {
+                    spacing: 40
+                    Dial { id: gIn; label: "gaps in"; to: 30; value: root.r.gapsIn; onMoved: v => { root.r.gapsIn = v; Theme.apply(); } }
+                    Dial { id: gOut; label: "gaps out"; to: 60; value: root.r.gapsOut; onMoved: v => { root.r.gapsOut = v; Theme.apply(); } }
+                    Dial { id: bord; label: "border"; to: 6; n: 24; value: root.r.border; onMoved: v => { root.r.border = v; Theme.apply(); } }
+                    Dial { id: rnd; label: "rounding"; to: 40; value: Theme.state.rounding; onMoved: v => Theme.state.rounding = v } // shell.qml сам зовёт Theme.apply
+                    Dial { id: pan; label: "panels"; to: 100; step: 5; value: Theme.state.corners; onMoved: v => Theme.state.corners = v } // углы шелла, %
+                }
             }
         }
 
@@ -1025,47 +1110,78 @@ PanelWindow {
             caption: `display · ${Rules.mon.name.toLowerCase()} · ${Rules.hz} hz`
 
             Row {
-                spacing: 60
-                Column {
+                spacing: 14
+                Card {
+                    id: dBri
                     visible: Sys.hasBri
-                    spacing: 22
-                    Dial { anchors.horizontalCenter: parent.horizontalCenter; size: 340; n: 60; live: true; label: "brightness"; value: Math.round(Sys.bri * 100); onMoved: v => Sys.setBri(v / 100) }
-                    // шаг клавиш яркости: делений на шкалу (Backlight.steps)
-                    Pick { anchors.horizontalCenter: parent.horizontalCenter; label: "step"; opts: ["2.5%", "5%", "10%"]; cur: [40, 20, 10].indexOf(Theme.state.briSteps); onPicked: i => Theme.state.briSteps = [40, 20, 10][i] }
+                    title: "brightness"
+                    kanji: "光"
+                    width: 404
+                    height: Math.max(implicitHeight, dScr.implicitHeight)
+                    Column {
+                        width: parent.width
+                        spacing: 22
+                        Dial { anchors.horizontalCenter: parent.horizontalCenter; size: 340; n: 60; live: true; label: "brightness"; value: Math.round(Sys.bri * 100); onMoved: v => Sys.setBri(v / 100) }
+                        // шаг клавиш яркости: делений на шкалу (Backlight.steps)
+                        Pick { anchors.horizontalCenter: parent.horizontalCenter; label: "step"; opts: ["2.5%", "5%", "10%"]; cur: [40, 20, 10].indexOf(Theme.state.briSteps); onPicked: i => Theme.state.briSteps = [40, 20, 10][i] }
+                    }
                 }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 22
-                    Rectangle {
-                        width: 420
-                        height: 262
-                        radius: 24
-                        color: Theme.bg
-                        border { width: 1; color: Theme.fade(Theme.gold, 0.3) }
-                        Seigaiha {
-                            anchors { fill: parent; margins: 14 }
-                            r: 6 * Rules.scale
-                            line: Theme.s3
+                Card {
+                    id: dScr
+                    title: "screen"
+                    kanji: "画面"
+                    width: 484
+                    height: Math.max(implicitHeight, dBri.visible ? dBri.implicitHeight : 0)
+                    Column {
+                        spacing: 22
+                        Rectangle {
+                            width: 420
+                            height: 262
+                            radius: 24
+                            color: Theme.bg
+                            border { width: 1; color: Theme.fade(Theme.gold, 0.3) }
+                            Seigaiha {
+                                anchors { fill: parent; margins: 14 }
+                                r: 6 * Rules.scale
+                                line: Theme.s3
+                            }
                         }
+                        Row {
+                            spacing: 14
+                            Num { id: resW; text: Math.round(Rules.mon.w / Rules.scale); font.pixelSize: 72 }
+                            Num { anchors.baseline: resW.baseline; text: "×"; font.pixelSize: 40; color: Theme.mute }
+                            Num { anchors.baseline: resW.baseline; text: Math.round(Rules.mon.h / Rules.scale); font.pixelSize: 72 }
+                        }
+                        Lb { text: "logical pixels" }
                     }
-                    Row {
-                        spacing: 14
-                        Num { id: resW; text: Math.round(Rules.mon.w / Rules.scale); font.pixelSize: 72 }
-                        Num { anchors.baseline: resW.baseline; text: "×"; font.pixelSize: 40; color: Theme.mute }
-                        Num { anchors.baseline: resW.baseline; text: Math.round(Rules.mon.h / Rules.scale); font.pixelSize: 72 }
-                    }
-                    Lb { text: "logical pixels" }
                 }
             }
             Row {
-                spacing: 24
-                Pick { label: "scale"; opts: Rules.scales; cur: Rules.scaleIdx; onPicked: i => Rules.setScale(i) }
-                Pick { label: "hz"; opts: Rules.rates.map(String); cur: Rules.rates.indexOf(Rules.refreshHz); onPicked: i => { root.r.refresh = Rules.rates[i]; Rules.monitor(); } }
-            }
-            Row {
-                spacing: 40
-                Toggle { anchors.verticalCenter: parent.verticalCenter; text: "night light"; on: Sys.night; onFlip: Sys.toggleNight() }
-                Dial { label: "warmth · k"; from: 2500; to: 6500; step: 100; value: root.r.warmth; onMoved: v => { root.r.warmth = v; if (root.r.night) Rules.night(); } }
+                spacing: 14
+                Card {
+                    id: dRes
+                    title: "resolution"
+                    kanji: "解像"
+                    width: Math.max(pScale.width, pHz.width) + 2 * padding
+                    height: Math.max(implicitHeight, dNight.implicitHeight)
+                    Column {
+                        spacing: 14
+                        Pick { id: pScale; label: "scale"; opts: Rules.scales; cur: Rules.scaleIdx; onPicked: i => Rules.setScale(i) }
+                        Pick { id: pHz; label: "hz"; opts: Rules.rates.map(String); cur: Rules.rates.indexOf(Rules.refreshHz); onPicked: i => { root.r.refresh = Rules.rates[i]; Rules.monitor(); } }
+                    }
+                }
+                Card {
+                    id: dNight
+                    title: "night light"
+                    kanji: "夜"
+                    width: 470
+                    height: Math.max(implicitHeight, dRes.implicitHeight)
+                    Row {
+                        spacing: 40
+                        Toggle { y: 63; text: "night light"; on: Sys.night; onFlip: Sys.toggleNight() }
+                        Dial { label: "warmth · k"; from: 2500; to: 6500; step: 100; value: root.r.warmth; onMoved: v => { root.r.warmth = v; if (root.r.night) Rules.night(); } }
+                    }
+                }
             }
         }
 
@@ -1075,42 +1191,50 @@ PanelWindow {
             k: 7
             caption: `power · ${Rules.modes[Rules.mode].what} · ${Rules.hz} hz`
 
-            Row {
-                spacing: 32
-                Repeater {
-                    model: Rules.modes.slice(0, Rules.modeCount)
-                    Rectangle {
-                        id: pc
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: Rules.mode === index
-                        width: 230
-                        height: 230
-                        radius: 115
-                        color: on ? Theme.accent : Theme.s2
-                        border { width: activeFocus ? 2 : 1; color: activeFocus || on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
-                        Behavior on color { ColorAnimation { duration: Theme.t } }
-                        Rectangle { anchors { fill: parent; margins: -6 } radius: width / 2; color: "transparent"; border { width: 5; color: Theme.fade(Theme.glow, pc.on ? 0.16 : 0) } }
-                        activeFocusOnTab: true
-                        Keys.onPressed: e => {
-                            if (e.key !== Qt.Key_Return && e.key !== Qt.Key_Enter && e.key !== Qt.Key_Space) return;
-                            Rules.setMode(index);
-                            e.accepted = true;
+            Card {
+                title: "mode"
+                kanji: "力"
+                width: 1048
+                Column {
+                    spacing: 18
+                    Row {
+                        spacing: 32
+                        Repeater {
+                            model: Rules.modes.slice(0, Rules.modeCount)
+                            Rectangle {
+                                id: pc
+                                required property var modelData
+                                required property int index
+                                readonly property bool on: Rules.mode === index
+                                width: 230
+                                height: 230
+                                radius: 115
+                                color: on ? Theme.accent : Theme.s2
+                                border { width: activeFocus ? 2 : 1; color: activeFocus || on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
+                                Behavior on color { ColorAnimation { duration: Theme.t } }
+                                Rectangle { anchors { fill: parent; margins: -6 } radius: width / 2; color: "transparent"; border { width: 5; color: Theme.fade(Theme.glow, pc.on ? 0.16 : 0) } }
+                                activeFocusOnTab: true
+                                Keys.onPressed: e => {
+                                    if (e.key !== Qt.Key_Return && e.key !== Qt.Key_Enter && e.key !== Qt.Key_Space) return;
+                                    Rules.setMode(index);
+                                    e.accepted = true;
+                                }
+                                Ring { anchors { fill: parent; margins: 14 } n: 40; dot: 6; f: (pc.index + 1) / 4; on: pc.on ? Theme.fg : Theme.teal; off: pc.on ? Theme.fade(Theme.fg, 0.25) : Theme.s3 }
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: 10
+                                    Num { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.short; font.pixelSize: 50; color: Theme.fg }
+                                    Lb { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.name; color: pc.on ? Theme.fg : Theme.grey }
+                                }
+                                TapHandler { onTapped: Rules.setMode(pc.index) }
+                                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            }
                         }
-                        Ring { anchors { fill: parent; margins: 14 } n: 40; dot: 6; f: (pc.index + 1) / 4; on: pc.on ? Theme.fg : Theme.teal; off: pc.on ? Theme.fade(Theme.fg, 0.25) : Theme.s3 }
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 10
-                            Num { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.short; font.pixelSize: 50; color: Theme.fg }
-                            Lb { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.name; color: pc.on ? Theme.fg : Theme.grey }
-                        }
-                        TapHandler { onTapped: Rules.setMode(pc.index) }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
+                    Lb { text: Rules.store.ultra ? `ultra · ${Rules.rates[0]} hz, no motion, no blur, no shadows — your settings come back when you leave` : "cpu profile only · hz, motion and looks stay yours" }
+                    Lb { visible: !PowerProfiles.hasPerformanceProfile; text: "no performance profile on this machine" }
                 }
             }
-            Lb { text: Rules.store.ultra ? `ultra · ${Rules.rates[0]} hz, no motion, no blur, no shadows — your settings come back when you leave` : "cpu profile only · hz, motion and looks stay yours" }
-            Lb { visible: !PowerProfiles.hasPerformanceProfile; text: "no performance profile on this machine" }
         }
 
         // ---- INPUT: держишь клавишу — первая точка сразу, пауза delay, дальше rate в секунду; по живым кольцам ----
@@ -1126,50 +1250,68 @@ PanelWindow {
                 onTriggered: inp.n = (inp.n + 1) % 41
             }
 
-            Row {
-                spacing: 30
-                Rectangle {
-                    width: 110
-                    height: 110
-                    radius: 30
-                    color: inp.n ? Theme.accent : Theme.s2
-                    border { width: 1; color: Theme.fade(Theme.gold, inp.n ? 0.8 : 0.2) }
-                    Num { anchors.centerIn: parent; text: "A"; font.pixelSize: 54; color: Theme.fg }
-                }
+            Card {
+                title: "keyboard"
+                kanji: "鍵"
+                width: 966
                 Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 16
+                    spacing: 22
                     Row {
-                        spacing: 6
-                        Repeater {
-                            model: 40
-                            Rectangle {
-                                required property int index
-                                width: 14
-                                height: 14
-                                radius: 7
-                                color: index < inp.n ? Theme.teal : Theme.s2
+                        spacing: 30
+                        Rectangle {
+                            width: 110
+                            height: 110
+                            radius: 30
+                            color: inp.n ? Theme.accent : Theme.s2
+                            border { width: 1; color: Theme.fade(Theme.gold, inp.n ? 0.8 : 0.2) }
+                            Num { anchors.centerIn: parent; text: "A"; font.pixelSize: 54; color: Theme.fg }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 16
+                            Row {
+                                spacing: 6
+                                Repeater {
+                                    model: 40
+                                    Rectangle {
+                                        required property int index
+                                        width: 14
+                                        height: 14
+                                        radius: 7
+                                        color: index < inp.n ? Theme.teal : Theme.s2
+                                    }
+                                }
                             }
+                            Lb { text: `hold a key · first, ${delay.v} ms, then ${rate.v} a second` }
                         }
                     }
-                    Lb { text: `hold a key · first, ${delay.v} ms, then ${rate.v} a second` }
+                    Row {
+                        spacing: 40
+                        Dial { id: delay; label: "delay · ms"; from: 150; to: 600; step: 10; value: root.r.repeatDelay; onMoved: v => { root.r.repeatDelay = v; Rules.input(); } }
+                        Dial { id: rate; label: "rate · /s"; from: 10; to: 60; value: root.r.repeatRate; onMoved: v => { root.r.repeatRate = v; Rules.input(); } }
+                    }
+                    Pick { label: "layout switch"; opts: Rules.switches.map(s => s[0]); cur: root.r.kbSwitch; onPicked: i => { root.r.kbSwitch = i; Rules.input(); } }
                 }
             }
-            Row {
-                spacing: 40
-                Dial { id: delay; label: "delay · ms"; from: 150; to: 600; step: 10; value: root.r.repeatDelay; onMoved: v => { root.r.repeatDelay = v; Rules.input(); } }
-                Dial { id: rate; label: "rate · /s"; from: 10; to: 60; value: root.r.repeatRate; onMoved: v => { root.r.repeatRate = v; Rules.input(); } }
-                Dial { label: "scroll · %"; from: 10; to: 100; step: 5; value: root.r.scroll; onMoved: v => { root.r.scroll = v; Rules.input(); } }
-                Dial { label: "pointer"; from: -100; to: 100; step: 5; value: root.r.sens; onMoved: v => { root.r.sens = v; Rules.input(); } }
+            Card {
+                title: "pointer"
+                kanji: "指"
+                width: 966
+                Row {
+                    spacing: 40
+                    Dial { label: "scroll · %"; from: 10; to: 100; step: 5; value: root.r.scroll; onMoved: v => { root.r.scroll = v; Rules.input(); } }
+                    Dial { label: "pointer"; from: -100; to: 100; step: 5; value: root.r.sens; onMoved: v => { root.r.sens = v; Rules.input(); } }
+                    Grid {
+                        anchors.verticalCenter: parent.verticalCenter
+                        columns: 2
+                        spacing: 14
+                        Toggle { text: "natural scroll"; on: root.r.natural; onFlip: { root.r.natural = !root.r.natural; Rules.input(); } }
+                        Toggle { text: "tap to click"; on: root.r.tap; onFlip: { root.r.tap = !root.r.tap; Rules.input(); } }
+                        Toggle { text: "off while typing"; on: root.r.typingOff; onFlip: { root.r.typingOff = !root.r.typingOff; Rules.input(); } }
+                        Toggle { text: "flat accel"; on: root.r.flat; onFlip: { root.r.flat = !root.r.flat; Rules.input(); } }
+                    }
+                }
             }
-            Row {
-                spacing: 20
-                Toggle { text: "natural scroll"; on: root.r.natural; onFlip: { root.r.natural = !root.r.natural; Rules.input(); } }
-                Toggle { text: "tap to click"; on: root.r.tap; onFlip: { root.r.tap = !root.r.tap; Rules.input(); } }
-                Toggle { text: "off while typing"; on: root.r.typingOff; onFlip: { root.r.typingOff = !root.r.typingOff; Rules.input(); } }
-                Toggle { text: "flat accel"; on: root.r.flat; onFlip: { root.r.flat = !root.r.flat; Rules.input(); } }
-            }
-            Pick { label: "layout switch"; opts: Rules.switches.map(s => s[0]); cur: root.r.kbSwitch; onPicked: i => { root.r.kbSwitch = i; Rules.input(); } }
         }
 
         // ---- IDLE: шкала минут без ввода. Точки тускнеют на каждом событии: бодр → заперт → экран погас → спит.
@@ -1178,53 +1320,66 @@ PanelWindow {
             k: 9
             caption: "idle · minutes without input · hypridle"
 
-            Item {
-                id: line
-                width: 1000
-                height: 300
-                readonly property var at: [lk.v, dpms.v, zz.v]
+            Card {
+                title: "timeline"
+                kanji: "休息"
+                width: 1032
+                Column {
+                    spacing: 14
+                    Item {
+                        id: line
+                        width: 1000
+                        height: 300
+                        readonly property var at: [lk.v, dpms.v, zz.v]
 
-                Repeater {
-                    model: 61
-                    Rectangle {
-                        required property int index
-                        readonly property int lvl: line.at.filter(m => m && m <= index).length
-                        x: index * 15 - 4
-                        y: 246
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: [Theme.teal, Theme.silver, Theme.mute, Theme.s3][lvl]
+                        Repeater {
+                            model: 61
+                            Rectangle {
+                                required property int index
+                                readonly property int lvl: line.at.filter(m => m && m <= index).length
+                                x: index * 15 - 4
+                                y: 246
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: [Theme.teal, Theme.silver, Theme.mute, Theme.s3][lvl]
+                            }
+                        }
+                        // never — пустое кольцо за шкалой
+                        Rectangle { x: 62 * 15 - 7; y: 243; width: 14; height: 14; radius: 7; color: "transparent"; border { width: 1; color: Theme.fade(Theme.gold, 0.5) } }
+                        Repeater {
+                            model: [0, 15, 30, 45, 60]
+                            Lb { required property int modelData; x: modelData * 15 - width / 2; y: 272; text: modelData; px: 10 }
+                        }
+                        Lb { x: 62 * 15 - width / 2; y: 272; text: "never"; px: 10 }
+
+                        Mark { id: lk; row: 0; label: "lock"; value: root.r.lockAfter; onMoved: v => { root.r.lockAfter = v; Rules.idle(); } }
+                        Mark { id: dpms; row: 1; label: "screen off"; value: root.r.dpmsAfter; onMoved: v => { root.r.dpmsAfter = v; Rules.idle(); } }
+                        Mark { id: zz; row: 2; label: Rules.hibernateOn ? "sleep · hibernate" : "sleep"; value: root.r.sleepAfter; onMoved: v => { root.r.sleepAfter = v; Rules.idle(); } }
                     }
-                }
-                // never — пустое кольцо за шкалой
-                Rectangle { x: 62 * 15 - 7; y: 243; width: 14; height: 14; radius: 7; color: "transparent"; border { width: 1; color: Theme.fade(Theme.gold, 0.5) } }
-                Repeater {
-                    model: [0, 15, 30, 45, 60]
-                    Lb { required property int modelData; x: modelData * 15 - width / 2; y: 272; text: modelData; px: 10 }
-                }
-                Lb { x: 62 * 15 - width / 2; y: 272; text: "never"; px: 10 }
-
-                Mark { id: lk; row: 0; label: "lock"; value: root.r.lockAfter; onMoved: v => { root.r.lockAfter = v; Rules.idle(); } }
-                Mark { id: dpms; row: 1; label: "screen off"; value: root.r.dpmsAfter; onMoved: v => { root.r.dpmsAfter = v; Rules.idle(); } }
-                Mark { id: zz; row: 2; label: Rules.hibernateOn ? "sleep · hibernate" : "sleep"; value: root.r.sleepAfter; onMoved: v => { root.r.sleepAfter = v; Rules.idle(); } }
-            }
-            Row {
-                spacing: 26
-                Repeater {
-                    model: [["awake", Theme.teal], ["locked", Theme.silver], ["dark", Theme.mute], ["asleep", Theme.s3]]
                     Row {
-                        required property var modelData
-                        spacing: 10
-                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: parent.modelData[1] }
-                        Lb { text: parent.modelData[0]; px: 10 }
+                        spacing: 26
+                        Repeater {
+                            model: [["awake", Theme.teal], ["locked", Theme.silver], ["dark", Theme.mute], ["asleep", Theme.s3]]
+                            Row {
+                                required property var modelData
+                                spacing: 10
+                                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: parent.modelData[1] }
+                                Lb { text: parent.modelData[0]; px: 10 }
+                            }
+                        }
                     }
                 }
             }
-            Row {
-                spacing: 24
-                Pick { label: "sleep into"; visible: Rules.canHibernate; opts: ["suspend", "hibernate"]; cur: root.r.hibernate ? 1 : 0; onPicked: i => { root.r.hibernate = i === 1; Rules.idle(); } }
-                Toggle { text: "caffeine"; on: Sys.caffeine; onFlip: Sys.caffeine = !Sys.caffeine }
+            Card {
+                title: "sleep"
+                kanji: "眠"
+                width: 1032
+                Row {
+                    spacing: 24
+                    Pick { label: "sleep into"; visible: Rules.canHibernate; opts: ["suspend", "hibernate"]; cur: root.r.hibernate ? 1 : 0; onPicked: i => { root.r.hibernate = i === 1; Rules.idle(); } }
+                    Toggle { text: "caffeine"; on: Sys.caffeine; onFlip: Sys.caffeine = !Sys.caffeine }
+                }
             }
         }
 
@@ -1233,35 +1388,45 @@ PanelWindow {
             k: 10
             caption: "shell · quickshell"
 
-            Row {
-                spacing: 50
-                Item {
-                    width: 260
-                    height: 260
-                    Ring { anchors.fill: parent; n: 16; dot: 4; f: 1; on: Theme.fade(Theme.gold, 0.6) }
-                    Crest { anchors.centerIn: parent; size: 200 }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 18
-                    Lb { text: "running now" }
-                    Num { text: root.meta.name ?? "RISE"; font.pixelSize: 110 }
-                    Lb { text: root.meta.tagline ?? "" }
-                }
-            }
-            Row {
-                spacing: 20
-                Act {
-                    visible: root.shells > 1
-                    icon: "\u{F04E1}"
-                    text: "switch shell"
-                    onHit: {
-                        root.close();
-                        Quickshell.execDetached(["qs", "-c", "rice"]);
+            Card {
+                title: "running now"
+                kanji: "殻"
+                width: 900
+                Row {
+                    spacing: 50
+                    Item {
+                        width: 260
+                        height: 260
+                        Ring { anchors.fill: parent; n: 16; dot: 4; f: 1; on: Theme.fade(Theme.gold, 0.6) }
+                        Crest { anchors.centerIn: parent; size: 200 }
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 18
+                        Lb { text: "running now" }
+                        Num { text: root.meta.name ?? "RISE"; font.pixelSize: 110 }
+                        Lb { text: root.meta.tagline ?? "" }
                     }
                 }
-                Act { icon: "\u{F0450}"; text: "reload"; onHit: Quickshell.reload(false) }
-                Toggle { text: "do not disturb"; on: Theme.state.dnd; onFlip: Theme.state.dnd = !Theme.state.dnd }
+            }
+            Card {
+                title: "actions"
+                kanji: "動作"
+                width: 900
+                Row {
+                    spacing: 20
+                    Act {
+                        visible: root.shells > 1
+                        icon: "\u{F04E1}"
+                        text: "switch shell"
+                        onHit: {
+                            root.close();
+                            Quickshell.execDetached(["qs", "-c", "rice"]);
+                        }
+                    }
+                    Act { icon: "\u{F0450}"; text: "reload"; onHit: Quickshell.reload(false) }
+                    Toggle { text: "do not disturb"; on: Theme.state.dnd; onFlip: Theme.state.dnd = !Theme.state.dnd }
+                }
             }
         }
             } // body
@@ -1278,7 +1443,7 @@ PanelWindow {
         anchors.verticalCenterOffset: visible ? 0 : 24
         visible: root.sel === k
         opacity: visible ? 1 : 0
-        spacing: 22
+        spacing: 14
         Behavior on opacity { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
         Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
         Row {

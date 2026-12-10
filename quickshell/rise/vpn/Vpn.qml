@@ -9,7 +9,8 @@ import qs.components
 // vpn: Super+P. Всё из Clash Verge, как договор в demonshot: тумблеры, режим, узлы и пинг — пункты его же трея (verge в курсе),
 // профиль — из его profiles.yaml, трафик и соединения — с сокета ядра (mihomo).
 // Панель 1040 по центру. Слева кольцо из 60 точек — туннель: горит, пока включён System proxy или TUN, красная точка в центре — живой.
-// rise · sunbreak: the Wyverian Gateway (関所) — a brass-rimmed Elgado slab with the crest; on-states crimson, traffic in ice.
+// rise · sunbreak: the Wyverian Gateway (関所) — a brass-rimmed Elgado slab with a title tab, its parts in cards as in Hunter
+// Status (status, profile, traffic, nodes); on-states crimson, traffic in ice.
 // Под ним пилюли System/TUN, чипы режима, профиль. Справа скорость Doto, трафик матрицей, узлы с пингом сегментами; выбранный — белый
 PanelWindow {
     id: root
@@ -251,7 +252,8 @@ PanelWindow {
             height: 800
             opacity: root.t
             padding: 0
-            crest: true
+            tab: "Wyverian Gateway"
+            tabKanji: "関所"
             glowing: root.connected ? 0.5 : 0
             focus: true
             MouseArea { anchors.fill: parent } // клик по панели не закрывает
@@ -270,173 +272,188 @@ PanelWindow {
                 e.accepted = true;
             }
 
-            Title { x: 60; y: 34; width: parent.width - 120; text: "Wyverian Gateway"; kanji: "関所"; px: 13 }
-
-            // ---- слева: кольцо, пилюли, режим, профиль ----
+            // ---- left: the tunnel ring, System / TUN, route; the profile below ----
             Column {
-                x: 36
-                y: 76
-                width: 340
-                spacing: 16
+                x: 24
+                y: 30
+                width: 372
+                spacing: 14
 
-                // кольцо: загорается волной на открытии и при включении; клик — вкл/выкл
-                Item {
-                    width: 340
-                    height: 340
-                    Rectangle { // brass bezel
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: Theme.fade(Theme.bg, 0.45)
-                        border { width: 1; color: Theme.fade(Theme.gold, 0.35) }
-                    }
-                    Rectangle {
-                        anchors { fill: parent; margins: 30 }
-                        radius: width / 2
-                        color: "transparent"
-                        border { width: 1; color: Theme.fade(Theme.gold, 0.14) }
-                    }
-                    Ring {
-                        anchors { fill: parent; margins: 8 }
-                        dot: 10
-                        f: root.shown && root.connected ? 1 : 0
-                        on: Theme.accent
-                        off: Theme.fade(Theme.gold, 0.16)
-                    }
+                Card {
+                    title: "status"
+                    kanji: "状態"
+                    width: parent.width
                     Column {
-                        anchors.centerIn: parent
+                        width: parent.width
+                        spacing: 14
+                        // кольцо: загорается волной на открытии и при включении; клик — вкл/выкл
                         Item {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 26
-                            height: 26
+                            width: 320
+                            height: 320
+                            Rectangle { // brass bezel
+                                anchors.fill: parent
+                                radius: width / 2
+                                color: Theme.fade(Theme.bg, 0.45)
+                                border { width: 1; color: Theme.fade(Theme.gold, 0.35) }
+                            }
                             Rectangle {
-                                anchors.centerIn: parent
-                                width: 26; height: 26; radius: 13
+                                anchors { fill: parent; margins: 30 }
+                                radius: width / 2
                                 color: "transparent"
-                                border { width: 4; color: Theme.fade(Theme.glow, root.live ? 0.25 : 0) }
+                                border { width: 1; color: Theme.fade(Theme.gold, 0.14) }
                             }
-                            Diamond {
+                            Ring {
+                                anchors { fill: parent; margins: 8 }
+                                dot: 10
+                                f: root.shown && root.connected ? 1 : 0
+                                on: Theme.accent
+                                off: Theme.fade(Theme.gold, 0.16)
+                            }
+                            Column {
                                 anchors.centerIn: parent
-                                size: 18
-                                color: root.live ? Theme.accent : Theme.s3
-                                border: Theme.fade(Theme.gold, root.live ? 0.8 : 0.3)
+                                Item {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 26
+                                    height: 26
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: 26; height: 26; radius: 13
+                                        color: "transparent"
+                                        border { width: 4; color: Theme.fade(Theme.glow, root.live ? 0.25 : 0) }
+                                    }
+                                    Diamond {
+                                        anchors.centerIn: parent
+                                        size: 18
+                                        color: root.live ? Theme.accent : Theme.s3
+                                        border: Theme.fade(Theme.gold, root.live ? 0.8 : 0.3)
+                                    }
+                                }
+                                Num {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    topPadding: lead + 18
+                                    bottomPadding: lead + 14
+                                    text: root.connected ? "ON" : "OFF"
+                                    font.pixelSize: root.connected ? 72 : 46
+                                    font.weight: Font.Bold
+                                    color: root.connected ? Theme.fg : Theme.mute
+                                    Behavior on color { ColorAnimation { duration: Theme.t } }
+                                }
+                                Lb {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: !root.verge ? "verge sleeps · tap" : root.connected ? `since ${Qt.formatTime(root.since, "hh:mm")}` : "tap to connect"
+                                    color: root.connected ? Theme.gold : Theme.grey
+                                }
                             }
+                            TapHandler { onTapped: root.flip() }
                         }
-                        Num {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            topPadding: lead + 18
-                            bottomPadding: lead + 14
-                            text: root.connected ? "ON" : "OFF"
-                            font.pixelSize: root.connected ? 72 : 46
-                            font.weight: Font.Bold
-                            color: root.connected ? Theme.fg : Theme.mute
-                            Behavior on color { ColorAnimation { duration: Theme.t } }
+                        Row {
+                            spacing: 12
+                            Pill { on: root.sys; icon: "\u{F059F}"; name: "System"; sub: "proxy"; onClicked: root.press("System Proxy") }
+                            Pill { on: root.tun; icon: "\u{F0A60}"; name: "TUN"; sub: "tunnel"; onClicked: root.press("TUN Mode") }
                         }
-                        Lb {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: !root.verge ? "verge sleeps · tap" : root.connected ? `since ${Qt.formatTime(root.since, "hh:mm")}` : "tap to connect"
-                            color: root.connected ? Theme.gold : Theme.grey
-                        }
-                    }
-                    TapHandler { onTapped: root.flip() }
-                }
-                Item { width: 1; height: 12 }
-
-                Row {
-                    spacing: 12
-                    Pill { on: root.sys; icon: "\u{F059F}"; name: "System"; sub: "proxy"; onClicked: root.press("System Proxy") }
-                    Pill { on: root.tun; icon: "\u{F0A60}"; name: "TUN"; sub: "tunnel"; onClicked: root.press("TUN Mode") }
-                }
-
-                // режим: белая заливка перетекает к выбранному чипу
-                Rectangle {
-                    id: modeBox
-                    width: 340
-                    height: 58
-                    radius: Theme.corner(29)
-                    color: Theme.s2
-                    border { width: 1; color: Theme.fade(Theme.gold, 0.2) }
-                    readonly property real cw: (width - 12) / 3
-                    Rectangle {
-                        x: 6 + Math.max(0, root.mode) * modeBox.cw
-                        y: 6
-                        visible: root.mode >= 0
-                        width: modeBox.cw
-                        height: 46
-                        radius: Theme.corner(23)
-                        gradient: Gradient { orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.3) }
-                            GradientStop { position: 1; color: Theme.accent } }
-                        Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
-                    }
-                    Row {
-                        x: 6
-                        y: 6
-                        Repeater {
-                            model: root.modeNames
-                            Item {
-                                required property string modelData
-                                required property int index
+                        // режим: белая заливка перетекает к выбранному чипу
+                        Rectangle {
+                            id: modeBox
+                            width: 340
+                            height: 58
+                            radius: Theme.corner(29)
+                            color: Theme.s2
+                            border { width: 1; color: Theme.fade(Theme.gold, 0.2) }
+                            readonly property real cw: (width - 12) / 3
+                            Rectangle {
+                                x: 6 + Math.max(0, root.mode) * modeBox.cw
+                                y: 6
+                                visible: root.mode >= 0
                                 width: modeBox.cw
                                 height: 46
-                                Lb { anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.mode === parent.index ? Theme.fg : Theme.grey }
-                                TapHandler { onTapped: root.route(parent.index) }
+                                radius: Theme.corner(23)
+                                gradient: Gradient { orientation: Gradient.Horizontal
+                                    GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.3) }
+                                    GradientStop { position: 1; color: Theme.accent } }
+                                Behavior on x { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
+                            }
+                            Row {
+                                x: 6
+                                y: 6
+                                Repeater {
+                                    model: root.modeNames
+                                    Item {
+                                        required property string modelData
+                                        required property int index
+                                        width: modeBox.cw
+                                        height: 46
+                                        Lb { anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.mode === parent.index ? Theme.fg : Theme.grey }
+                                        TapHandler { onTapped: root.route(parent.index) }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            Column {
-                x: 36
-                anchors { bottom: parent.bottom; bottomMargin: 36 }
-                width: 340
-                spacing: 6
-                Lb { text: "profile"; px: 11; color: Theme.gold }
-                Lb { width: parent.width; elide: Text.ElideRight; text: root.prof.name || "none"; px: 14; color: Theme.fg }
-                Lb { text: `${root.prof.host ?? "local"}${root.prof.updated ? " · upd " + Qt.locale("en_US").toString(new Date(root.prof.updated * 1000), "d MMM") : ""}`; px: 11 }
-                Item { width: 1; height: 6 }
-                Gauge { visible: (root.prof.total ?? 0) > 0; width: parent.width; height: 10; f: (root.prof.spent ?? 0) / (root.prof.total || 1); color: Theme.teal }
-                Lb { text: `${root.bytes(root.prof.spent ?? 0)} of ${root.prof.total ? root.bytes(root.prof.total) : "∞"} spent`; px: 11 }
-            }
-
-            // ---- справа: скорость, трафик, узлы ----
-            Item {
-                x: 420
-                y: 76
-                width: parent.width - x - 36
-                height: parent.height - y - 36
-
-                Column {
-                    id: rcol
+                Card {
+                    title: "profile"
+                    kanji: "証文"
                     width: parent.width
-                    spacing: 12
-
-                    Row {
-                        spacing: 56
-                        Stat { k: `↓ in · ${root.speed(root.down)[1]}`; v: root.speed(root.down)[0] }
-                        Stat { k: `↑ out · ${root.speed(root.up)[1]}`; v: root.speed(root.up)[0] }
-                    }
-                    Item { width: 1; height: 14 }
-
-                    Item {
+                    Column {
                         width: parent.width
-                        height: tl.height
-                        Lb { id: tl; text: "traffic · in / out · 10 min"; color: Theme.gold }
-                        Lb { anchors.right: parent.right; text: `${root.links} connections`; color: Theme.fg }
+                        spacing: 6
+                        Lb { width: parent.width; elide: Text.ElideRight; text: root.prof.name || "none"; px: 14; color: Theme.fg }
+                        Lb { text: `${root.prof.host ?? "local"}${root.prof.updated ? " · upd " + Qt.locale("en_US").toString(new Date(root.prof.updated * 1000), "d MMM") : ""}`; px: 11 }
+                        Item { width: 1; height: 6 }
+                        Gauge { visible: (root.prof.total ?? 0) > 0; width: parent.width; height: 10; f: (root.prof.spent ?? 0) / (root.prof.total || 1); color: Theme.teal }
+                        Lb { text: `${root.bytes(root.prof.spent ?? 0)} of ${root.prof.total ? root.bytes(root.prof.total) : "∞"} spent`; px: 11 }
                     }
-                    // rise · sunbreak: traffic as two flowing waves — in (ice) rising from the middle, out (silver) hanging below
-                    Item {
-                        width: parent.width
-                        height: 120
-                        Wave { width: parent.width; height: parent.height / 2; count: 50; values: root.cols.map(c => (c?.[0] ?? 0) / 5); line: Theme.teal; wash: Theme.teal }
-                        Wave { y: parent.height / 2; width: parent.width; height: parent.height / 2; count: 50; down: true; values: root.cols.map(c => (c?.[1] ?? 0) / 5); line: Theme.silver; wash: Theme.silver; lineWidth: 1.5 }
-                    }
-                    Item { width: 1; height: 14 }
+                }
+            }
 
+            // ---- right: speed and traffic, then the nodes ----
+            Column {
+                x: 410
+                y: 30
+                width: parent.width - x - 24
+                spacing: 14
+
+                Card {
+                    id: trafficCard
+                    title: "traffic"
+                    kanji: "通行"
+                    width: parent.width
+                    Column {
+                        width: parent.width
+                        spacing: 12
+                        Row {
+                            spacing: 40
+                            Stat { k: `↓ in · ${root.speed(root.down)[1]}`; v: root.speed(root.down)[0] }
+                            Stat { k: `↑ out · ${root.speed(root.up)[1]}`; v: root.speed(root.up)[0] }
+                        }
+                        Item {
+                            width: parent.width
+                            height: tl.height
+                            Lb { id: tl; text: "in / out · 10 min"; color: Theme.gold }
+                            Lb { anchors.right: parent.right; text: `${root.links} connections`; color: Theme.fg }
+                        }
+                        // rise · sunbreak: traffic as two flowing waves — in (ice) rising from the middle, out (silver) hanging below
+                        Item {
+                            width: parent.width
+                            height: 120
+                            Wave { width: parent.width; height: parent.height / 2; count: 50; values: root.cols.map(c => (c?.[0] ?? 0) / 5); line: Theme.teal; wash: Theme.teal }
+                            Wave { y: parent.height / 2; width: parent.width; height: parent.height / 2; count: 50; down: true; values: root.cols.map(c => (c?.[1] ?? 0) / 5); line: Theme.silver; wash: Theme.silver; lineWidth: 1.5 }
+                        }
+                    }
+                }
+
+                Card {
+                    title: "nodes"
+                    kanji: "経路"
+                    width: parent.width
+                    height: panel.height - 30 - 24 - trafficCard.height - 14
                     Item {
+                        id: nodesHead
                         width: parent.width
                         height: nl.height
-                        Lb { id: nl; text: `nodes · ${root.group}`; color: Theme.gold }
+                        Lb { id: nl; text: root.group; color: Theme.gold }
                         Lb {
                             anchors.right: parent.right
                             text: root.pinging ? "testing ···" : "test latency"
@@ -444,92 +461,91 @@ PanelWindow {
                             TapHandler { onTapped: root.ping() }
                         }
                     }
-                }
+                    // ponytail: не влезли — листаются, панель не растёт
+                    ListView {
+                        id: list
+                        anchors { top: nodesHead.bottom; topMargin: 8; bottom: parent.bottom; left: parent.left; right: parent.right }
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: root.ways.length // по числу: делегаты живут, заливка успевает перетечь
+                        delegate: Rectangle {
+                            id: row
+                            required property int index
+                            readonly property var w: root.ways[index] ?? {}
+                            readonly property bool on: !!w.on
+                            width: list.width
+                            height: 52
+                            radius: Theme.corner(26)
+                            color: index === root.cur || on ? Theme.s2 : Theme.fade(Theme.s2, 0)
+                            border { width: 1; color: Theme.fade(Theme.gold, on ? 0.75 : index === root.cur ? 0.3 : 0) }
+                            Behavior on color { ColorAnimation { duration: Theme.t } }
+                            Rectangle { // chosen: a crimson capsule
+                                anchors { fill: parent; margins: 1 }
+                                radius: parent.radius
+                                opacity: row.on ? 1 : 0
+                                Behavior on opacity { NumberAnimation { duration: Theme.t } }
+                                gradient: Gradient { orientation: Gradient.Horizontal
+                                    GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.3) }
+                                    GradientStop { position: 1; color: Theme.accent } }
+                            }
 
-                // ponytail: не влезли — листаются, панель не растёт
-                ListView {
-                    id: list
-                    anchors { top: rcol.bottom; topMargin: 4; bottom: parent.bottom; left: parent.left; right: parent.right }
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: root.ways.length // по числу: делегаты живут, заливка успевает перетечь
-                    delegate: Rectangle {
-                        id: row
-                        required property int index
-                        readonly property var w: root.ways[index] ?? {}
-                        readonly property bool on: !!w.on
-                        width: list.width
-                        height: 52
-                        radius: Theme.corner(26)
-                        color: index === root.cur || on ? Theme.s2 : Theme.fade(Theme.s2, 0)
-                        border { width: 1; color: Theme.fade(Theme.gold, on ? 0.75 : index === root.cur ? 0.3 : 0) }
-                        Behavior on color { ColorAnimation { duration: Theme.t } }
-                        Rectangle { // chosen: a crimson capsule
-                            anchors { fill: parent; margins: 1 }
-                            radius: parent.radius
-                            opacity: row.on ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.t } }
-                            gradient: Gradient { orientation: Gradient.Horizontal
-                                GradientStop { position: 0; color: Qt.darker(Theme.accent, 1.3) }
-                                GradientStop { position: 1; color: Theme.accent } }
-                        }
-
-                        Num {
-                            id: cc
-                            x: 20
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 50
-                            text: row.w.cc ?? ""
-                            font.pixelSize: 22
-                            font.weight: Font.DemiBold
-                            color: row.on ? Theme.fg : Theme.gold
-                        }
-                        Column {
-                            anchors { left: cc.right; leftMargin: 10; right: ping.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                            Text {
-                                width: parent.width
-                                elide: Text.ElideRight
-                                text: row.w.name ?? ""
-                                font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold }
-                                color: Theme.fg
-                            }
-                            Lb {
-                                width: parent.width
-                                visible: !!row.w.sub
-                                elide: Text.ElideRight
-                                text: row.w.sub ?? ""
-                                px: 10
-                                color: row.on ? Theme.fg : Theme.grey
-                                opacity: row.on ? 0.7 : 1
-                            }
-                        }
-                        // пинг: 5 сегментов, меньше — хуже; встроенные (direct/reject) без пинга
-                        Row {
-                            id: ping
-                            anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
-                            spacing: 12
-                            Seg {
+                            Num {
+                                id: cc
+                                x: 20
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 54
-                                height: 6
-                                n: 5
-                                f: row.w.ms > 0 ? Math.max(0.2, 1 - row.w.ms / 500) : 0
-                                on: row.on ? Theme.fg : Theme.teal
-                                off: row.on ? Theme.fade(Theme.fg, 0.2) : Theme.s3
+                                width: 50
+                                text: row.w.cc ?? ""
+                                font.pixelSize: 22
+                                font.weight: Font.DemiBold
+                                color: row.on ? Theme.fg : Theme.gold
                             }
-                            Lb {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 64
-                                horizontalAlignment: Text.AlignRight
-                                text: root.pinging && row.w.ms !== 0 ? "···" : row.w.ms ? `${row.w.ms} ms` : "—"
-                                px: 11
-                                color: row.on ? Theme.fg : Theme.grey
+                            Column {
+                                anchors { left: cc.right; leftMargin: 10; right: ping.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                                Text {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: row.w.name ?? ""
+                                    font { family: Theme.ui; pixelSize: 16; weight: Font.DemiBold }
+                                    color: Theme.fg
+                                }
+                                Lb {
+                                    width: parent.width
+                                    visible: !!row.w.sub
+                                    elide: Text.ElideRight
+                                    text: row.w.sub ?? ""
+                                    px: 10
+                                    color: row.on ? Theme.fg : Theme.grey
+                                    opacity: row.on ? 0.7 : 1
+                                }
                             }
+                            // пинг: 5 сегментов, меньше — хуже; встроенные (direct/reject) без пинга
+                            Row {
+                                id: ping
+                                anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
+                                spacing: 12
+                                Seg {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 54
+                                    height: 6
+                                    n: 5
+                                    f: row.w.ms > 0 ? Math.max(0.2, 1 - row.w.ms / 500) : 0
+                                    on: row.on ? Theme.fg : Theme.teal
+                                    off: row.on ? Theme.fade(Theme.fg, 0.2) : Theme.s3
+                                }
+                                Lb {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 64
+                                    horizontalAlignment: Text.AlignRight
+                                    text: root.pinging && row.w.ms !== 0 ? "···" : row.w.ms ? `${row.w.ms} ms` : "—"
+                                    px: 11
+                                    color: row.on ? Theme.fg : Theme.grey
+                                }
+                            }
+                            TapHandler { onTapped: { root.cur = row.index; root.go(row.index); } }
                         }
-                        TapHandler { onTapped: { root.cur = row.index; root.go(row.index); } }
                     }
+                    Lb { visible: !root.ways.length; anchors.centerIn: list; text: root.verge ? "no nodes" : "clash verge sleeps" }
                 }
-                Lb { visible: !root.ways.length; anchors.centerIn: list; text: root.verge ? "no nodes" : "clash verge sleeps" }
             }
         }
 

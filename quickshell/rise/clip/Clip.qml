@@ -151,39 +151,16 @@ PanelWindow {
             height: Math.min(stage.height - 240, 800)
             opacity: root.t
             padding: 0
-            crest: true
+            tab: "Item Box"
+            tabKanji: "道具"
             MouseArea { anchors.fill: parent }
-
-            // rise · sunbreak: the Item Box header — a crimson brush stroke under 道具 (decoration), the English title beside it
-            Item {
-                id: board
-                x: 34; y: 34
-                width: parent.width - 68
-                height: 56
-                Brush { x: -6; width: 128; height: 50; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent; seed: 4 }
-                Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "道具"; color: Theme.fg; font { family: Theme.brush; pixelSize: 32 } }
-                Column {
-                    x: 140
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    Text { text: "Item Box"; color: Theme.fg; font { family: Theme.dot; pixelSize: 24; weight: Font.Bold } }
-                    Lb { text: ["all — everything in the box", "text — notes and scrolls", "links — maps to far lands", "images — sketches of the hunt"][root.filter]; px: 10; color: Theme.gold }
-                }
-                Row { // held count, a quiet brass tally at the right
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    spacing: 10
-                    visible: root.held.length > 0
-                    Icon { anchors.verticalCenter: parent.verticalCenter; text: "\u{F0403}"; font.pixelSize: 15; color: Theme.gold }
-                    Lb { anchors.verticalCenter: parent.verticalCenter; text: `${root.held.length} pinned`; px: 10; color: Theme.gold }
-                }
-            }
 
             // поиск: пилюля, красная каретка, чипы фильтров — как у лаунчера
             Rectangle {
                 id: search
-                x: 34
-                y: board.y + board.height + 18
-                width: parent.width - 68
+                x: 28
+                y: 34 // clear of the title tab
+                width: parent.width - 56
                 height: 66
                 radius: 33
                 color: Theme.s2
@@ -247,54 +224,57 @@ PanelWindow {
                 }
             }
 
-            Row {
+            // what the filter shows (was the box's subtitle), the pinned tally at the right
+            Item {
                 id: head
-                x: 42
-                y: search.y + search.height + 22
-                spacing: 12
-                Diamond { anchors.verticalCenter: hlab.verticalCenter; size: 7; color: Theme.gold }
-                Num { anchors.baseline: hlab.baseline; text: root.view.length; font.pixelSize: 30; color: Theme.silver }
-                Lb { id: hlab; text: root.view.length === 1 ? "item" : "items" }
+                x: 30
+                y: search.y + search.height + 10
+                width: parent.width - 60
+                height: 14
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+                    Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
+                    Lb { anchors.verticalCenter: parent.verticalCenter; text: ["all — everything in the box", "text — notes and scrolls", "links — maps to far lands", "images — sketches of the hunt"][root.filter]; px: 10; color: Theme.gold }
+                }
+                Row {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 8
+                    visible: root.held.length > 0
+                    Icon { anchors.verticalCenter: parent.verticalCenter; text: "\u{F0403}"; font.pixelSize: 14; color: Theme.gold }
+                    Lb { anchors.verticalCenter: parent.verticalCenter; text: `${root.held.length} pinned`; px: 10; color: Theme.gold }
+                }
             }
 
-            ListView {
-                id: rows
-                anchors { left: parent.left; leftMargin: 34; top: head.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 34 }
-                width: 500
-                clip: true
-                spacing: 6
-                model: root.view
-                boundsBehavior: Flickable.StopAtBounds
-                delegate: Entry {}
+            // the box: history rows
+            Card {
+                id: listCard
+                implicitHeight: 0 // sized by its anchors
+                anchors { left: parent.left; leftMargin: 24; top: head.bottom; topMargin: 14; bottom: parent.bottom; bottomMargin: 24 }
+                width: 540
+                title: `items · ${root.view.length}`
+                kanji: "箱"
+                ListView {
+                    id: rows
+                    anchors.fill: parent
+                    clip: true
+                    spacing: 6
+                    model: root.view
+                    boundsBehavior: Flickable.StopAtBounds
+                    delegate: Entry {}
+                }
             }
 
             // выбранная запись целиком
-            Rectangle {
+            Card {
                 id: card
-                anchors { left: rows.right; leftMargin: 24; right: parent.right; rightMargin: 34; top: head.top; bottom: parent.bottom; bottomMargin: 34 }
-                radius: 30
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.lighter(Theme.s2, Theme.light ? 1.0 : 1.12) }
-                    GradientStop { position: 1; color: Theme.s2 }
-                }
-                border { width: 1; color: Theme.fade(Theme.gold, 0.22) }
-                Rectangle { // inner hairline, like the house panel
-                    anchors { fill: parent; margins: 5 }
-                    radius: 25
-                    color: "transparent"
-                    border { width: 1; color: Theme.fade(Theme.gold, 0.08) }
-                }
-
-                Title {
-                    id: kindLb
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 30; topMargin: 26 }
-                    text: root.cur ? root.cur.type : "item box"
-                    kanji: root.cur ? ({ text: "文", code: "術", link: "道", color: "彩", image: "絵", file: "書" })[root.cur.type] ?? "" : ""
-                    px: 12
-                }
+                implicitHeight: 0 // sized by its anchors
+                anchors { left: listCard.right; leftMargin: 14; right: parent.right; rightMargin: 24; top: listCard.top; bottom: listCard.bottom }
+                padding: 20
+                title: root.cur ? root.cur.type : "preview"
+                kanji: root.cur ? ({ text: "文", code: "術", link: "道", color: "彩", image: "絵", file: "書" })[root.cur.type] ?? "" : "見"
                 Row {
                     id: meta
-                    anchors { left: parent.left; leftMargin: 32; top: kindLb.bottom; topMargin: 10 }
                     spacing: 10
                     visible: !!root.cur
                     Lb { text: root.cur ? `${root.sel + 1} of ${root.view.length}` : ""; px: 10; color: Theme.silver }
@@ -306,8 +286,9 @@ PanelWindow {
                         Lb { anchors.verticalCenter: parent.verticalCenter; text: "pinned"; px: 10; color: Theme.gold }
                     }
                 }
+                Dash { visible: !!root.cur; anchors { left: parent.left; right: parent.right; top: meta.bottom; topMargin: 10 } }
                 Loader {
-                    anchors { left: parent.left; right: parent.right; top: meta.bottom; bottom: parent.bottom; margins: 30; topMargin: 22 }
+                    anchors { left: parent.left; right: parent.right; top: meta.bottom; bottom: parent.bottom; topMargin: 26; leftMargin: 4; rightMargin: 4 }
                     clip: true
                     sourceComponent: root.cur ? ({ text: textPv, code: codePv, link: linkPv, color: colorPv, image: imagePv, file: filePv })[root.cur.type] : emptyPv
                 }

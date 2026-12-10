@@ -166,24 +166,28 @@ PanelWindow {
     }
     readonly property real bentoX: stage.bentoX
 
-    // ---- widgets ----
+    // ---- widgets: each a Sunbreak card — "◆ Title · kanji" over a dashed rule, content beneath (as on Hunter Status) ----
     // weather — Expedition
     Component {
         id: weatherW
         W {
+            title: "expedition"; kanji: "天候"
+            Row {
+                x: 18; y: 50
+                spacing: 10
+                Icon { anchors.verticalCenter: parent.verticalCenter; text: Weather.glyph(Weather.now?.code ?? 3, Weather.now?.day); font.pixelSize: 42; color: Theme.silver }
+                Num { anchors.verticalCenter: parent.verticalCenter; text: Weather.ok ? Math.round(Weather.now.temp) + "°" : "--"; font.pixelSize: 50 }
+            }
             Column {
-                anchors.centerIn: parent
+                anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 18; bottom: parent.bottom; bottomMargin: 18 }
                 spacing: 4
-                Title { width: 170; text: "expedition"; kanji: "天候"; px: 10 }
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    topPadding: 6
-                    spacing: 10
-                    Icon { anchors.verticalCenter: parent.verticalCenter; text: Weather.glyph(Weather.now?.code ?? 3, Weather.now?.day); font.pixelSize: 44; color: Theme.silver }
-                    Num { anchors.verticalCenter: parent.verticalCenter; text: Weather.ok ? Math.round(Weather.now.temp) + "°" : "--"; font.pixelSize: 54 }
+                Text { width: parent.width; elide: Text.ElideRight; text: Weather.ok ? Weather.name(Weather.now.code) : "no sky"; color: Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold; capitalization: Font.Capitalize } }
+                Dash { width: parent.width }
+                Item {
+                    width: parent.width; height: 16
+                    Lb { anchors.verticalCenter: parent.verticalCenter; text: `feels ${Math.round(Weather.now?.feels ?? 0)}°`; px: 9 }
+                    Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } textFormat: Text.StyledText; text: Weather.days[0] ? `<b><font color="${Theme.hilite}">${Math.round(Weather.days[0].max)}°</font></b> <font color="${Theme.grey}">${Math.round(Weather.days[0].min)}°</font>` : ""; font { family: Theme.ui; pixelSize: 12 } }
                 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; width: 180; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Weather.name(Weather.now?.code); color: Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold; capitalization: Font.Capitalize } }
-                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.days[0] ? `${Math.round(Weather.days[0].max)}° / ${Math.round(Weather.days[0].min)}°` : ""; px: 10; color: Theme.hilite }
             }
         }
     }
@@ -191,93 +195,103 @@ PanelWindow {
     Component {
         id: calendarW
         W {
-            Column {
-                x: 22; y: 22
-                width: parent.width - 44
-                spacing: 2
-                Title { width: parent.width; text: root.en.monthName(clock.date.getMonth()); kanji: "暦"; px: 10 }
-                Row {
-                    spacing: 10
-                    Num { text: clock.date.getDate(); font.pixelSize: 96 }
-                    Hanko { anchors.verticalCenter: parent.verticalCenter; size: 34; glyph: Theme.kanjiDays[clock.date.getDay()] }
+            title: root.en.monthName(clock.date.getMonth()); kanji: "暦"
+            Row {
+                x: 18; y: 48
+                spacing: 12
+                Num { text: clock.date.getDate(); font.pixelSize: 82 }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    Hanko { size: 32; glyph: Theme.kanjiDays[clock.date.getDay()] }
+                    Lb { text: root.en.dayName(clock.date.getDay(), Locale.ShortFormat); px: 10; color: Theme.hilite }
                 }
-                Row {
-                    width: parent.width
-                    Repeater {
-                        model: ["M", "T", "W", "T", "F", "S", "S"]
-                        Text {
-                            required property string modelData
-                            required property int index
-                            readonly property bool today: (clock.date.getDay() + 6) % 7 === index
-                            width: parent.width / 7
-                            horizontalAlignment: Text.AlignHCenter
-                            text: modelData
-                            font { family: Theme.ui; pixelSize: 12; weight: Font.Bold }
-                            color: today ? Theme.hilite : Theme.grey
-                            Diamond { visible: parent.today; anchors { top: parent.bottom; topMargin: 3; horizontalCenter: parent.horizontalCenter } size: 6; color: Theme.accent }
-                        }
+            }
+            Row {
+                anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 18; bottom: parent.bottom; bottomMargin: 22 }
+                Repeater {
+                    model: ["M", "T", "W", "T", "F", "S", "S"]
+                    Text {
+                        required property string modelData
+                        required property int index
+                        readonly property bool today: (clock.date.getDay() + 6) % 7 === index
+                        width: parent.width / 7
+                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData
+                        font { family: Theme.ui; pixelSize: 12; weight: Font.Bold }
+                        color: today ? Theme.hilite : Theme.grey
+                        Diamond { visible: parent.today; anchors { top: parent.bottom; topMargin: 3; horizontalCenter: parent.horizontalCenter } size: 6; color: Theme.accent }
                     }
                 }
             }
         }
     }
-    Component { id: cpuW; RingW { f: SysStats.cpu; value: Math.round(SysStats.cpu * 100); label: "health · cpu %"; tint: Theme.health } }
-    Component { id: ramW; RingW { f: SysStats.mem; value: Math.round(SysStats.mem * 100); label: "stamina · ram %"; tint: Theme.stamina } }
-    Component { id: gpuW; RingW { f: SysStats.gpu; value: Math.round(SysStats.gpu * 100); label: `gpu · ${Math.round(SysStats.gpuTemp)}°`; tint: Theme.teal } }
-    Component { id: diskW; RingW { f: SysStats.disks[0]?.used ?? 0; value: Math.round((SysStats.disks[0]?.used ?? 0) * 100); label: "pouch · disk %"; tint: Theme.silver } }
+    Component { id: cpuW; MeterW { title: "health"; kanji: "体力"; f: SysStats.cpu; value: Math.round(SysStats.cpu * 100); unit: "%"; sub: `cpu · ${Math.round(SysStats.cpuTemp)}°c`; tint: Theme.health } }
+    Component { id: ramW; MeterW { title: "stamina"; kanji: "持久"; f: SysStats.mem; value: Math.round(SysStats.mem * 100); unit: "%"; sub: `memory · ${SysStats.memUsed.toFixed(1)} of ${SysStats.memTotal.toFixed(0)} g`; tint: Theme.stamina } }
+    Component { id: gpuW; MeterW { title: "forge"; kanji: "鍛冶"; f: SysStats.gpu; value: Math.round(SysStats.gpu * 100); unit: "%"; sub: `gpu · ${Math.round(SysStats.gpuTemp)}°c`; tint: Theme.teal } }
+    Component { id: diskW; MeterW { title: "pouch"; kanji: "道具"; f: SysStats.disks[0]?.used ?? 0; value: Math.round((SysStats.disks[0]?.used ?? 0) * 100); unit: "%"; sub: `disk · ${SysStats.disks[0]?.mount ?? "root"}`; tint: Theme.silver } }
     Component {
         id: batteryW
-        RingW {
+        MeterW {
             readonly property var bat: UPower.displayDevice
+            readonly property bool charging: bat.state === UPowerDeviceState.Charging
+            title: "battery"; kanji: "電池"
             f: bat.percentage
-            value: Math.round(bat.percentage * 100)
-            label: bat.state === UPowerDeviceState.Charging ? "charging" : "battery"
-            tint: bat.state === UPowerDeviceState.Charging ? Theme.teal : bat.percentage < 0.15 ? Theme.accent : Theme.gold
+            value: Math.round(bat.percentage * 100); unit: "%"
+            sub: charging ? "charging" : UPower.onBattery ? "on battery" : "on ac"
+            tint: charging ? Theme.teal : bat.percentage < 0.15 ? Theme.glow : Theme.gold
         }
     }
     Component {
         id: budsW
-        RingW {
+        MeterW {
+            title: root.buds ? "buds" : "volume"; kanji: "耳"
             f: root.buds ? root.buds.battery : Sys.vol
-            value: Math.round((root.buds ? root.buds.battery : Sys.vol) * 100)
-            label: root.buds?.name ?? "volume"
+            value: Math.round((root.buds ? root.buds.battery : Sys.vol) * 100); unit: "%"
+            sub: root.buds?.name ?? (Sys.muted ? "muted" : "speaker")
             tint: Theme.teal
-            icon: root.buds ? "\u{F02CB}" : "\u{F057E}"
         }
     }
-    // player — Now Playing
+    // player — Song
     Component {
         id: playerW
         W {
             span: 2
+            title: "song"; kanji: "音"
             Item {
                 id: art
-                x: 26
-                anchors.verticalCenter: parent.verticalCenter
-                width: 150; height: 150
+                x: 22
+                y: 54
+                width: 134; height: 134
                 property real turn: 0
                 Timer { running: root.home && Media.playing; interval: 33; repeat: true; onTriggered: art.turn = (art.turn + 360 / 14 / 30) % 360 }
                 Rectangle { anchors { fill: parent; margins: -5 } radius: width / 2; color: "transparent"; border { width: 1; color: Theme.fade(Theme.gold, 0.5) } }
                 Art { anchors.fill: parent; rotation: art.turn; url: root.player?.trackArtUrl ?? ""; step: 5 }
             }
             Column {
-                anchors { left: art.right; leftMargin: 24; right: parent.right; rightMargin: 26; verticalCenter: parent.verticalCenter }
+                anchors { left: art.right; leftMargin: 22; right: parent.right; rightMargin: 22; top: art.top }
                 spacing: 4
-                Title { width: parent.width; text: "now playing"; kanji: "音"; px: 10 }
-                Text { width: parent.width; topPadding: 6; elide: Text.ElideRight; text: root.player?.trackTitle || "Silence in the village"; color: Theme.fg; font { family: Theme.ui; pixelSize: 20; weight: Font.Bold } }
-                // the artist — or, while synced lyrics are known (lrclib), the line being sung, in MH yellow
+                Lb { width: parent.width; elide: Text.ElideRight; text: root.player?.identity ?? "silence"; px: 9; color: Theme.hilite }
+                Text { width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap; text: root.player?.trackTitle || "Silence in the village"; color: Theme.fg; font { family: Theme.ui; pixelSize: 18; weight: Font.Bold } }
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
                     readonly property bool sung: Media.lyrics.length > 0 && Media.line >= 0
                     text: sung ? "♪ " + Media.lyrics[Media.line][1] : root.player?.trackArtist ?? ""
                     color: sung ? Theme.hilite : Theme.grey
-                    font { family: Theme.ui; pixelSize: 14; weight: sung ? Font.Bold : Font.Normal }
+                    font { family: Theme.ui; pixelSize: 13; weight: sung ? Font.Bold : Font.Normal }
                 }
-                Item { width: 1; height: 8 }
-                Gauge { width: parent.width; height: 8; f: root.player?.lengthSupported && root.player.length > 0 ? Media.position / root.player.length : 0; color: Theme.silver }
-                Item { width: 1; height: 8 }
-                Controls { size: 20; play: 44 }
+            }
+            Column {
+                anchors { left: art.right; leftMargin: 22; right: parent.right; rightMargin: 22; bottom: art.bottom }
+                spacing: 6
+                Gauge { width: parent.width; height: 7; f: root.player?.lengthSupported && root.player.length > 0 ? Media.position / root.player.length : 0; color: Theme.silver }
+                Item {
+                    width: parent.width; height: 40
+                    Lb { anchors.verticalCenter: parent.verticalCenter; text: Media.time(Media.position); px: 9 }
+                    Controls { anchors.centerIn: parent; size: 18; play: 40 }
+                    Lb { anchors { right: parent.right; verticalCenter: parent.verticalCenter } visible: !!root.player?.lengthSupported; text: Media.time(root.player?.length); px: 9 }
+                }
             }
         }
     }
@@ -286,55 +300,48 @@ PanelWindow {
         id: systemW
         W {
             span: 3
+            title: "guild card"; kanji: "狩人"
+            Row {
+                x: 22; y: 46
+                spacing: 14
+                Text { id: who; width: Math.min(implicitWidth, 360); elide: Text.ElideRight; text: root.who; color: Theme.fg; font { family: Theme.dot; pixelSize: 26; weight: Font.Bold } }
+                Row { anchors.baseline: who.baseline; spacing: 4
+                    Text { text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 14; weight: Font.Bold } }
+                    Text { text: Quests.rank; color: Theme.hilite; font { family: Theme.dot; pixelSize: 20; weight: Font.Bold } } }
+            }
             Column {
-                x: 28; y: 22
-                width: parent.width - 56
-                spacing: 10
-                Row {
-                    width: parent.width
-                    Title { width: parent.width - huntCol.width - 16; text: "guild card"; kanji: "狩人"; px: 11 }
-                    Item { width: 16; height: 1 }
-                    Column {
-                        id: huntCol
-                        Lb { anchors.right: parent.right; text: "hunt time"; px: 9 }
-                        Num { anchors.right: parent.right; text: root.hm(SysStats.uptime); font.pixelSize: 26; color: Theme.hilite }
-                    }
-                }
-                Row {
-                    spacing: 14
-                    Text { width: Math.min(implicitWidth, 380); elide: Text.ElideRight; text: root.who; color: Theme.fg; font { family: Theme.dot; pixelSize: 26; weight: Font.Bold } }
-                    Row { anchors.baseline: parent.children[0].baseline; spacing: 4
-                        Text { text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 14; weight: Font.Bold } }
-                        Text { text: Quests.rank; color: Theme.hilite; font { family: Theme.dot; pixelSize: 20; weight: Font.Bold } } }
-                }
-                Grid {
-                    width: parent.width
-                    columns: 2
-                    columnSpacing: 28
-                    rowSpacing: 4
-                    readonly property real cw: (width - columnSpacing) / 2
-                    Stat { width: parent.cw; name: "health"; sub: "cpu"; f: SysStats.cpu; value: Math.round(SysStats.cpu * 100) + "%"; tint: Theme.health }
-                    Stat { width: parent.cw; name: "stamina"; sub: "memory"; f: SysStats.mem; value: SysStats.memUsed.toFixed(1) + " G"; tint: Theme.stamina }
-                    Stat { width: parent.cw; name: "pouch"; sub: SysStats.disks[0]?.mount ?? "disk"; f: SysStats.disks[0]?.used ?? 0; value: Math.round((SysStats.disks[0]?.used ?? 0) * 100) + "%"; tint: Theme.teal }
-                    Stat { width: parent.cw; name: "forge"; sub: "gpu"; f: SysStats.gpu; value: Math.round(SysStats.gpuTemp) + "°"; tint: Theme.accent }
-                }
+                anchors { right: parent.right; rightMargin: 22; top: parent.top; topMargin: 44 }
+                Lb { anchors.right: parent.right; text: "hunt time"; px: 9 }
+                Num { anchors.right: parent.right; text: root.hm(SysStats.uptime); font.pixelSize: 24; color: Theme.hilite }
+            }
+            Grid {
+                anchors { left: parent.left; leftMargin: 22; right: parent.right; rightMargin: 22; bottom: parent.bottom; bottomMargin: 18 }
+                columns: 2
+                columnSpacing: 28
+                rowSpacing: 6
+                readonly property real cw: (width - columnSpacing) / 2
+                Stat { width: parent.cw; name: "health"; sub: "cpu"; f: SysStats.cpu; value: Math.round(SysStats.cpu * 100) + "%"; tint: Theme.health }
+                Stat { width: parent.cw; name: "stamina"; sub: "memory"; f: SysStats.mem; value: SysStats.memUsed.toFixed(1) + " G"; tint: Theme.stamina }
+                Stat { width: parent.cw; name: "pouch"; sub: SysStats.disks[0]?.mount ?? "disk"; f: SysStats.disks[0]?.used ?? 0; value: Math.round((SysStats.disks[0]?.used ?? 0) * 100) + "%"; tint: Theme.teal }
+                Stat { width: parent.cw; name: "forge"; sub: "gpu"; f: SysStats.gpu; value: Math.round(SysStats.gpuTemp) + "°"; tint: Theme.accent }
             }
         }
     }
+    // cat — the Palico
     Component {
         id: catW
         W {
-            id: cw
-            Gif { anchors { fill: parent; margins: 6 } playing: root.home; bg: Theme.s1 }
+            title: "palico"; kanji: "猫"
+            Gif { anchors { fill: parent; margins: 14; topMargin: 44 } playing: root.home; bg: Theme.s1 }
         }
     }
     // cava — the hunting horn's song as flowing bars, mirrored from the middle
     Component {
         id: cavaW
         W {
-            Title { x: 22; y: 18; width: parent.width - 44; text: "song"; kanji: "笛"; px: 10 }
+            title: "horn"; kanji: "笛"
             Row {
-                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 26 }
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 22 }
                 spacing: 6
                 Repeater {
                     model: 15
@@ -360,27 +367,41 @@ PanelWindow {
         }
     }
 
-    // a bento cell as a Sunbreak panel: span × 220 wide, 220 tall
+    // a bento cell: a Sunbreak panel with a card heading — span × 220 wide, 220 tall
     component W: Panel {
+        id: w
         property int span: 1
+        property string title
+        property string kanji
         width: span * 220 + (span - 1) * 20
         height: 220
         padding: 0
+        Title { x: 18; y: 16; width: w.width - 36; text: w.title; kanji: w.kanji; px: 10 }
     }
-    // a ring gauge cell: brushed arc in its tint, the value in Cinzel, a label beneath
-    component RingW: W {
-        id: rw
+    // a meter cell: the value large in Cinzel, a small ring beside it, what it measures, a slim gauge along the bottom
+    component MeterW: W {
+        id: mw
         property real f
         property int value
-        property string label
+        property string unit
+        property string sub
         property color tint: Theme.fg
-        property string icon: ""
-        Ring { anchors { fill: parent; margins: 18 } dot: 7; f: rw.f; on: rw.tint; off: Theme.s3 }
+        Row {
+            x: 18; y: 54
+            spacing: 4
+            Num { text: mw.value; font.pixelSize: 60 }
+            Text { anchors.baseline: parent.children[0].baseline; text: mw.unit; color: Theme.grey; font { family: Theme.dot; pixelSize: 20; weight: Font.Bold } }
+        }
+        Ring { anchors { right: parent.right; rightMargin: 18; top: parent.top; topMargin: 52 } width: 56; height: 56; dot: 5; f: mw.f; on: mw.tint; off: Theme.s3 }
         Column {
-            anchors.centerIn: parent
-            Icon { visible: !!rw.icon; anchors.horizontalCenter: parent.horizontalCenter; text: rw.icon; font.pixelSize: 24; color: rw.tint }
-            Num { anchors.horizontalCenter: parent.horizontalCenter; text: rw.value; font.pixelSize: 54 }
-            Lb { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 6; width: 130; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: rw.label; px: 9 }
+            anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 18; bottom: parent.bottom; bottomMargin: 20 }
+            spacing: 6
+            Row {
+                spacing: 6
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: mw.tint }
+                Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 160); elide: Text.ElideRight; text: mw.sub; color: Theme.silver; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } }
+            }
+            Gauge { width: parent.width; height: 7; f: mw.f; color: mw.tint }
         }
     }
     component Meta: Row {

@@ -52,137 +52,159 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 130 + 24 * (1 - root.t)
             width: 780
-            height: Math.min(stage.height - 220, body.implicitHeight + 70)
+            height: Math.min(stage.height - 220, body.implicitHeight + 34 + 24)
             opacity: root.t
-            padding: 34
-            crest: true
+            padding: 24
+            tab: "Quest Log"
+            tabKanji: "狩猟記録"
             MouseArea { anchors.fill: parent }
 
             Column {
                 id: body
+                y: 10 // clear of the title tab
                 width: parent.width
-                spacing: 18
+                spacing: 14
 
-                // header: brush stroke + decorative kanji, the English title beside it
-                Item {
+                Row {
                     width: parent.width
-                    height: 56
-                    Brush { x: -8; width: 170; height: 50; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent; seed: 5 }
-                    Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "狩猟記録"; color: Theme.fg; font { family: Theme.brush; pixelSize: 30 } }
-                    Column {
-                        x: 180
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-                        Text { text: "Quest Log"; color: Theme.fg; font { family: Theme.dot; pixelSize: 26; weight: Font.Bold } }
-                        Lb { text: `${Quests.active.length} active · ${Quests.cleared.length} cleared`; px: 10; color: Theme.hilite }
-                    }
-                }
+                    spacing: 14
 
-                // hunter rank
-                Item {
-                    width: parent.width
-                    height: 74
-                    Rectangle { anchors.fill: parent; radius: 8; color: Theme.fade(Theme.s2, 0.7); border { width: 1; color: Theme.fade(Theme.gold, 0.25) } }
-                    Row {
-                        anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
-                        spacing: 14
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            Lb { text: "hunter rank"; px: 10 }
+                    // hunter rank: HR, the climb to the next one, how to earn it
+                    Card {
+                        width: 400
+                        height: 150
+                        title: "hunter rank"
+                        kanji: "狩人"
+                        Row {
+                            id: rankRow
+                            width: parent.width
+                            spacing: 16
                             Row {
+                                anchors.verticalCenter: parent.verticalCenter
                                 spacing: 6
-                                Text { anchors.baseline: hr.baseline; text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 20; weight: Font.Bold } }
+                                Text { anchors.baseline: hr.baseline; text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 18; weight: Font.Bold } }
                                 Text { id: hr; text: Quests.rank; color: Theme.fg; font { family: Theme.dot; pixelSize: 40; weight: Font.Bold } }
                             }
-                        }
-                    }
-                    Column {
-                        anchors { left: parent.left; leftMargin: 170; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
-                        spacing: 8
-                        Item {
-                            width: parent.width; height: 18
-                            Row { spacing: 7; Diamond { anchors.verticalCenter: parent.verticalCenter; size: 7; color: Theme.fg } Text { text: "Next rank"; color: Theme.fg; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } } }
-                            Text { anchors.right: parent.right; text: `${Quests.points - Quests.floor} / ${Quests.ceil - Quests.floor} HRP`; color: Theme.hilite; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
-                        }
-                        Gauge { width: parent.width; height: 9; f: Quests.progress; color: Theme.accent }
-                        Lb { text: "clear a quest · +50 hrp      finish a focus hunt · +25 hrp"; px: 9 }
-                    }
-                }
-
-                // post a quest
-                Item {
-                    width: parent.width
-                    height: 56
-                    Rectangle { anchors.fill: parent; radius: 10; color: Theme.s2; border { width: 1; color: Theme.fade(Theme.gold, input.activeFocus ? 0.55 : 0.25) } }
-                    Text { id: plus; x: 20; anchors.verticalCenter: parent.verticalCenter; text: "+"; color: Theme.gold; font { family: Theme.dot; pixelSize: 24; weight: Font.Bold } }
-                    TextInput {
-                        id: input
-                        anchors { left: plus.right; leftMargin: 14; right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                        color: Theme.fg
-                        selectionColor: Theme.s3
-                        clip: true
-                        font { family: Theme.ui; pixelSize: 18 }
-                        cursorDelegate: Rectangle { width: 2; color: Theme.accent }
-                        Keys.onPressed: e => {
-                            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { Quests.add(text); text = ""; e.accepted = true; }
-                            else if (e.key === Qt.Key_Escape) { root.close(); e.accepted = true; }
-                        }
-                        Text { visible: !input.text; text: "Post a new quest… (↵ accept)"; color: Theme.mute; font: input.font }
-                    }
-                }
-
-                Title { width: parent.width; text: "active quests"; kanji: "依頼"; px: 11 }
-                Text { visible: !Quests.active.length; text: "No quests posted. The village is quiet."; color: Theme.mute; font { family: Theme.ui; pixelSize: 14 } }
-                Column {
-                    width: parent.width
-                    spacing: 6
-                    Repeater {
-                        model: Quests.active
-                        Item {
-                            id: q
-                            required property var modelData
-                            width: parent.width
-                            height: 46
-                            Rectangle { anchors.fill: parent; radius: 8; color: qh.hovered ? Theme.fade(Theme.accent, 0.22) : Theme.fade(Theme.s2, 0.6); border { width: 1; color: qh.hovered ? Theme.fade(Theme.gold, 0.6) : Theme.fade(Theme.silver, 0.15) } }
-                            Diamond { x: 18; anchors.verticalCenter: parent.verticalCenter; size: 9; color: Theme.hilite }
-                            Text { anchors { left: parent.left; leftMargin: 40; right: x1.left; rightMargin: 12; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: q.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 16; weight: Font.Bold } }
-                            Lb { id: x1; anchors { right: del.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qh.hovered ? "click · clear" : Qt.formatDate(new Date(q.modelData.made), "d MMM"); px: 9; color: qh.hovered ? Theme.hilite : Theme.mute }
-                            Text {
-                                id: del
-                                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                                text: "×"; color: dh.hovered ? Theme.glow : Theme.mute; font { family: Theme.ui; pixelSize: 20; weight: Font.Bold }
-                                HoverHandler { id: dh; cursorShape: Qt.PointingHandCursor }
-                                TapHandler { onTapped: Quests.remove(q.modelData.id) }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - x
+                                spacing: 4
+                                Item {
+                                    width: parent.width; height: 16
+                                    Row {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 6
+                                        Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.fg }
+                                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Next rank"; color: Theme.fg; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold } }
+                                        Lb { anchors.verticalCenter: parent.verticalCenter; text: "hrp"; px: 8 }
+                                    }
+                                    Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: `${Quests.points - Quests.floor} / ${Quests.ceil - Quests.floor}`; color: Theme.hilite; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold } }
+                                }
+                                Gauge { x: 12; width: parent.width - 12; height: 7; f: Quests.progress; color: Theme.accent }
                             }
-                            HoverHandler { id: qh; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: Quests.clear(q.modelData.id) }
+                        }
+                        Dash { anchors { left: parent.left; right: parent.right; bottom: hint.top; bottomMargin: 8 } }
+                        Lb { id: hint; anchors.bottom: parent.bottom; width: parent.width; elide: Text.ElideRight; text: "clear a quest · +50 hrp    focus hunt · +25 hrp"; px: 9 }
+                    }
+
+                    // post a quest
+                    Card {
+                        width: parent.width - 400 - parent.spacing
+                        height: 150
+                        title: "post a quest"
+                        kanji: "掲示"
+                        Item {
+                            width: parent.width
+                            height: 52
+                            Rectangle { anchors.fill: parent; radius: 10; color: Theme.s2; border { width: 1; color: Theme.fade(Theme.gold, input.activeFocus ? 0.55 : 0.25) } }
+                            Text { id: plus; x: 18; anchors.verticalCenter: parent.verticalCenter; text: "+"; color: Theme.gold; font { family: Theme.dot; pixelSize: 24; weight: Font.Bold } }
+                            TextInput {
+                                id: input
+                                anchors { left: plus.right; leftMargin: 12; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                                color: Theme.fg
+                                selectionColor: Theme.s3
+                                clip: true
+                                font { family: Theme.ui; pixelSize: 17 }
+                                cursorDelegate: Rectangle { width: 2; color: Theme.accent }
+                                Keys.onPressed: e => {
+                                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { Quests.add(text); text = ""; e.accepted = true; }
+                                    else if (e.key === Qt.Key_Escape) { root.close(); e.accepted = true; }
+                                }
+                                Text { visible: !input.text; text: "Post a new quest…"; color: Theme.mute; font: input.font }
+                            }
+                        }
+                        Dash { anchors { left: parent.left; right: parent.right; bottom: keys.top; bottomMargin: 8 } }
+                        Lb { id: keys; anchors.bottom: parent.bottom; text: "↵ accept · esc close"; px: 9 }
+                    }
+                }
+
+                // active quests: click to clear, × to remove
+                Card {
+                    width: parent.width
+                    title: `active quests · ${Quests.active.length}`
+                    kanji: "依頼"
+                    Column {
+                        width: parent.width
+                        spacing: 0
+                        Text { visible: !Quests.active.length; height: 30; verticalAlignment: Text.AlignVCenter; text: "No quests posted. The village is quiet."; color: Theme.mute; font { family: Theme.ui; pixelSize: 14 } }
+                        Repeater {
+                            model: Quests.active
+                            Item {
+                                id: q
+                                required property var modelData
+                                width: parent.width
+                                height: 42
+                                Rectangle { anchors { fill: parent; bottomMargin: 3; topMargin: 1 } radius: 6; visible: qh.hovered; color: Theme.fade(Theme.accent, 0.22); border { width: 1; color: Theme.fade(Theme.gold, 0.6) } }
+                                Diamond { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+                                Text { anchors { left: parent.left; leftMargin: 32; right: x1.left; rightMargin: 12; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: q.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold } }
+                                Text { id: x1; anchors { right: del.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qh.hovered ? "click · clear" : Qt.formatDate(new Date(q.modelData.made), "d MMM"); color: qh.hovered ? Theme.hilite : Theme.grey; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } }
+                                Text {
+                                    id: del
+                                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                                    text: "×"; color: dh.hovered ? Theme.glow : Theme.mute; font { family: Theme.ui; pixelSize: 20; weight: Font.Bold }
+                                    HoverHandler { id: dh; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: Quests.remove(q.modelData.id) }
+                                }
+                                Dash { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
+                                HoverHandler { id: qh; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Quests.clear(q.modelData.id) }
+                            }
                         }
                     }
                 }
 
-                Item {
+                // cleared: the last five, click to reopen; sweep clears the list
+                Card {
                     visible: Quests.cleared.length > 0
-                    width: parent.width; height: 20
-                    Title { width: parent.width - sweep.width - 16; text: "cleared"; kanji: "済"; px: 11 }
-                    Lb { id: sweep; anchors.right: parent.right; text: "sweep"; px: 10; color: sh.hovered ? Theme.glow : Theme.grey
-                        HoverHandler { id: sh; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: Quests.sweep() } }
-                }
-                Column {
                     width: parent.width
-                    spacing: 4
-                    Repeater {
-                        model: Quests.cleared.slice(0, 5)
+                    title: `cleared · ${Quests.cleared.length}`
+                    kanji: "済"
+                    Column {
+                        width: parent.width
+                        Repeater {
+                            model: Quests.cleared.slice(0, 5)
+                            Item {
+                                id: c
+                                required property var modelData
+                                width: parent.width
+                                height: 34
+                                Hanko { x: 4; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "済" }
+                                Text { anchors { left: parent.left; leftMargin: 38; right: parent.right; rightMargin: 90; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: c.modelData.text; color: Theme.grey; font { family: Theme.ui; pixelSize: 14; strikeout: true } }
+                                Text { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: ch.hovered ? "reopen" : Qt.formatDate(new Date(c.modelData.done), "d MMM"); color: ch.hovered ? Theme.hilite : Theme.mute; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } }
+                                HoverHandler { id: ch; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Quests.reopen(c.modelData.id) }
+                            }
+                        }
                         Item {
-                            id: c
-                            required property var modelData
-                            width: parent.width
-                            height: 34
-                            Hanko { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "済" }
-                            Text { anchors { left: parent.left; leftMargin: 46; right: parent.right; rightMargin: 90; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: c.modelData.text; color: Theme.grey; font { family: Theme.ui; pixelSize: 14; strikeout: true } }
-                            Lb { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: ch.hovered ? "reopen" : Qt.formatDate(new Date(c.modelData.done), "d MMM"); px: 9; color: ch.hovered ? Theme.hilite : Theme.mute }
-                            HoverHandler { id: ch; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: Quests.reopen(c.modelData.id) }
+                            width: parent.width; height: 26
+                            Row {
+                                anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom }
+                                spacing: 6
+                                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: sh.hovered ? Theme.glow : Theme.grey }
+                                Lb { text: "sweep cleared"; px: 9; color: sh.hovered ? Theme.glow : Theme.grey }
+                                HoverHandler { id: sh; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Quests.sweep() }
+                            }
                         }
                     }
                 }

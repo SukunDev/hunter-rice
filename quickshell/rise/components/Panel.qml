@@ -12,6 +12,8 @@ Item {
     property bool ornate: true
     property real padding: 24
     property real glowing: 0 // 0…1: a qurio aura, for the focused / urgent panel
+    property string tab: ""      // a title tab set into the top edge: "◆ TAB 漢字 ◆" (replaces the crest when set)
+    property string tabKanji: ""
     default property alias content: holder.data
 
     Rectangle { // aura
@@ -48,8 +50,33 @@ Item {
             opacity: 0.9
         }
     }
+    Item { // the title tab, as on Hunter Status
+        visible: !!root.tab
+        z: 5
+        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.top }
+        width: tabRow.implicitWidth + 64
+        height: 36
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.lighter(Theme.s1, Theme.light ? 1 : 1.35) }
+                GradientStop { position: 1; color: Theme.s1 }
+            }
+            border { width: 1; color: Theme.fade(Theme.gold, 0.6) }
+        }
+        Row {
+            id: tabRow
+            anchors.centerIn: parent
+            spacing: 10
+            Diamond { anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: root.tab.toUpperCase(); color: Theme.fg; font { family: Theme.dot; pixelSize: 15; weight: Font.Bold; letterSpacing: 3 } }
+            Text { visible: !!root.tabKanji; anchors.verticalCenter: parent.verticalCenter; text: root.tabKanji; color: Theme.fade(Theme.hilite, 0.75); font { family: Theme.brush; pixelSize: 16 } }
+            Diamond { anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+        }
+    }
     Item {
-        visible: root.crest
+        visible: root.crest && !root.tab
         anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.top }
         width: 42; height: 42
         Rectangle { anchors.fill: parent; radius: 21; color: Theme.s1; border { width: 1; color: Theme.fade(Theme.gold, 0.6) } }

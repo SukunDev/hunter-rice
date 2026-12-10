@@ -193,35 +193,19 @@ PanelWindow {
             x: (stage.width - width) / 2
             y: 150 + 24 * (1 - root.t)
             width: 880
-            height: Math.min(stage.height - 260, 30 + 56 + 18 + 66 + 20 + body.height + 34)
+            height: Math.min(stage.height - 260, 34 + 66 + 10 + 14 + 14 + body.height + 26)
             opacity: root.t
             padding: 0
-            crest: true
+            tab: "Quest Board"
+            tabKanji: "依頼"
             MouseArea { anchors.fill: parent }
-
-            // rise · sunbreak: the board's header — a crimson brush stroke under 依頼 (decoration), the English title beside it
-            Item {
-                id: board
-                x: 34; y: 34
-                width: parent.width - 68
-                height: 56
-                Brush { x: -6; width: 128; height: 50; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent; seed: 2 }
-                Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "依頼"; color: Theme.fg; font { family: Theme.brush; pixelSize: 32 } }
-                Column {
-                    x: 140
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    Text { text: "Quest Board"; color: Theme.fg; font { family: Theme.dot; pixelSize: 24; weight: Font.Bold } }
-                    Lb { text: ["apps — pick your quest", "style — colours of the outpost", "windows — rejoin a hunt", "calc — the smithy's ledger"][root.mode]; px: 10; color: Theme.gold }
-                }
-            }
 
             // поиск: пилюля, красная каретка, чипы режимов
             Rectangle {
                 id: search
-                x: 34
-                y: board.y + board.height + 18
-                width: parent.width - 68
+                x: 28
+                y: 34 // clear of the title tab
+                width: parent.width - 56
                 height: 66
                 radius: 10
                 color: Theme.s2
@@ -281,9 +265,20 @@ PanelWindow {
                 }
             }
 
+            // what the current mode does (was the board's subtitle)
+            Row {
+                id: hint
+                x: 30
+                y: search.y + search.height + 10
+                height: 14
+                spacing: 8
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: ["apps — pick your quest", "style — colours of the outpost", "windows — rejoin a hunt", "calc — the smithy's ledger"][root.mode]; px: 10; color: Theme.gold }
+            }
+
             Flickable {
                 id: flick
-                anchors { left: parent.left; right: parent.right; top: search.bottom; bottom: parent.bottom; topMargin: 20; leftMargin: 34; rightMargin: 34; bottomMargin: 34 }
+                anchors { left: parent.left; right: parent.right; top: hint.bottom; bottom: parent.bottom; topMargin: 14; leftMargin: 28; rightMargin: 28; bottomMargin: 26 }
                 contentHeight: body.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -297,12 +292,12 @@ PanelWindow {
                     width: flick.width
 
                     // calc: ответ крупно, Enter — скопировать
-                    Column {
+                    Card {
                         visible: root.mode === 3
-                        topPadding: 10
-                        spacing: 10
-                        Lb { text: root.calcOut ? "↵ copy" : "qalc" }
-                        Num { width: body.width; elide: Text.ElideRight; text: root.calcOut || "—"; font.pixelSize: 96 }
+                        width: body.width
+                        title: root.calcOut ? "result · ↵ copy" : "result · qalc"
+                        kanji: "算"
+                        Num { width: parent.width; elide: Text.ElideRight; text: root.calcOut || "—"; font.pixelSize: 96 }
                     }
 
                     // по индексу, а не по массиву: новый blocks (буква в поиске, запуск, recent) не пересоздаёт ~160 ячеек
@@ -311,28 +306,31 @@ PanelWindow {
                         id: blockRep
                         model: root.blocks.length
 
-                        Column {
+                        Item {
                             id: block
                             required property int index
                             readonly property var modelData: root.blocks[index] ?? ({ head: "", items: [] })
-                            readonly property Item g: grid
+                            readonly property Item g: card.g
                             width: body.width
-                            topPadding: index ? 30 : 10 // +20 у flick сверху: прокрученное режется с зазором под поиском
+                            height: card.height + (index ? 14 : 0)
 
-                            Row {
-                                spacing: 14
-                                bottomPadding: 18
-                                // группа букв Doto: какие буквы сейчас в окне
-                                Num { visible: !!block.modelData.all; anchors.baseline: blab.baseline; text: root.range; font.pixelSize: 34 }
-                                Lb { id: blab; text: block.modelData.head + (block.modelData.sub ? ` · ${block.modelData.sub}` : "") }
-                            }
-                            Grid {
-                                id: grid
-                                columns: 6
-                                rowSpacing: 22
-                                Repeater {
-                                    model: block.modelData.items.length
-                                    Cell { items: block.modelData.items; gy: block.y + grid.y }
+                            // a section card per block: "◆ ALL APPS · 40 · A–F 全" over a dashed rule, the grid below
+                            Card {
+                                id: card
+                                readonly property Item g: grid
+                                y: block.index ? 14 : 0
+                                width: parent.width
+                                title: block.modelData.head + (block.modelData.sub ? ` · ${block.modelData.sub}` : "") + (block.modelData.all && root.range ? ` · ${root.range}` : "")
+                                kanji: ({ recent: "近", "all apps": "全", results: "結果", windows: "窓" })[block.modelData.head] ?? "色"
+                                Grid {
+                                    id: grid
+                                    y: 6 // room for a swatch's ring above the disc
+                                    columns: 6
+                                    rowSpacing: 22
+                                    Repeater {
+                                        model: block.modelData.items.length
+                                        Cell { items: block.modelData.items; gy: block.y + card.y + card.padding + card.headH + grid.y }
+                                    }
                                 }
                             }
                         }
@@ -343,7 +341,7 @@ PanelWindow {
             // алфавит справа: буквы в окне — белые, клик — к первой на эту букву
             Column {
                 visible: root.mode === 0 && !root.query && !!root.allGrid
-                anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 200 }
+                anchors { right: parent.right; rightMargin: 9; top: flick.top; topMargin: 46 }
                 spacing: 3
                 Repeater {
                     model: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
@@ -389,7 +387,7 @@ PanelWindow {
         // ~60 мс первого кадра. Вне прокрутки (с запасом в ряд) ячейка пустая и без иконки, высоту держит сама
         property real gy // y сетки в body
         readonly property bool near: gy + y < flick.contentY + flick.height + 140 && gy + y + height > flick.contentY - 140
-        width: body.width / 6
+        width: (body.width - 32) / 6 // inside a Card: its padding off both sides
         height: 88 + spacing + label.implicitHeight
         spacing: 10
         onOnChanged: if (on) flick.ensure(mapToItem(body, 0, 0).y - 8, height + 8) // 8 — кольцо образца над кругом

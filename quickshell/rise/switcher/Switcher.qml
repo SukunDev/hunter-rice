@@ -50,30 +50,32 @@ Scope {
         property real t: root.shown ? 1 : 0
         Behavior on t { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
         visible: t > 0
-        implicitWidth: Math.min((screen?.width ?? 1920) - 80, row.width + 60)
-        implicitHeight: 300
+        implicitWidth: Math.min((screen?.width ?? 1920) - 80, row.width + 48)
+        implicitHeight: 22 + 30 + 258 + 24 // room above for the title tab
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rise-overview"
 
         Panel {
-            anchors.fill: parent
+            anchors { fill: parent; topMargin: 22 }
             opacity: win.t
             scale: 0.96 + 0.04 * win.t
             padding: 0
+            tab: "Switch"
+            tabKanji: "切替"
 
             Flickable {
                 id: flick
-                anchors { fill: parent; margins: 30 }
+                anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 30; bottomMargin: 24 }
                 contentWidth: row.width
                 clip: true
                 interactive: false
-                contentX: Math.max(0, Math.min(contentWidth - width, (root.sel + 0.5) * 236 - width / 2))
+                contentX: Math.max(0, Math.min(contentWidth - width, (root.sel + 0.5) * 246 - width / 2))
                 Behavior on contentX { NumberAnimation { duration: 160 } }
                 Row {
                     id: row
-                    spacing: 16
+                    spacing: 14
                     Repeater {
                         model: root.list
                         Item {
@@ -82,19 +84,44 @@ Scope {
                             required property int index
                             readonly property bool on: root.sel === index
                             readonly property var ipc: modelData.lastIpcObject
-                            width: 220
-                            height: 240
+                            width: 232
+                            height: 258
+                            // a section card; the chosen one crimson with a brass rim
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 6
+                                color: Theme.light ? Theme.fade(Theme.s2, 0.7) : Qt.rgba(1, 1, 1, 0.025)
+                                border { width: 1; color: card.on ? Theme.fade(Theme.gold, 0.85) : Theme.fade(Theme.silver, 0.14) }
+                                Rectangle {
+                                    anchors { fill: parent; margins: 1 }
+                                    radius: 5
+                                    visible: card.on
+                                    gradient: Gradient {
+                                        GradientStop { position: 0; color: Theme.fade(Theme.accent, 0.5) }
+                                        GradientStop { position: 1; color: Theme.fade(Qt.darker(Theme.accent, 1.6), 0.5) }
+                                    }
+                                }
+                            }
+                            Title {
+                                x: 12; y: 8
+                                width: parent.width - 24
+                                text: `zone ${card.ipc?.workspace?.id ?? "?"}`
+                                kanji: Theme.kn(card.ipc?.workspace?.id ?? 0)
+                                px: 10
+                                color: card.on ? Theme.fg : Theme.grey
+                            }
                             Rectangle {
                                 id: frame
-                                width: parent.width
-                                height: 150
-                                radius: 6
+                                x: 12; y: 36
+                                width: parent.width - 24
+                                height: 136
+                                radius: 4
                                 color: Theme.s2
-                                border { width: card.on ? 2 : 1; color: card.on ? Theme.accent : Theme.fade(Theme.silver, 0.3) }
+                                border { width: 1; color: card.on ? Theme.fade(Theme.gold, 0.6) : Theme.fade(Theme.silver, 0.3) }
                                 clip: true
                                 ScreencopyView {
                                     id: shot
-                                    anchors { fill: parent; margins: 2 }
+                                    anchors { fill: parent; margins: 1 }
                                     captureSource: root.shown ? card.modelData.wayland : null
                                     live: false
                                 }
@@ -105,20 +132,14 @@ Scope {
                                     source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.icon ?? card.ipc?.class ?? "", "application-x-executable")
                                 }
                             }
-                            Rectangle { visible: card.on; anchors { fill: frame; margins: -6 } radius: 10; color: "transparent"; border { width: 5; color: Theme.fade(Theme.glow, 0.18) } }
                             Row {
-                                anchors { top: frame.bottom; topMargin: 12; horizontalCenter: parent.horizontalCenter }
+                                anchors { top: frame.bottom; topMargin: 12; left: frame.left }
                                 spacing: 8
-                                IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 22; source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.icon ?? card.ipc?.class ?? "", "application-x-executable") }
-                                Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 170); elide: Text.ElideRight; text: DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.name ?? card.ipc?.class ?? ""; color: card.on ? Theme.fg : Theme.silver; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
+                                IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 20; source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.icon ?? card.ipc?.class ?? "", "application-x-executable") }
+                                Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 176); elide: Text.ElideRight; text: DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.name ?? card.ipc?.class ?? ""; color: card.on ? Theme.fg : Theme.silver; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
                             }
-                            Text { anchors { top: frame.bottom; topMargin: 42; left: parent.left; right: parent.right } horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: card.modelData.title; color: Theme.grey; font { family: Theme.ui; pixelSize: 11 } }
-                            Row {
-                                anchors { top: frame.bottom; topMargin: 64; horizontalCenter: parent.horizontalCenter }
-                                spacing: 6
-                                Text { anchors.verticalCenter: parent.verticalCenter; text: Theme.kn(card.ipc?.workspace?.id ?? 0); color: card.on ? Theme.hilite : Theme.mute; font { family: Theme.brush; pixelSize: 13 } }
-                                Lb { anchors.verticalCenter: parent.verticalCenter; text: `zone ${card.ipc?.workspace?.id ?? "?"}`; px: 9; color: card.on ? Theme.hilite : Theme.mute }
-                            }
+                            Dash { anchors { left: frame.left; right: frame.right; top: frame.bottom; topMargin: 42 } }
+                            Text { anchors { top: frame.bottom; topMargin: 52; left: frame.left; right: frame.right } elide: Text.ElideRight; text: card.modelData.title; color: card.on ? Theme.hilite : Theme.grey; font { family: Theme.ui; pixelSize: 11; weight: card.on ? Font.Bold : Font.Normal } }
                         }
                     }
                 }

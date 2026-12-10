@@ -193,26 +193,18 @@ magick "$1[0]" -resize "$3" -quality 90 "$2/.$b.jpg" 2>/dev/null && mv "$2/.$b.j
             }
         }
 
-        // rise · sunbreak: the Scenery header — crest, Cinzel title and the 景色 kanji, then the number and the name
+        // rise · sunbreak: the number and the name of the chosen one, over the preview (the Scenery title is the tab on the
+        // look panel)
         Column {
             x: 150 - 30 * (1 - root.t)
             y: 104
             Row {
-                spacing: 18
-                Crest { anchors.verticalCenter: parent.verticalCenter; size: 58 }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    Row {
-                        spacing: 14
-                        Text { id: head; text: "Scenery"; color: Theme.fg; font { family: Theme.dot; pixelSize: 34; weight: Font.Bold; letterSpacing: 2 } }
-                        Text { anchors.baseline: head.baseline; text: "景色"; color: Theme.fade(Theme.gold, 0.6); font { family: Theme.brush; pixelSize: 24 } }
-                    }
-                    Lb { text: `wallpaper · ${root.files.length} in ${root.dir.replace(Quickshell.env("HOME"), "~")}`; px: 11; color: Theme.gold }
-                }
+                spacing: 10
+                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 7; color: Theme.hilite }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: `wallpaper · ${root.files.length} in ${root.dir.replace(Quickshell.env("HOME"), "~")}`; px: 11; color: Theme.gold }
             }
             Row {
-                topPadding: 26
+                topPadding: 18
                 spacing: 12
                 Num { id: idx; text: String(root.sel).padStart(2, "0"); font.pixelSize: 132 }
                 Num { anchors.baseline: idx.baseline; text: "/" + String(root.list.length - 1).padStart(2, "0"); font.pixelSize: 48; color: Theme.fade(Theme.gold, 0.7) }
@@ -225,34 +217,45 @@ magick "$1[0]" -resize "$3" -quality 90 "$2/.$b.jpg" 2>/dev/null && mv "$2/.$b.j
             }
         }
 
-        // вид и ручки — on an Elgado panel
+        // вид и ручки — on an Elgado panel with the "Scenery" tab, in a "look" card as in Hunter Status
         Panel {
             anchors { right: parent.right; rightMargin: 120 - 30 * (1 - root.t) }
             y: 96
-            width: ctl.width + 64
-            height: ctl.height + 64
-            padding: 32
+            width: lookCard.width + 48
+            height: lookCard.height + 30 + 24
+            padding: 24
             fill: Theme.fade(Theme.s1, 0.9)
-            Column {
-                id: ctl
-                spacing: 26
-                Look { anchors.right: parent.right; opts: root.looks; cur: root.look; onPicked: i => root.look = i }
-                Row {
-                    anchors.right: parent.right
-                    spacing: 36
-                    Dial { size: 120; label: "grain · px"; from: 4; to: 32; live: true; value: root.pitch; onMoved: v => root.pitch = v }
-                    Dial { size: 120; label: "light · %"; from: 10; to: 100; step: 5; live: true; value: root.bright; onMoved: v => root.bright = v }
+            tab: "Scenery"
+            tabKanji: "景色"
+            Card {
+                id: lookCard
+                y: 6
+                title: "look"
+                kanji: "趣"
+                width: ctl.width + 2 * padding
+                Column {
+                    id: ctl
+                    spacing: 22
+                    Look { anchors.right: parent.right; opts: root.looks; cur: root.look; onPicked: i => root.look = i }
+                    Row {
+                        anchors.right: parent.right
+                        spacing: 36
+                        Dial { size: 120; label: "grain · px"; from: 4; to: 32; live: true; value: root.pitch; onMoved: v => root.pitch = v }
+                        Dial { size: 120; label: "light · %"; from: 10; to: 100; step: 5; live: true; value: root.bright; onMoved: v => root.bright = v }
+                    }
                 }
             }
         }
 
-        Title {
-            x: stage.width / 2 - width / 2
-            y: 850 - root.size(0) / 2 - 18 - 54 + 14 * (1 - root.t)
-            width: 560
-            text: "Vista"
+        // the strip sits in a "vista" card, as in Hunter Status — a faint slab behind the circles, its heading above the ring
+        Card {
+            x: 100
+            y: 850 - root.size(0) / 2 - 30 - 58 + 14 * (1 - root.t)
+            width: stage.width - 200
+            height: 850 + 95 + 64 - y
+            title: "vista"
             kanji: "景色"
-            px: 14
+            px: 12
         }
 
         // лента. Выбранная всегда в центре — кольцо стоит, круги едут под ним. Круги одного размера 190 и сжаты scale:
@@ -332,7 +335,7 @@ magick "$1[0]" -resize "$3" -quality 90 "$2/.$b.jpg" 2>/dev/null && mv "$2/.$b.j
         }
 
         Row {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 56 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 28 }
             spacing: 30
             Lb { text: "←→ browse" }
             Lb { text: "tab look" }
