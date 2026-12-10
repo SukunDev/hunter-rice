@@ -108,13 +108,9 @@ PanelWindow {
                     id: crest
                     anchors.centerIn: parent
                     size: 38
-                    SequentialAnimation on scale {
-                        running: Sys.live
-                        loops: Animation.Infinite
-                        onRunningChanged: if (!running) crest.scale = 1
-                        NumberAnimation { to: 1.14; duration: 650; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 1; duration: 650; easing.type: Easing.InOutSine }
-                    }
+                    // mic in use / recording: a static red ring instead of an endless pulse, which kept the bar (and
+                    // Hyprland) redrawing every frame for as long as Discord held the mic
+                    ring: Sys.live ? Theme.glow : Theme.gold
                 }
                 HoverHandler { id: markHov; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: root.markClicked() }
