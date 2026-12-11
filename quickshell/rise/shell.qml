@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.components
 import "bar"
 import "buds"
 import "cal"
@@ -29,23 +30,37 @@ import "wall"
 ShellRoot {
     id: shell
 
-    Launcher { id: launcher }
-    Quick { id: quick; onPowerRequested: power.open(); onSettingsRequested: prefs.open(); onQuestsRequested: questLog.open() }
-    Power { id: power }
-    Prefs { id: prefs; onWallRequested: walls.open() }
+    // rise: popups are built when first opened and dropped a minute after closing (components/Lazy). Always alive: what
+    // watches in the background or owns shortcuts and hot edges — Glyph, Rampage, Switcher, Buds, Deck, Vpn (captive portal)
+    Lazy { id: launcher; component: Launcher {} }
+    Lazy { id: quick; component: Quick {} }
+    Connections {
+        target: quick.item
+        ignoreUnknownSignals: true
+        function onPowerRequested() { power.call("open"); }
+        function onSettingsRequested() { prefs.call("open"); }
+        function onQuestsRequested() { questLog.call("open"); }
+    }
+    Lazy { id: power; component: Power {} }
+    Lazy { id: prefs; component: Prefs {} }
+    Connections {
+        target: prefs.item
+        ignoreUnknownSignals: true
+        function onWallRequested() { walls.call("open"); }
+    }
     Glyph {}
     Rampage {}
-    Overview { id: overview }
+    Lazy { id: overview; component: Overview {} }
     Switcher {}
-    QuestLog { id: questLog }
+    Lazy { id: questLog; component: QuestLog {} }
     Buds {}
-    Cal { id: cal }
-    Clip { id: clip }
-    Charms { id: charms }
+    Lazy { id: cal; component: Cal {} }
+    Lazy { id: clip; component: Clip {} }
+    Lazy { id: charms; component: Charms {} }
     Deck { id: deck }
-    Shot { id: shot }
+    Lazy { id: shot; component: Shot {} }
     Vpn { id: vpn }
-    Walls { id: walls }
+    Lazy { id: walls; component: Walls {} }
 
     Variants {
         model: Quickshell.screens
@@ -54,13 +69,13 @@ ShellRoot {
             required property var modelData
             Back { screen: s.modelData }
             Home { screen: s.modelData }
-            Hot { screen: s.modelData; onTriggered: quick.peek() }
+            Hot { screen: s.modelData; onTriggered: quick.call("peek") }
             Bar {
                 screen: s.modelData
-                onMarkClicked: launcher.toggle()
-                onTrayClicked: quick.toggle()
-                onPowerClicked: power.visible ? power.close() : power.open()
-                onClockClicked: cal.toggle()
+                onMarkClicked: launcher.call("toggle")
+                onTrayClicked: quick.call("toggle")
+                onPowerClicked: power.item?.visible ? power.call("close") : power.call("open")
+                onClockClicked: cal.call("toggle")
             }
         }
     }
@@ -142,7 +157,7 @@ ShellRoot {
         name: "launcher"
         description: "лаунчер (тап Super)"
         onReleased: {
-            if (!shell.interrupted) launcher.toggle();
+            if (!shell.interrupted) launcher.call("toggle");
             shell.interrupted = false;
         }
     }
@@ -150,17 +165,17 @@ ShellRoot {
     Shortcut { name: "launcherInterrupt"; description: "Super+<key> — не открывать лаунчер"; onPressed: shell.interrupted = true }
     // Super+Space (алтарь у demonshot) — deck, дашборд снизу: лаунчер и так на тапе Super
     Shortcut { name: "altar"; description: "deck: дашборд снизу"; onPressed: deck.toggle() }
-    Shortcut { name: "quick"; description: "быстрые настройки"; onPressed: quick.toggle() }
-    Shortcut { name: "ward"; description: "быстрые настройки"; onPressed: quick.toggle() } // Super+N у demonshot — те же тумблеры
-    Shortcut { name: "settings"; description: "настройки"; onPressed: prefs.toggle() }
-    Shortcut { name: "power"; description: "меню питания"; onPressed: power.visible ? power.close() : power.open() }
-    Shortcut { name: "shot"; description: "скриншот"; onPressed: shot.open() }
+    Shortcut { name: "quick"; description: "быстрые настройки"; onPressed: quick.call("toggle") }
+    Shortcut { name: "ward"; description: "быстрые настройки"; onPressed: quick.call("toggle") } // Super+N у demonshot — те же тумблеры
+    Shortcut { name: "settings"; description: "настройки"; onPressed: prefs.call("toggle") }
+    Shortcut { name: "power"; description: "меню питания"; onPressed: power.item?.visible ? power.call("close") : power.call("open") }
+    Shortcut { name: "shot"; description: "скриншот"; onPressed: shot.call("open") }
     Shortcut { name: "pact"; description: "vpn: clash verge"; onPressed: vpn.toggle() }
-    Shortcut { name: "clip"; description: "буфер обмена"; onPressed: clip.toggle() }
-    Shortcut { name: "charms"; description: "эмодзи, каомодзи, символы"; onPressed: charms.toggle() }
-    Shortcut { name: "wall"; description: "обои"; onPressed: walls.toggle() }
-    Shortcut { name: "quests"; description: "quest log"; onPressed: questLog.toggle() }
-    Shortcut { name: "overview"; description: "hunting map: all workspaces"; onPressed: overview.toggle() }
+    Shortcut { name: "clip"; description: "буфер обмена"; onPressed: clip.call("toggle") }
+    Shortcut { name: "charms"; description: "эмодзи, каомодзи, символы"; onPressed: charms.call("toggle") }
+    Shortcut { name: "wall"; description: "обои"; onPressed: walls.call("toggle") }
+    Shortcut { name: "quests"; description: "quest log"; onPressed: questLog.call("toggle") }
+    Shortcut { name: "overview"; description: "hunting map: all workspaces"; onPressed: overview.call("toggle") }
     Shortcut { name: "game"; description: "игровой режим"; onPressed: Rules.store.game = !Rules.store.game }
 
     component Shortcut: GlobalShortcut { appid: "shell" }

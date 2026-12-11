@@ -36,6 +36,7 @@ Scope {
         st.forceActiveFocus();
     }
     function close() { win.shown = false; }
+    readonly property bool busy: win.visible // rise: for shell.qml's Lazy
 
     function commitWord() {
         if (!typing.visible) return;

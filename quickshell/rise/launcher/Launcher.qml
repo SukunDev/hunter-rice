@@ -34,15 +34,19 @@ PanelWindow {
 
     // на старте DesktopEntries добавляет записи по одной (~160 valuesChanged): биндинг пересобирал бы сетку на каждую —
     // секунды фриза. Собираем раз, когда список затих
+    // rise: the launcher is built on first open (shell.qml's Lazy) — collect right away, not 300 ms into an empty grid
     property var apps: []
+    function collect() {
+        apps = DesktopEntries.applications.values.filter(e => !e.noDisplay).map(e => ({
+            id: e.id, name: e.name, src: e.icon ? Quickshell.iconPath(e.icon, true) : "", glyph: root.glyph(`${e.id} ${e.name}`),
+            extra: `${e.id} ${e.genericName} ${(e.keywords ?? []).join(" ")}`.toLowerCase(), run: () => e.execute()
+        })).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    Component.onCompleted: collect()
     Timer {
         id: appsT
         interval: 300
-        running: true
-        onTriggered: root.apps = DesktopEntries.applications.values.filter(e => !e.noDisplay).map(e => ({
-            id: e.id, name: e.name, src: e.icon ? Quickshell.iconPath(e.icon, true) : "", glyph: root.glyph(`${e.id} ${e.name}`),
-            extra: `${e.id} ${e.genericName} ${(e.keywords ?? []).join(" ")}`.toLowerCase(), run: () => e.execute()
-        })).sort((a, b) => a.name.localeCompare(b.name))
+        onTriggered: root.collect()
     }
     Connections {
         target: DesktopEntries.applications

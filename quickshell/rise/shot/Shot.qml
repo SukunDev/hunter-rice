@@ -49,6 +49,8 @@ Scope {
         freeze.exec(["sh", "-c", 'rm -f "$3"/rise-frozen-*; grim -t ppm -o "$1" "$2" && echo ok', "sh", scr.name, freeze.next, run]);
     }
     function close() { aim.shown = false; }
+    // rise: in use for shell.qml's Lazy — the overlay, the shot card, the editor, or grim/vips still at work
+    readonly property bool busy: aim.visible || fired.visible || editor.busy || freeze.running || take.running
 
     function fire() {
         const r = sel.width > 2 && sel.height > 2 ? sel : Qt.rect(0, 0, stage.width, stage.height);
