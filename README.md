@@ -11,7 +11,7 @@ The engine underneath is [glyph-rice](https://github.com/Nebelung-cloud/glyph-ri
 shared Hyprland config and the `rice` switcher). Every surface on top has been redrawn with its own layout.
 
 ```sh
-./install.sh            # links ~/.config/quickshell/rise + fonts, adds the wallpaper to ~/Pictures/Wallpapers, starts rise
+./install.sh            # links ~/.config/quickshell/rise, fonts and the rice script, adds the wallpaper to ~/Pictures/Wallpapers, starts rise
 ./install.sh --remove   # stop the rise shell and unlink
 ./install.sh --sddm     # login theme (sudo) — preview first: sddm-greeter-qt6 --test-mode --theme sddm/rise
 ./install.sh --sddm-off # back to glyph's login theme (sudo)
@@ -102,7 +102,8 @@ quickshell/rise/          the shell
   services/ settings/     from glyph: system data, house rules (~/.config/demonshot/rules.json)
   term/                   starship, fastfetch, btop, cava, gtk, qt
   assets/walls/           bundled wallpapers (magnamalo-dusk is the default)
-fonts/
+bin/rice                  start / restart / kill / lock the shell (qs runs without transparent huge pages), theme the terminal
+fonts/                    Yuji Syuku is subset to the glyphs rise uses
 archive/rise-v1/          the first standalone attempt
 ```
 

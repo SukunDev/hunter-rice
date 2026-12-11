@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RISE — Monster Hunter Rise shell for Hyprland + Quickshell, installed beside glyph-rice.
-#   ./install.sh            link the shell and fonts and start rise
+#   ./install.sh            link the shell, fonts and the `rice` script, and start rise
 #   ./install.sh --remove   stop the rise shell (if it is live) and remove the links
 #   ./install.sh --sddm     install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off back to glyph's login theme (sudo)
@@ -9,7 +9,8 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 Q="$HOME/.config/quickshell"
 FONTS="$HOME/.local/share/fonts/rise"
-RICE="$Q/rice/rice"
+RICE="$Q/rice/rice"  # where Hyprland's config calls it (hl.exec_cmd on start, binds, lock)
+BIN="$HOME/.local/bin/rice"
 
 say() { printf '\e[38;2;201;58;38m◆\e[0m %s\n' "$*"; }
 
@@ -17,11 +18,16 @@ case "${1:-}" in
     --remove)
         [ -x "$RICE" ] && [ "$("$RICE")" = rise ] && { say "stopping rise"; "$RICE" kill >/dev/null 2>&1 || true; }
         rm -f "$Q/rise" "$FONTS"
+        for l in "$RICE" "$BIN"; do [ -L "$l" ] && [ "$(readlink -f "$l")" = "$DIR/bin/rice" ] && rm -f "$l"; done
         fc-cache -f >/dev/null
         say "removed. your files in $DIR are untouched" ;;
     "")
-        [ -x "$RICE" ] || say "warning: glyph-rice's 'rice' switcher not found — rise expects glyph's Hyprland config and rice script"
-        mkdir -p "$Q" "$(dirname "$FONTS")"
+        [ -e "$HOME/.config/hypr/hyprland.lua" ] || say "warning: no ~/.config/hypr/hyprland.lua — rise expects glyph's Hyprland config"
+        mkdir -p "$Q/rice" "$(dirname "$FONTS")" "$(dirname "$BIN")"
+        # the `rice` script (start / restart / kill / lock): a copy left by glyph is moved aside, once
+        if [ -e "$RICE" ] && [ ! -L "$RICE" ]; then mv "$RICE" "$RICE.glyph"; echo "  old $RICE -> $RICE.glyph"; fi
+        ln -sfn "$DIR/bin/rice" "$RICE"; echo "  $RICE -> $DIR/bin/rice"
+        [ -e "$BIN" ] || { ln -s "$RICE" "$BIN"; echo "  $BIN -> $RICE"; }
         for pair in "$DIR/quickshell/rise:$Q/rise" "$DIR/fonts:$FONTS"; do
             src=${pair%%:*} dst=${pair#*:}
             if [ -e "$dst" ] && [ ! -L "$dst" ]; then say "$dst exists and is not a link — leaving it alone"; exit 1; fi

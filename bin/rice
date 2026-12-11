@@ -1,0 +1,83 @@
+#!/bin/sh
+# rice — kendali shell quickshell rise (satu-satunya shell, tanpa switch).
+#   rice                текущий
+#   rice start          поднять текущий (hypr на старте)
+#   rice restart|kill   перезапустить / погасить текущий
+#   rice lock           блокировка текущего шелла (бинд, hypridle, меню питания)
+q=$HOME/.config/quickshell
+state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
+cur=rise # satu-satunya shell; tidak ada switch
+
+# терминал и приложения в духе шелла: ~/.config/<f> ссылается на term/<f> шелла. starship и fastfetch читают конфиг на каждый
+# запуск, открытые cava (USR1) и btop (USR2) перечитывают по сигналу, gtk — при смене темы (дёргаем туда-обратно),
+# qt (qtengine.colors из ~/.config/qtengine/config.json) — при следующем запуске. Настоящий файл (не ссылку) не трогаем
+term() {
+    for f in starship.toml fastfetch cava btop gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine.colors; do
+        [ -e "$q/$1/term/$f" ] || continue
+        [ -L "$HOME/.config/$f" ] || [ ! -e "$HOME/.config/$f" ] || continue
+        ln -sfn "$q/$1/term/$f" "$HOME/.config/$f"
+    done
+    pkill -USR1 -x cava; pkill -USR2 -x btop
+    folders "$1"
+    g=org.gnome.desktop.interface
+    t=$(gsettings get $g gtk-theme)
+    gsettings set $g gtk-theme Adwaita; gsettings set $g gtk-theme "$t"
+    gsettings set $g icon-theme Papirus-Dark; gsettings set $g icon-theme Rice
+}
+
+# папки в цвет шелла (term/folders: grey, carmine… — цвета Papirus): тема значков Rice поверх Papirus-Dark, где folder-*/user-*
+# ссылаются на нужный цвет — то же, что делает papirus-folders, только у себя в ~/.local/share и без sudo. Её же берёт qtengine
+folders() {
+    c=$(cat "$q/$1/term/folders" 2>/dev/null) || return 0
+    d=${XDG_DATA_HOME:-$HOME/.local/share}/icons/Rice
+    p=/usr/share/icons/Papirus-Dark
+    [ "$(cat "$d/color" 2>/dev/null)" = "$c" ] && return 0
+    rm -rf "$d"
+    dirs=; secs=
+    for s in 22x22 24x24 32x32 48x48 64x64; do
+        mkdir -p "$d/$s/places"
+        for f in "$p/$s/places/folder-$c"*.svg "$p/$s/places/user-$c"*.svg; do
+            [ -e "$f" ] || continue
+            n=${f##*/}
+            ln -s "$f" "$d/$s/places/${n%%-"$c"*}${n#*-"$c"}"
+        done
+        dirs=$dirs${dirs:+,}$s/places
+        secs="$secs
+[$s/places]
+Context=Places
+Size=${s%x*}
+Type=Fixed
+"
+    done
+    printf '[Icon Theme]\nName=Rice\nComment=Papirus-Dark, folders in %s (rice)\nInherits=Papirus-Dark,breeze-dark,hicolor\nDirectories=%s\n%s' "$c" "$dirs" "$secs" > "$d/index.theme"
+    echo "$c" > "$d/color"
+}
+
+# погасить все экземпляры шелла и дождаться: qs kill гасит один, а лишние копии рисуют всё дважды и держат dbus-имена
+# (уведомления, трей) — новый шелл их не получит
+pids() { qs list --all 2>/dev/null | awk -v p="$q/$1/shell.qml" '$1 == "Process" { pid = $3 } $1 == "Config" && $3 == p { print pid }'; }
+stop() {
+    pids=$(pids "$1")
+    [ -n "$pids" ] || return 0
+    kill $pids 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        alive=
+        for p in $pids; do kill -0 "$p" 2>/dev/null && alive=1; done
+        [ -n "$alive" ] || return 0
+        sleep 0.2
+    done
+    kill -9 $pids 2>/dev/null
+}
+
+# rise: run qs without transparent huge pages. THP=always rounds Qt's heap up to 2 MB pages (~100 MB extra RSS);
+# PR_SET_THP_DISABLE (41) survives exec and qs -d's fork
+nothp() { exec python3 -c 'import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1, 0, 0, 0); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
+
+case $1 in
+    "") echo "$cur" ;;
+    start) [ -n "$(pids "$cur")" ] && exit 0; mkdir -p "$state"; term "$cur"; nothp qs -p "$q/$cur" -d ;;
+    restart) term "$cur"; stop "$cur"; nothp qs -p "$q/$cur" -d ;;
+    kill) stop "$cur" ;;
+    lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
+    *) sed -n '2,6s/^# //p' "$0"; exit 1 ;;
+esac
