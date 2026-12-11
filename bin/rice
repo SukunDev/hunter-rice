@@ -110,7 +110,7 @@ check() {
         { read -r id; echo "$id" > "$state/nid"; read -r a; echo "$a"; })
     trap - TERM INT
     rm -f "$state/nid"
-    [ "$act" = default ] && update "$new"
+    if [ "$act" = default ]; then update "$new"; fi # dismissed or taken back: nothing to do, and no failure
 }
 
 update() {
