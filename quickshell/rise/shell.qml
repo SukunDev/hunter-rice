@@ -10,6 +10,7 @@ import "charms"
 import "clip"
 import "deck"
 import "glyph"
+import "groupdeco"
 import "home"
 import "launcher"
 import "overview"
@@ -50,6 +51,7 @@ ShellRoot {
     }
     Glyph {}
     Rampage {}
+    GroupDeco {}
     Lazy { id: overview; component: Overview {} }
     Switcher {}
     Lazy { id: questLog; component: QuestLog {} }

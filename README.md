@@ -38,7 +38,7 @@ Built on the engine of [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-
 | **Alt-Tab** | window cards with live thumbnails, most recent first; let go of Alt to focus | `Alt` `Tab` |
 | **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session) | `Super` `J` |
 | **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full | |
-| **Window groups** | brass border (crimson when locked) and a groupbar of soft pills, the chosen tab in crimson | |
+| **Window groups** | brass border (crimson when locked); the groupbar as soft pills with a vertical sheen, the chosen tab crimson (brass when locked), framed by brass corner hooks with diamond studs between tabs | |
 
 Also themed: Hyprland borders, shadows and motion (windows bloom in, workspaces glide vertically), kitty, starship,
 fastfetch (a Guild Card with the crest), btop, cava, GTK 3/4, Qt and Papirus folders.
