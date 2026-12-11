@@ -253,13 +253,22 @@ Singleton {
         // окон с immediate (игры, hyprland/rules.lua). Вышли — свои значения вернутся, allow_tearing — false, как в general.lua
         const r = Rules.store, g = r.game;
         const c = x => `"rgb(${hex(x)})"`;
+        const ca = (x, aa) => `"rgba(${hex(x)}${aa})"`;
         // тень: в тёмной — еле заметное белое свечение, в светлой — мягкая чёрная
         const shadow = light ? "rgba(1C181433)" : "rgba(000000B0)"; // a soft ink shadow
         hypr(`hl.config({ general = { gaps_in = ${g ? 0 : r.gapsIn}, gaps_out = ${g ? 0 : r.gapsOut}, border_size = ${g ? 1 : r.border}, allow_tearing = ${g}, `
            + `col = { active_border = { colors = { ${c(accent)}, ${c(gold)} }, angle = 135 }, inactive_border = ${c(s3)} } }, `
            + `decoration = { rounding = ${g ? 0 : st.rounding}, blur = { enabled = ${Rules.blurOn} }, shadow = { enabled = ${Rules.shadowOn}, range = 24, render_power = 3, color = "${shadow}" } }, `
-           + `group = { col = { border_active = ${c(fg)}, border_inactive = ${c(s3)}, border_locked_active = ${c(fg)}, border_locked_inactive = ${c(mute)} }, `
-           + `groupbar = { font_family = "${ui}", text_color = ${c(fg)}, col = { active = ${c(s3)}, inactive = ${c(s1)}, locked_active = ${c(s3)}, locked_inactive = ${c(s1)} } } }, `
+           // window groups, like Sunbreak's menu tabs: a grouped window wears brass (a plain one wears crimson→brass), a locked
+           // group crimson; the groupbar is a row of soft pills over blur — the chosen tab qurio crimson with cream bold text,
+           // the rest midnight navy with silver, a locked group's chosen tab brass with dark text
+           + `group = { col = { border_active = { colors = { ${c(hilite)}, ${c(gold)} }, angle = 90 }, border_inactive = ${ca(goldDim, "CC")}, `
+           + `border_locked_active = { colors = { ${c(accent)}, ${c(redDeep)} }, angle = 90 }, border_locked_inactive = ${ca(redDeep, "CC")} }, `
+           + `groupbar = { enabled = true, gradients = true, blur = true, height = 20, rounding = 7, gradient_rounding = 7, `
+           + `gaps_in = 4, gaps_out = 4, keep_upper_gap = true, indicator_height = 0, render_titles = true, `
+           + `font_family = "${ui}", font_size = 11, font_weight_active = "bold", font_weight_inactive = "medium", `
+           + `text_color = ${c(fg)}, text_color_inactive = ${c(silver)}, text_color_locked_active = ${c(bg)}, text_color_locked_inactive = ${c(silver)}, `
+           + `col = { active = ${ca(accent, "E6")}, inactive = ${ca(s3, "E0")}, locked_active = ${ca(gold, "E6")}, locked_inactive = ${ca(s3, "E0")} } } }, `
            + `misc = { background_color = ${c(bg)} } })`);
         // motion: windows bloom in with a soft settle, workspaces glide with a fade — like ink spreading on wet paper.
         // Only at runtime: `rice switch glyph` reloads hypr and glyph's own curves come back

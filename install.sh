@@ -23,11 +23,17 @@ case "${1:-}" in
         say "removed. your files in $DIR are untouched" ;;
     "")
         [ -e "$HOME/.config/hypr/hyprland.lua" ] || say "warning: no ~/.config/hypr/hyprland.lua — rise expects glyph's Hyprland config"
+        # glyph links the whole ~/.config/quickshell/rice folder into its own tree: give rise a folder of its own instead,
+        # so nothing is written into glyph's files (they stay where they are)
+        if [ -L "$Q/rice" ]; then was=$(readlink "$Q/rice"); rm "$Q/rice"; echo "  $Q/rice: own folder (was a link to $was)"; fi
         mkdir -p "$Q/rice" "$(dirname "$FONTS")" "$(dirname "$BIN")"
         # the `rice` script (start / restart / kill / lock): a copy left by glyph is moved aside, once
         if [ -e "$RICE" ] && [ ! -L "$RICE" ]; then mv "$RICE" "$RICE.glyph"; echo "  old $RICE -> $RICE.glyph"; fi
         ln -sfn "$DIR/bin/rice" "$RICE"; echo "  $RICE -> $DIR/bin/rice"
-        [ -e "$BIN" ] || { ln -s "$RICE" "$BIN"; echo "  $BIN -> $RICE"; }
+        # ~/.local/bin/rice: ours, unless it is a real file someone put there (a link to glyph's script gets repointed)
+        if [ ! -e "$BIN" ] || { [ -L "$BIN" ] && [ "$(readlink -f "$BIN")" != "$DIR/bin/rice" ]; }; then
+            ln -sfn "$RICE" "$BIN"; echo "  $BIN -> $RICE"
+        fi
         for pair in "$DIR/quickshell/rise:$Q/rise" "$DIR/fonts:$FONTS"; do
             src=${pair%%:*} dst=${pair#*:}
             if [ -e "$dst" ] && [ ! -L "$dst" ]; then say "$dst exists and is not a link — leaving it alone"; exit 1; fi
