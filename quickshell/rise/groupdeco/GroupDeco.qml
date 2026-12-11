@@ -8,7 +8,7 @@ import qs.components
 // rise · sunbreak: ornaments over Hyprland's groupbar, which can only draw flat tabs. A click-through layer per screen
 // lays the panel vocabulary on top of each group on the active workspace: brass corner hooks at the bar's four corners,
 // brass diamonds in the gaps between tabs, and a "◆" at each end of every tab (cream on the chosen one, dim brass on the
-// rest); with a special workspace open, only groups inside it get them. Theme.apply() gives the titles text_padding 22, so a long title stops short of those diamonds (8–15 px in).
+// rest). Theme.apply() gives the titles text_padding 22, so a long title stops short of those diamonds (8–15 px in).
 // Geometry follows Hyprland's own layout: the bar sits barH + 5 px above the window, tabs split its width with gapsIn
 // between them. Keep barH / gapsIn in step with group.groupbar in Theme.apply().
 Scope {
@@ -36,24 +36,10 @@ Scope {
             required property var modelData
             screen: modelData
             readonly property var mon: Hyprland.monitorFor(modelData)
-            // a layer can't sit between windows, so while a special workspace is open over this screen the groups
-            // beneath it lose their ornaments (they'd show through) and a group inside the special one gets them instead
-            property string special: ""
-            Connections {
-                target: Hyprland
-                function onRawEvent(e) {
-                    if (e.name !== "activespecial") return;
-                    const i = e.data.lastIndexOf(",");
-                    if (e.data.slice(i + 1) === win.mon?.name) win.special = e.data.slice(0, i);
-                }
-            }
-            Component.onCompleted: { Hyprland.refreshMonitors(); specialInit.start(); }
-            Timer { id: specialInit; interval: 300; onTriggered: win.special = win.mon?.lastIpcObject?.specialWorkspace?.name ?? "" }
             // groups on this screen's active workspace: [{ x, y, w, n, act }] in screen coordinates
             readonly property var groups: {
-                const ws = mon?.activeWorkspace?.id ?? -1, sp = special;
-                const tops = Hyprland.toplevels.values.map(t => t.lastIpcObject)
-                    .filter(o => o && !o.hidden && (sp ? o.workspace?.name === sp : o.workspace?.id === ws));
+                const ws = mon?.activeWorkspace?.id ?? -1;
+                const tops = Hyprland.toplevels.values.map(t => t.lastIpcObject).filter(o => o && o.workspace?.id === ws && !o.hidden);
                 if (tops.some(o => (o.fullscreen ?? 0) > 0)) return [];
                 const seen = {}, out = [];
                 for (const o of tops) {
