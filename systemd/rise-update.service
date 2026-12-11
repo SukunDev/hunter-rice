@@ -1,0 +1,9 @@
+[Unit]
+Description=RISE: notify when a new release is tagged on GitHub
+Documentation=https://github.com/SukunDev/hunter-rice#updates
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/quickshell/rice/rice check
+# the notification waits for a click; give up on it after a while
+TimeoutStartSec=12h

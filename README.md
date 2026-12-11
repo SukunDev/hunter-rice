@@ -71,8 +71,8 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 
 | | |
 |---|---|
-| `./install.sh` | links the shell, fonts and the `rice` script, loads `hypr/rise.lua` from your `user.lua`, copies the bundled wallpapers to `~/Pictures/Wallpapers`, starts RISE |
-| `./install.sh --remove` | stops RISE and removes the links; the repo is untouched |
+| `./install.sh` | links the shell, fonts and the `rice` script, loads `hypr/rise.lua` from your `user.lua`, copies the bundled wallpapers to `~/Pictures/Wallpapers`, turns on the release check, starts RISE |
+| `./install.sh --remove` | stops RISE, turns off the release check and removes the links; the repo is untouched |
 | `./install.sh --sddm` | login theme (sudo); preview first: `sddm-greeter-qt6 --test-mode --theme sddm/rise` |
 | `./install.sh --sddm-off` | back to glyph's login theme (sudo) |
 | `boot/install-boot.sh` | GRUB "Select your quest" menu + Plymouth splash (sudo); undo with `--off` |
@@ -83,9 +83,22 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
 | `quickshell/rise/term/` | `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
 | `fonts/` | `~/.local/share/fonts/rise` |
+| `systemd/rise-update.*` | `~/.config/systemd/user` (the release check) |
 | `hypr/rise.lua` | loaded from `~/.config/hypr/user.lua` (Hunting Map, Alt-Tab, Quest Log binds) |
 
 `rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. State lives in `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
+
+<h3 align="center">Updates</h3>
+
+New versions ship as release tags (`v1.2.3`). Every 6 hours `rise-update.timer` asks GitHub for the newest tag and, when it is newer than yours, shows a notification once. It never installs on its own: click the notification (on the toast or later in Quick Settings), or run `rice update` yourself. That fast-forwards the repo to the tag and reruns `install.sh` only if the install files changed; the shell reloads everything else by itself. It refuses, with a notification saying why, when the repo has uncommitted changes, is not on `main`, or has commits the release lacks.
+
+| | |
+|---|---|
+| `rice check` | look for a new release now |
+| `rice update [tag]` | install the newest release (or the given one) |
+| `systemctl --user disable --now rise-update.timer` | stop looking |
+
+To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.2.3`, or create a release on GitHub (it makes the tag).
 
 > [!TIP]
 > Add yourself to the `input` group (`sudo usermod -aG input $USER`, then log in again) so letting go of Alt focuses the window in Alt-Tab: Hyprland reports no modifier release once Tab was pressed, so the switcher reads the Alt key from `/dev/input` while it is open (`bin/modup.py`, nothing else is read). Without it, pick with Enter or a click.

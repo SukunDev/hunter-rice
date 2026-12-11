@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RISE — Monster Hunter Rise shell for Hyprland + Quickshell, installed beside glyph-rice.
-#   ./install.sh            link the shell, fonts and the `rice` script, and start rise
+#   ./install.sh            link the shell, fonts and the `rice` script, turn on the release check, and start rise
 #   ./install.sh --remove   stop the rise shell (if it is live) and remove the links
 #   ./install.sh --sddm     install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off back to glyph's login theme (sudo)
@@ -11,6 +11,7 @@ Q="$HOME/.config/quickshell"
 FONTS="$HOME/.local/share/fonts/rise"
 RICE="$Q/rice/rice"  # where Hyprland's config calls it (hl.exec_cmd on start, binds, lock)
 BIN="$HOME/.local/bin/rice"
+UNITS="$HOME/.config/systemd/user"
 
 say() { printf '\e[38;2;201;58;38m◆\e[0m %s\n' "$*"; }
 
@@ -19,6 +20,11 @@ case "${1:-}" in
         [ -x "$RICE" ] && [ "$("$RICE")" = rise ] && { say "stopping rise"; "$RICE" kill >/dev/null 2>&1 || true; }
         rm -f "$Q/rise" "$FONTS"
         for l in "$RICE" "$BIN"; do [ -L "$l" ] && [ "$(readlink -f "$l")" = "$DIR/bin/rice" ] && rm -f "$l"; done
+        systemctl --user disable --now rise-update.timer >/dev/null 2>&1 || true
+        for u in rise-update.service rise-update.timer; do
+            [ -L "$UNITS/$u" ] && [ "$(readlink -f "$UNITS/$u")" = "$DIR/systemd/$u" ] && rm -f "$UNITS/$u"
+        done
+        systemctl --user daemon-reload 2>/dev/null || true
         fc-cache -f >/dev/null
         say "removed. your files in $DIR are untouched" ;;
     "")
@@ -33,6 +39,14 @@ case "${1:-}" in
         # ~/.local/bin/rice: ours, unless it is a real file someone put there (a link to glyph's script gets repointed)
         if [ ! -e "$BIN" ] || { [ -L "$BIN" ] && [ "$(readlink -f "$BIN")" != "$DIR/bin/rice" ]; }; then
             ln -sfn "$RICE" "$BIN"; echo "  $BIN -> $RICE"
+        fi
+        # a new release on GitHub (tag v*): the timer asks every 6 h and only notifies; `rice update` installs it
+        mkdir -p "$UNITS"
+        for u in rise-update.service rise-update.timer; do ln -sfn "$DIR/systemd/$u" "$UNITS/$u"; done
+        if systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now rise-update.timer >/dev/null 2>&1; then
+            echo "  release check: rise-update.timer, every 6 h"
+        else
+            say "could not turn on rise-update.timer (no systemd user session?) — run 'rice check' yourself"
         fi
         for pair in "$DIR/quickshell/rise:$Q/rise" "$DIR/fonts:$FONTS"; do
             src=${pair%%:*} dst=${pair#*:}

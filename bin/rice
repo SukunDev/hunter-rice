@@ -4,6 +4,8 @@
 #   rice start          поднять текущий (hypr на старте)
 #   rice restart|kill   перезапустить / погасить текущий
 #   rice lock           блокировка текущего шелла (бинд, hypridle, меню питания)
+#   rice check          a newer release (tag v*) on GitHub? notify; a click updates (systemd/rise-update.timer)
+#   rice update [tag]   fast-forward the repo to the newest release, reinstall if install files changed
 q=$HOME/.config/quickshell
 state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
 cur=rise # satu-satunya shell; tidak ada switch
@@ -73,11 +75,56 @@ stop() {
 # PR_SET_THP_DISABLE (41) survives exec and qs -d's fork
 nothp() { exec python3 -c 'import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1, 0, 0, 0); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
 
+# rise: updates come as release tags (v1.2.3) on GitHub. check only notifies, never installs on its own; a click on the
+# toast, or `rice update` by hand, fast-forwards main to the tag. RICE_FROM=v0.0.0 fakes the installed version, for testing
+repo() { d=$(readlink -f "$q/$cur") && git -C "$d" rev-parse --show-toplevel 2>/dev/null; }
+newest() { git -C "$1" ls-remote --tags --refs origin 'v*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1; }
+note() { notify-send -a RISE "$@" 2>/dev/null; }
+
+check() {
+    r=$(repo) || exit 0
+    new=$(newest "$r")
+    [ -n "$new" ] || exit 0 # offline, or no release yet
+    have=${RICE_FROM:-$(git -C "$r" describe --tags --abbrev=0 2>/dev/null)}
+    [ "$new" = "$have" ] && exit 0
+    [ "$(printf '%s\n%s\n' "$have" "$new" | sort -V | tail -1)" = "$new" ] || exit 0 # the repo is ahead of it
+    if [ -z "$RICE_FROM" ]; then
+        [ "$(cat "$state/notified" 2>/dev/null)" = "$new" ] && exit 0 # once per release
+        mkdir -p "$state"; echo "$new" > "$state/notified"
+    fi
+    # waits for the click: on the toast or later in the quick panel's list (both invoke "default")
+    [ "$(note -w -t 0 -A default=Update "RISE $new is out" "you have ${have:-no release} · click to update")" = default ] && update "$new"
+}
+
+update() {
+    r=$(repo) || { echo "rice: the rise repo was not found" >&2; exit 1; }
+    git -C "$r" fetch -q origin --tags || { note "RISE update failed" "GitHub could not be reached"; exit 1; }
+    tag=${1:-$(newest "$r")}
+    [ -n "$tag" ] || { echo "rice: no release yet"; exit 0; }
+    fail() { echo "rice: $1" >&2; note "RISE $tag was not installed" "$1"; exit 1; }
+    [ "$(git -C "$r" branch --show-current)" = main ] || fail "the repo is not on main"
+    [ -z "$(git -C "$r" status --porcelain --untracked-files=no)" ] || fail "uncommitted changes in $r"
+    if git -C "$r" merge-base --is-ancestor "$tag" HEAD; then echo "rice: already at $tag"; note "RISE is up to date" "$tag"; return 0; fi
+    old=$(git -C "$r" rev-parse HEAD)
+    git -C "$r" merge -q --ff-only "$tag" 2>/dev/null || fail "main has commits that $tag lacks: merge it by hand"
+    if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd; then
+        echo "rice: $tag (the shell reloads its files itself)"
+    elif [ -n "$INVOCATION_ID" ]; then
+        # from the systemd timer: a shell started here would die with the unit, so Hyprland runs the installer
+        hyprctl dispatch "hl.dsp.exec_cmd(\"$r/install.sh\")" >/dev/null
+    else
+        "$r/install.sh"
+    fi
+    note "RISE updated to $tag" "$(git -C "$r" rev-list --count "$old..HEAD") changes"
+}
+
 case $1 in
     "") echo "$cur" ;;
     start) [ -n "$(pids "$cur")" ] && exit 0; mkdir -p "$state"; term "$cur"; nothp qs -p "$q/$cur" -d ;;
     restart) term "$cur"; stop "$cur"; nothp qs -p "$q/$cur" -d ;;
     kill) stop "$cur" ;;
     lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
-    *) sed -n '2,6s/^# //p' "$0"; exit 1 ;;
+    check) check ;;
+    update) update "$2" ;;
+    *) sed -n '2,8s/^# //p' "$0"; exit 1 ;;
 esac
