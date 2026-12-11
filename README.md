@@ -90,13 +90,19 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 
 <h3 align="center">Updates</h3>
 
-New versions ship as release tags (`v1.2.3`). Every 6 hours `rise-update.timer` asks GitHub for the newest tag and, when it is newer than yours, shows a notification once. It never installs on its own: click the notification (on the toast or later in Quick Settings), or run `rice update` yourself. That fast-forwards the repo to the tag and reruns `install.sh` only if the install files changed; the shell reloads everything else by itself. It refuses, with a notification saying why, when the repo has uncommitted changes, is not on `main`, or has commits the release lacks.
+Updating is one command: `rice update`. It fast-forwards the repo to the newest release (tags `v1.2.3`) and reruns `install.sh` only if the install files changed; the shell reloads everything else by itself.
+
+Every 6 hours `rise-update.timer` asks GitHub for the newest release. By default it only tells you, once per release, with a notification: click it (on the toast or later in Hunter's Kit) to update. Prefer not to be asked? `rice auto on` installs new releases as they come, with a notification afterwards.
+
+Either way it refuses, and says why, when the repo has uncommitted changes, is not on `main`, or has commits the release lacks, so your own edits are never overwritten.
 
 | | |
 |---|---|
-| `rice check` | look for a new release now |
 | `rice update [tag]` | install the newest release (or the given one) |
-| `systemctl --user disable --now rise-update.timer` | stop looking |
+| `rice auto on` / `rice auto off` | install new releases by themselves / only announce them (default) |
+| `rice auto` | which one is on |
+| `rice check` | look for a new release now |
+| `systemctl --user disable --now rise-update.timer` | stop looking altogether |
 
 To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.2.3`, or create a release on GitHub (it makes the tag).
 

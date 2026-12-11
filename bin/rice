@@ -4,8 +4,9 @@
 #   rice start          поднять текущий (hypr на старте)
 #   rice restart|kill   перезапустить / погасить текущий
 #   rice lock           блокировка текущего шелла (бинд, hypridle, меню питания)
-#   rice check          a newer release (tag v*) on GitHub? notify; a click updates (systemd/rise-update.timer)
-#   rice update [tag]   fast-forward the repo to the newest release, reinstall if install files changed
+#   rice update [tag]   install the newest release (or the given tag)
+#   rice auto [on|off]  install new releases by themselves; off (default) — only notify, a click installs
+#   rice check          a newer release (tag v*) on GitHub? what `rice auto` says (systemd/rise-update.timer)
 q=$HOME/.config/quickshell
 state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
 cur=rise # satu-satunya shell; tidak ada switch
@@ -75,8 +76,9 @@ stop() {
 # PR_SET_THP_DISABLE (41) survives exec and qs -d's fork
 nothp() { exec python3 -c 'import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1, 0, 0, 0); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
 
-# rise: updates come as release tags (v1.2.3) on GitHub. check only notifies, never installs on its own; a click on the
-# toast, or `rice update` by hand, fast-forwards main to the tag. RICE_FROM=v0.0.0 fakes the installed version, for testing
+# rise: updates come as release tags (v1.2.3) on GitHub. By default check only notifies: a click on the toast, or
+# `rice update` by hand, fast-forwards main to the tag. `rice auto on` installs them as they come.
+# RICE_FROM=v0.0.0 fakes the installed version, for testing
 repo() { d=$(readlink -f "$q/$cur") && git -C "$d" rev-parse --show-toplevel 2>/dev/null; }
 newest() { git -C "$1" ls-remote --tags --refs origin 'v*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1; }
 note() { notify-send -a RISE "$@" 2>/dev/null; }
@@ -92,6 +94,7 @@ check() {
         [ "$(cat "$state/notified" 2>/dev/null)" = "$new" ] && exit 0 # once per release
         mkdir -p "$state"; echo "$new" > "$state/notified"
     fi
+    [ "$(cat "$state/auto" 2>/dev/null)" = on ] && { update "$new"; return; }
     # waits for the click: on the toast or later in the quick panel's list (both invoke "default")
     [ "$(note -w -t 0 -A default=Update "RISE $new is out" "you have ${have:-no release} · click to update")" = default ] && update "$new"
 }
@@ -126,5 +129,15 @@ case $1 in
     lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
     check) check ;;
     update) update "$2" ;;
-    *) sed -n '2,8s/^# //p' "$0"; exit 1 ;;
+    auto)
+        mkdir -p "$state"
+        case $2 in
+            on|off) echo "$2" > "$state/auto" ;;
+            "") ;;
+            *) echo "usage: rice auto [on|off]" >&2; exit 1 ;;
+        esac
+        a=$(cat "$state/auto" 2>/dev/null || echo off)
+        [ "$a" = on ] && echo "auto-update: on (new releases install by themselves)" || echo "auto-update: off (new releases are only announced; rice auto on to change)"
+        ;;
+    *) sed -n '2,9s/^# //p' "$0"; exit 1 ;;
 esac
