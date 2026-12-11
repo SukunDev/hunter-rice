@@ -262,10 +262,11 @@ Singleton {
            // window groups, like Sunbreak's menu tabs: a grouped window wears brass (a plain one wears crimson→brass), a locked
            // group crimson; the groupbar is a row of soft pills over blur — the chosen tab qurio crimson with cream bold text,
            // the rest midnight navy with silver, a locked group's chosen tab brass with dark text
+           // (text_padding: a long title ends in "…" short of the pill's edge; Hyprland caps it at 22)
            + `group = { col = { border_active = { colors = { ${c(hilite)}, ${c(gold)} }, angle = 90 }, border_inactive = ${ca(goldDim, "CC")}, `
            + `border_locked_active = { colors = { ${c(accent)}, ${c(redDeep)} }, angle = 90 }, border_locked_inactive = ${ca(redDeep, "CC")} }, `
            + `groupbar = { enabled = true, gradients = true, blur = true, height = 20, rounding = 7, gradient_rounding = 7, `
-           + `gaps_in = 4, gaps_out = 4, keep_upper_gap = true, indicator_height = 0, render_titles = true, `
+           + `gaps_in = 4, gaps_out = 4, keep_upper_gap = true, indicator_height = 0, render_titles = true, text_padding = 12, `
            + `font_family = "${ui}", font_size = 11, font_weight_active = "bold", font_weight_inactive = "medium", `
            + `text_color = ${c(fg)}, text_color_inactive = ${c(silver)}, text_color_locked_active = ${c(bg)}, text_color_locked_inactive = ${c(silver)}, `
            + `col = { active = ${ca(accent, "E6")}, inactive = ${ca(s3, "E0")}, locked_active = ${ca(gold, "E6")}, locked_inactive = ${ca(s3, "E0")} } } }, `
