@@ -249,11 +249,25 @@ PanelWindow {
                 Art { anchors.fill: parent; rotation: art.turn; url: root.player?.trackArtUrl ?? ""; step: 5 }
             }
             Column {
+                id: info
                 anchors { left: art.right; leftMargin: 22; right: parent.right; rightMargin: 22; top: art.top }
                 spacing: 4
-                Lb { width: parent.width; elide: Text.ElideRight; text: root.player?.identity ?? "silence"; px: 9; color: Theme.hilite }
-                Text { width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap; text: root.player?.trackTitle || "Silence in the village"; color: Theme.fg; font { family: Theme.ui; pixelSize: 18; weight: Font.Bold } }
+                Lb { id: src; width: parent.width; elide: Text.ElideRight; text: root.player?.identity ?? "silence"; px: 9; color: Theme.hilite }
+                // the title takes two lines only when they fit above the progress bar; otherwise one, so the
+                // artist / lyric line under it is never covered by the gauge
                 Text {
+                    id: ttl
+                    width: parent.width
+                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
+                    maximumLineCount: Math.max(1, Math.min(2, Math.floor((ctl.y - info.y - 6 - src.height - sub.height - 2 * info.spacing) / ttlFm.lineSpacing)))
+                    text: root.player?.trackTitle || "Silence in the village"
+                    color: Theme.fg
+                    font { family: Theme.ui; pixelSize: 18; weight: Font.Bold }
+                    FontMetrics { id: ttlFm; font: ttl.font }
+                }
+                Text {
+                    id: sub
                     width: parent.width
                     elide: Text.ElideRight
                     readonly property bool sung: Media.lyrics.length > 0 && Media.line >= 0
@@ -263,6 +277,7 @@ PanelWindow {
                 }
             }
             Column {
+                id: ctl
                 anchors { left: art.right; leftMargin: 22; right: parent.right; rightMargin: 22; bottom: art.bottom }
                 spacing: 6
                 Gauge { width: parent.width; height: 7; f: root.player?.lengthSupported && root.player.length > 0 ? Media.position / root.player.length : 0; color: Theme.silver }
