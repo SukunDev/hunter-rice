@@ -82,6 +82,14 @@ nothp() { exec python3 -c 'import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1
 repo() { d=$(readlink -f "$q/$cur") && git -C "$d" rev-parse --show-toplevel 2>/dev/null; }
 newest() { git -C "$1" ls-remote --tags --refs origin 'v*' 2>/dev/null | sed 's|.*refs/tags/||' | sort -V | tail -1; }
 note() { notify-send -a RISE "$@" 2>/dev/null; }
+# the "new release" notification still waiting for its click: taken back when nobody will answer it any more (the timer
+# gave up, or you updated by hand), so the list never keeps one whose click does nothing
+unnote() {
+    id=$(cat "$state/nid" 2>/dev/null) && [ -n "$id" ] || return 0
+    rm -f "$state/nid"
+    gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.CloseNotification "$id" >/dev/null 2>&1
+}
 
 check() {
     r=$(repo) || exit 0
@@ -96,10 +104,17 @@ check() {
     fi
     [ "$(cat "$state/auto" 2>/dev/null)" = on ] && { update "$new"; return; }
     # waits for the click: on the toast or later in the quick panel's list (both invoke "default")
-    [ "$(note -w -t 0 -A default=Update "RISE $new is out" "you have ${have:-no release} · click to update")" = default ] && update "$new"
+    mkdir -p "$state"; unnote
+    trap 'unnote; exit 0' TERM INT
+    act=$(note -p -w -t 0 -A default=Update "RISE $new is out" "you have ${have:-no release} · click to update" |
+        { read -r id; echo "$id" > "$state/nid"; read -r a; echo "$a"; })
+    trap - TERM INT
+    rm -f "$state/nid"
+    [ "$act" = default ] && update "$new"
 }
 
 update() {
+    unnote
     r=$(repo) || { echo "rice: the rise repo was not found" >&2; exit 1; }
     git -C "$r" fetch -q origin --tags || { note "RISE update failed" "GitHub could not be reached"; exit 1; }
     tag=${1:-$(newest "$r")}
