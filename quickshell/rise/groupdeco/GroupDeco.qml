@@ -7,7 +7,8 @@ import qs.components
 
 // rise · sunbreak: ornaments over Hyprland's groupbar, which can only draw flat tabs. A click-through layer per screen
 // lays the panel vocabulary on top of each group on the active workspace: brass corner hooks at the bar's four corners,
-// brass diamonds in the gaps between tabs, and a "◆" before every tab (cream on the chosen one, dim brass on the rest).
+// brass diamonds in the gaps between tabs, and a "◆" at each end of every tab (cream on the chosen one, dim brass on the
+// rest). Theme.apply() gives the titles text_padding 22, so a long title stops short of those diamonds (8–15 px in).
 // Geometry follows Hyprland's own layout: the bar sits barH + 5 px above the window, tabs split its width with gapsIn
 // between them. Keep barH / gapsIn in step with group.groupbar in Theme.apply().
 Scope {
@@ -91,13 +92,13 @@ Scope {
                             height: grp.height
                             // "◆" before the title, like a panel heading
                             Diamond {
-                                x: 10
+                                x: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 7
                                 color: parent.chosen ? Theme.fg : Theme.fade(Theme.gold, 0.7)
                             }
                             Diamond {
-                                x: parent.width - 17
+                                x: parent.width - 15
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 7
                                 color: parent.chosen ? Theme.fg : Theme.fade(Theme.gold, 0.7)
