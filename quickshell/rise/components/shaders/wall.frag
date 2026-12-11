@@ -47,7 +47,9 @@ void main() {
     // the bleed: distance from origin, roughened by noise so the front is a ragged ink edge
     float band = max(size.x, size.y) * 0.1;
     float far = length(max(origin, size - origin)) + band * 2.0;
-    float dn = distance(p, origin) + (fbm(p / 140.0) - 0.5) * band * 2.2;
+    // never below 0: near the origin the noise could push it negative, and then a ragged dark rim sat in the middle
+    // of the picture even at rest (wave 0), like a burn mark left over from the last change
+    float dn = max(0.0, distance(p, origin) + (fbm(p / 140.0) - 0.5) * band * 2.2);
     float k = clamp((wave * far - dn) / band, 0.0, 1.0);
     float crest = 1.0 - abs(2.0 * k - 1.0);
     bool isB = k > 0.5;
