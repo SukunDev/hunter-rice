@@ -126,7 +126,8 @@ hl.layer_rule({ match = { namespace = "selection" }, animation = "fade" })      
 hl.layer_rule({ match = { namespace = "wayfreeze" }, animation = "fade" })                  -- wayfreeze
 hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blur = true }) -- Fuzzel
 
--- RISE: panels draw their own entrance; the power menu has none, so a soft fade. Blur behind the glass panels.
+-- RISE: panels draw their own entrance; the power menu has none, so a soft fade. Blur behind the glass panels (not Home:
+-- its shade over the wallpaper would blur the wallpaper behind the clock)
 -- (the shell sets the same rules again on start: Theme.layerRules)
 hl.layer_rule({ match = { namespace = "rise-power" }, animation = "fade" })
 hl.layer_rule({
@@ -134,7 +135,7 @@ hl.layer_rule({
     no_anim = true,
 })
 hl.layer_rule({
-    match        = { namespace = "rise-(bar|island|quick|home|deck|cal|edge|buds|launcher|clip|charms|vpn|overview)" },
+    match        = { namespace = "rise-(bar|island|quick|deck|cal|edge|buds|launcher|clip|charms|vpn|overview)" },
     blur         = true,
     ignore_alpha = 0.55,
 })

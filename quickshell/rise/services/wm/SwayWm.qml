@@ -123,7 +123,7 @@ Scope {
     // ---- the look, at runtime (a `swaymsg reload` brings the config's defaults back: Wm.reloaded re-applies) ----
     function layerRules() {
         if (!fx) return;
-        for (const ns of ["rise-bar", "rise-island", "rise-quick", "rise-home", "rise-deck", "rise-cal", "rise-edge", "rise-buds",
+        for (const ns of ["rise-bar", "rise-island", "rise-quick", "rise-deck", "rise-cal", "rise-edge", "rise-buds",
                           "rise-launcher", "rise-clip", "rise-charms", "rise-vpn", "rise-overview"])
             for (const e of ["blur enable", "blur_ignore_transparent enable", "shadows disable", "corner_radius 0"])
                 cmd(`layer_effects "${ns}" "${e}"`); // over IPC one effect per call
