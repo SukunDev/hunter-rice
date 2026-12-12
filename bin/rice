@@ -11,11 +11,11 @@ q=$HOME/.config/quickshell
 state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
 cur=rise # satu-satunya shell; tidak ada switch
 
-# терминал и приложения в духе шелла: ~/.config/<f> ссылается на term/<f> шелла. starship и fastfetch читают конфиг на каждый
+# терминал и приложения в духе шелла: ~/.config/<f> ссылается на term/<f> шелла (kitty и qtengine — целые папки). starship и fastfetch читают конфиг на каждый
 # запуск, открытые cava (USR1) и btop (USR2) перечитывают по сигналу, gtk — при смене темы (дёргаем туда-обратно),
 # qt (qtengine.colors из ~/.config/qtengine/config.json) — при следующем запуске. Настоящий файл (не ссылку) не трогаем
 term() {
-    for f in starship.toml fastfetch cava btop gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine.colors; do
+    for f in starship.toml fastfetch cava btop gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine.colors kitty qtengine; do
         [ -e "$q/$1/term/$f" ] || continue
         [ -L "$HOME/.config/$f" ] || [ ! -e "$HOME/.config/$f" ] || continue
         ln -sfn "$q/$1/term/$f" "$HOME/.config/$f"
@@ -76,6 +76,13 @@ stop() {
 # PR_SET_THP_DISABLE (41) survives exec and qs -d's fork
 nothp() { exec python3 -c 'import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1, 0, 0, 0); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
 
+# the shell's own files live in ~/.config/rise; house rules used to be in ~/.config/demonshot (glyph's): copied over once
+own() {
+    mkdir -p "$HOME/.config/rise"
+    [ -e "$HOME/.config/rise/rules.json" ] || [ ! -e "$HOME/.config/demonshot/rules.json" ] ||
+        cp "$HOME/.config/demonshot/rules.json" "$HOME/.config/rise/rules.json"
+}
+
 # rise: updates come as release tags (v1.2.3) on GitHub. By default check only notifies: a click on the toast, or
 # `rice update` by hand, fast-forwards main to the tag. `rice auto on` installs them as they come.
 # RICE_FROM=v0.0.0 fakes the installed version, for testing
@@ -125,7 +132,7 @@ update() {
     if git -C "$r" merge-base --is-ancestor "$tag" HEAD; then echo "rice: already at $tag"; note "RISE is up to date" "$tag"; return 0; fi
     old=$(git -C "$r" rev-parse HEAD)
     git -C "$r" merge -q --ff-only "$tag" 2>/dev/null || fail "main has commits that $tag lacks: merge it by hand"
-    if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd; then
+    if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd hypr; then
         echo "rice: $tag (the shell reloads its files itself)"
     elif [ -n "$INVOCATION_ID" ]; then
         # from the systemd timer: a shell started here would die with the unit, so Hyprland runs the installer
@@ -138,8 +145,8 @@ update() {
 
 case $1 in
     "") echo "$cur" ;;
-    start) [ -n "$(pids "$cur")" ] && exit 0; mkdir -p "$state"; term "$cur"; nothp qs -p "$q/$cur" -d ;;
-    restart) term "$cur"; stop "$cur"; nothp qs -p "$q/$cur" -d ;;
+    start) [ -n "$(pids "$cur")" ] && exit 0; mkdir -p "$state"; own; term "$cur"; nothp qs -p "$q/$cur" -d ;;
+    restart) own; term "$cur"; stop "$cur"; nothp qs -p "$q/$cur" -d ;;
     kill) stop "$cur" ;;
     lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
     check) check ;;

@@ -242,8 +242,8 @@ Singleton {
     // Обратно к demonshot: `rice switch` делает hyprctl reload, его applyAll перекрасит
     function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
 
-    // kitty подключает этот файл после своих цветов (include в kitty.conf); demonshot пишет туда же свою палитру
-    FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/demonshot/kitty.conf"; printErrors: false }
+    // kitty подключает этот файл после своих цветов (include в term/kitty/kitty.conf)
+    FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/rise/kitty.conf"; printErrors: false }
     // 16 ANSI из концепта: пастель только терминалу. Светлая тема их переставляет (make)
     readonly property var ansi: ["#10131D", "#C72A5C", "#7FA77A", "#C9A35B", "#6F94C8", "#9C5B9A", "#6FB8C9", "#C3C9D6",
                                  "#4A506B", "#FF5C93", "#9FC79A", "#E2C27E", "#93B4E0", "#C080BE", "#97D6E4", "#E8E4D8"]

@@ -4,11 +4,11 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// погода open-meteo раз в 30 мин. Место: DEMONSHOT_LATLON="52.52,13.40", иначе по IP (ipinfo.io)
+// погода open-meteo раз в 30 мин. Место: RISE_LATLON="52.52,13.40" (или старое DEMONSHOT_LATLON), иначе по IP (ipinfo.io)
 Singleton {
     id: root
 
-    property string loc: Quickshell.env("DEMONSHOT_LATLON") ?? ""
+    property string loc: Quickshell.env("RISE_LATLON") ?? Quickshell.env("DEMONSHOT_LATLON") ?? ""
     property var now: null     // { temp, feels, code, wind, windDir, gusts, humidity, pressure, rain, day }
     property var days: []      // [{ date, code, max, min, rain }]
     property var sun: null     // { rise, set } — Date сегодня

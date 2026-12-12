@@ -5,7 +5,7 @@
 Kamura's ink meets Elgado's gothic brass: midnight navy, moon silver, brass filigree and one qurio crimson for what is live.
 Japanese is only decoration (seals, panel accents, the scroll bar); everything you act on is in English.
 
-Built on the engine of [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-rice) by [**Nebelung-cloud**](https://github.com/Nebelung-cloud): every surface on top is redrawn (see [Credits](#credits)).
+Grown from the engine of [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-rice) by [**Nebelung-cloud**](https://github.com/Nebelung-cloud); stands on its own now, Hyprland config included (see [Credits](#credits)).
 
 <br>
 
@@ -62,7 +62,7 @@ fastfetch (a Guild Card with the crest), btop, cava, GTK 3/4, Qt and Papirus fol
 <h2 align="center">Install</h2>
 
 > [!NOTE]
-> RISE runs on top of glyph-rice's Hyprland config (`~/.config/hypr`), so install [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice) first. RISE keeps its own shell folder, state and fonts and never edits glyph's files.
+> RISE brings its own Hyprland config. Before it links `~/.config/hypr`, `kitty` and `qtengine`, the installer checks the config with `Hyprland --verify-config` and stops if it fails, so a broken config never reaches your login. A folder already there is moved to `<name>.bak-<date>`, never deleted.
 
 ```sh
 git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
@@ -71,22 +71,25 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 
 | | |
 |---|---|
-| `./install.sh` | links the shell, fonts and the `rice` script, loads `hypr/rise.lua` from your `user.lua`, copies the bundled wallpapers to `~/Pictures/Wallpapers`, turns on the release check, starts RISE |
-| `./install.sh --remove` | stops RISE, turns off the release check and removes the links; the repo is untouched |
+| `./install.sh` | links the Hyprland config, the shell, fonts, kitty/qt themes and the `rice` script, copies the bundled wallpapers to `~/Pictures/Wallpapers`, turns on the release check, starts RISE |
+| `./install.sh --remove` | stops RISE, turns off the release check and removes the shell links; the repo is untouched |
+| `./install.sh --restore-glyph` | points `~/.config/{hypr,kitty,qtengine}` back at glyph-rice, if you had it |
 | `./install.sh --sddm` | login theme (sudo); preview first: `sddm-greeter-qt6 --test-mode --theme sddm/rise` |
-| `./install.sh --sddm-off` | back to glyph's login theme (sudo) |
+| `./install.sh --sddm-off` | drops the RISE login theme, back to the one set before (sudo) |
 | `boot/install-boot.sh` | GRUB "Select your quest" menu + Plymouth splash (sudo); undo with `--off` |
 
 | repo | goes to |
 |---|---|
+| `hypr/` | `~/.config/hypr` (Hyprland: binds, rules, autostart, defaults) |
 | `quickshell/rise/` | `~/.config/quickshell/rise` |
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
-| `quickshell/rise/term/` | `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
+| `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
 | `fonts/` | `~/.local/share/fonts/rise` |
 | `systemd/rise-update.*` | `~/.config/systemd/user` (the release check) |
-| `hypr/rise.lua` | loaded from `~/.config/hypr/user.lua` (Hunting Map, Alt-Tab, Quest Log binds) |
 
-`rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. State lives in `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
+`rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. Your own Hyprland binds and tweaks go in
+`~/.config/rise/user.lua`, loaded last and never touched by updates. The shell keeps its settings in `~/.config/rise/`
+(`rules.json`) and `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
 
 <h3 align="center">Updates</h3>
 
@@ -120,11 +123,11 @@ To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.
 
 <h2 align="center">Dependencies</h2>
 
-Everything glyph-rice needs, plus:
-
 | | |
 |---|---|
 | **Shell** | `quickshell` 0.3+ (Qt 6.9+) · `hyprland` 0.56+ (Lua config) · `python3` · `jq` · `curl` (weather, lyrics from lrclib) |
+| **Session** | `polkit-gnome` · `gnome-keyring` · `wl-clipboard` + `cliphist` · `hypridle` · `hyprsunset` (night light) · `brightnessctl` · `playerctl` · `wireplumber` · `trash-cli` · `bluez-utils` (`mpris-proxy`) |
+| **Tools** | `grim` + `slurp` (Snapshot) · `gpu-screen-recorder` · `hyprpicker` · `ydotool` · `thunar` · `pavucontrol` |
 | **Look** | `imagemagick` (screen-sized wallpaper copies) · `kitty` (image logo in fastfetch) · `papirus-icon-theme` |
 | **Optional** | `sddm` (login theme) · `grub` + `plymouth` (boot themes) · `qt6-shadertools` (only to rebuild the shaders: `qsb --qt6`) |
 
@@ -157,13 +160,19 @@ CachyOS's Hyprland edition logs in through greetd. The SDDM theme only shows onc
 Your user isn't in the `input` group; see the tip under [Install](#install).
 
 **Where do my own binds go?**
-In `~/.config/hypr/user.lua`, which `git pull` never touches. RISE's own binds live in `hypr/rise.lua`.
+In `~/.config/rise/user.lua`, which updates never touch. A `Super`+key of your own also needs the launcher interrupt
+(examples in that file), or a tap of `Super` opens the Quest Board after it.
+
+**I used glyph-rice before.**
+The installer copies your old `~/.config/hypr/user.lua` to `~/.config/rise/user.lua` and repoints the links; glyph's
+files stay where they are. `./install.sh --restore-glyph` brings its configs back.
 
 <div align="center"><img src="docs/assets/divider.svg" width="720" alt=""></div>
 
 <h2 align="center">Credits</h2>
 
-- [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-rice) by [**Nebelung-cloud**](https://github.com/Nebelung-cloud): the engine underneath (services, state, panel logic, the Hyprland config). RISE redraws every surface on top of it.
+- [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-rice) by [**Nebelung-cloud**](https://github.com/Nebelung-cloud): where RISE started (services, state, panel logic, and the Hyprland config RISE's own grew from).
+- [**kitty-kitten-search**](https://github.com/trygveaa/kitty-kitten-search) by **trygveaa**: search in kitty (`Ctrl` `F`).
 - [**end4-pC**](https://github.com/pctrade/end4-pC) by [**pctrade**](https://github.com/pctrade): ideas for the lyrics, the overview and the README.
 - [**lrclib**](https://lrclib.net): synced lyrics.
 - **Monster Hunter Rise: Sunbreak** by Capcom: the look, the names and the mood.

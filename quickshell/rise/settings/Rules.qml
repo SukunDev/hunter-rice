@@ -5,13 +5,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-// house rules: ~/.config/demonshot/rules.json — единственный источник правды для настроек.
+// house rules: ~/.config/rise/rules.json (copied once from glyph's ~/.config/demonshot by `rice start`) — единственный источник правды для настроек.
 // Правка из Settings пишет файл (writeAdapter) и сама зовёт нужный apply. applyAll зовёт только shell.qml на старте:
 // лок (lock.qml) тоже читает Theme → Rules, но ничего не применяет
 Singleton {
     id: root
 
-    readonly property string dir: Quickshell.env("HOME") + "/.config/demonshot"
+    readonly property string dir: Quickshell.env("HOME") + "/.config/rise"
     readonly property alias store: adapter
 
     // восемь цветов в порядке Theme: void crypt wine plum rose crimson ash bone
@@ -157,7 +157,7 @@ Singleton {
         idleDone = true;
         const s = store, dpms = a => `hyprctl dispatch 'hl.dsp.dpms({action = "${a}"})'`;
         const at = (min, on, back) => min ? `\nlistener {\n    timeout = ${min * 60}\n    on-timeout = ${on}${back ? `\n    on-resume = ${back}` : ""}\n}\n` : "";
-        const conf = "# demonshot: пишет Rules.idle() из rules.json, руками не править\n"
+        const conf = "# rise: пишет Rules.idle() из rules.json, руками не править\n"
             + "general {\n    lock_cmd = ~/.config/quickshell/rice/rice lock\n    inhibit_sleep = 3\n"
             + `    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = ${dpms("on")}\n}\n`
             + at(s.lockAfter, "loginctl lock-session") + at(s.dpmsAfter, dpms("off"), dpms("on"))
