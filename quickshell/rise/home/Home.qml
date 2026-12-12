@@ -37,17 +37,18 @@ PanelWindow {
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
         return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
     }
+    readonly property bool paperRim: Theme.light // small text straight on the wallpaper gets a rim of paper in the light theme
     function hm(sec) { const h = Math.floor(sec / 3600); return `${h}:${String(Math.floor(sec / 60) % 60).padStart(2, "0")}`; }
 
     // a soft shade behind the clock and the bento, so they read on any wallpaper (heavier on bright walls). In the light
-    // theme the text is ink-dark, so the clock's side becomes a wash of parchment that holds whatever the photo does
-    // under it (a dark wallpaper in colour would otherwise swallow the date and the small lines)
+    // theme the text is ink-dark: a light wash of paper, and the small lines get a paper rim (see paperRim) to hold on a
+    // dark photo
     Rectangle {
         anchors.fill: parent
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Theme.fade(Theme.bg, Theme.light ? 0.9 : 0.5 + 0.3 * Theme.wallBright) }
-            GradientStop { position: 0.3; color: Theme.fade(Theme.bg, Theme.light ? 0.78 : 0.167 + 0.18 * Theme.wallBright) }
-            GradientStop { position: 0.45; color: Theme.fade(Theme.bg, Theme.light ? 0.2 : 0.12 * Theme.wallBright) }
+            GradientStop { position: 0; color: Theme.fade(Theme.bg, Theme.light ? 0.62 : 0.5 + 0.3 * Theme.wallBright) }
+            GradientStop { position: 0.3; color: Theme.fade(Theme.bg, Theme.light ? 0.42 : 0.167 + 0.18 * Theme.wallBright) }
+            GradientStop { position: 0.45; color: Theme.fade(Theme.bg, Theme.light ? 0.1 : 0.12 * Theme.wallBright) }
             GradientStop { position: 0.6; color: Theme.fade(Theme.bg, 0.12 * Theme.wallBright) }
             GradientStop { position: 1; color: Theme.fade(Theme.bg, 0.45 + 0.3 * Theme.wallBright) } }
     }
@@ -69,6 +70,8 @@ PanelWindow {
                     text: `${root.en.toString(clock.date, "dddd · d MMMM")} · week ${root.week(clock.date)}`
                     px: 15
                     color: Theme.gold
+                    style: root.paperRim ? Text.Outline : Text.Normal
+                    styleColor: Theme.fade(Theme.bg, 0.85)
                 }
             }
             Row {
@@ -406,7 +409,7 @@ PanelWindow {
         property string text
         spacing: 8
         Icon { anchors.verticalCenter: parent.verticalCenter; text: parent.icon; font.pixelSize: 16; color: Theme.gold }
-        Lb { anchors.verticalCenter: parent.verticalCenter; text: parent.text; px: 12; color: Theme.silver }
+        Lb { anchors.verticalCenter: parent.verticalCenter; text: parent.text; px: 12; color: Theme.silver; style: Theme.light ? Text.Outline : Text.Normal; styleColor: Theme.fade(Theme.bg, 0.85) }
     }
     // a stat row like the Anomaly Research panel: "◆ Health · cpu ........ 12%", a slim gauge beneath, a dashed rule
     component Stat: Column {
