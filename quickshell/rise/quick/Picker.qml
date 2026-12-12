@@ -205,7 +205,7 @@ Rectangle {
                 color: pw.text ? Theme.accent : Theme.s3
                 border { width: 1; color: Theme.fade(Theme.gold, pw.text ? 0.7 : 0.2) }
                 Behavior on color { ColorAnimation { duration: Theme.t } }
-                Icon { anchors.centerIn: parent; text: "\u{F0054}"; font.pixelSize: 19; color: pw.text ? Theme.fg : Theme.grey }
+                Icon { anchors.centerIn: parent; text: "\u{F0054}"; font.pixelSize: 19; color: pw.text ? Theme.accentText : Theme.grey }
                 TapHandler { onTapped: if (pw.text) go.send() }
             }
         }

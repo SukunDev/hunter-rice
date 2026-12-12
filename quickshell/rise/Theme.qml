@@ -22,7 +22,7 @@ Singleton {
     // светлая тема — та же раскладка, серые наоборот; красный не меняется
     // rise · sunbreak: Elgado Night — midnight navy, moon silver, parchment. Light theme: parchment and ink
     readonly property var glyphDark: ["#090B12", "#10131D", "#181C2A", "#272C3F", "#4A506B", "#8C91A7", "#E8E4D8"]
-    readonly property var glyphLight: ["#E3DED2", "#F2EEE5", "#E9E4D8", "#D1CABA", "#A9A08C", "#5E5A66", "#14161F"]
+    readonly property var glyphLight: ["#E3DED2", "#F2EEE5", "#E9E4D8", "#D1CABA", "#8B8068", "#57535F", "#14161F"] // light: every text colour ≥ 4.5 : 1 on the panels
     readonly property var greys: pal.c
     readonly property color bg: greys[0]   // фон, обои
     readonly property color s1: greys[1]   // бар, панели
@@ -33,17 +33,20 @@ Singleton {
     readonly property color fg: greys[6]   // текст, вкл., фокус
     readonly property color ink: light ? s1 : bg // текст на белой плитке
     readonly property color accent: pal.accent // максимум одна вещь на экране, и только «живое»
+    // text and icons on an accent fill (a lit tile, the chosen tab): cream, or black on a pale accent. fg would be ink-dark
+    // in the light theme and unreadable on crimson
+    readonly property color accentText: accent.hslLightness > 0.62 ? "#14161F" : "#FFF6F8" // (named so: a property called on<Upper>… reads as a signal handler)
     readonly property color red: pal.red       // тревога: батарея, критическое, не тот пароль
     readonly property color nothingRed: "#C72A5C" // Qurio crimson-magenta (Sunbreak's anomaly pink, deepened) — the one live thing
     readonly property color redDeep: Qt.darker(accent, 1.7) // seal shadow, pressed
-    readonly property color gold: light ? "#94702F" : "#C9A35B"   // Elgado brass: rims, filigree (decor only, never a state)
+    readonly property color gold: light ? "#795B26" : "#C9A35B"   // Elgado brass: rims, filigree (decor only, never a state)
     readonly property color goldDim: light ? "#BFA36B" : "#5E4D2E"
-    readonly property color silver: light ? "#5E6478" : "#C3C9D6" // moonlight
-    readonly property color glow: light ? "#D23A70" : "#FF5C93"   // qurio glow
-    readonly property color health: light ? "#4E8F2C" : "#7CC94F" // MH health green
-    readonly property color stamina: light ? "#A07A12" : "#E8C547" // MH stamina yellow
-    readonly property color hilite: light ? "#8A6A12" : "#EAD37C" // MH yellow: highlighted text and values
-    readonly property color teal: light ? "#2F7FA8" : "#7CC3E8"   // Lunagaron ice: gauges
+    readonly property color silver: light ? "#53586A" : "#C3C9D6" // moonlight
+    readonly property color glow: light ? "#B3295A" : "#FF5C93"   // qurio glow
+    readonly property color health: light ? "#3B6C21" : "#7CC94F" // MH health green
+    readonly property color stamina: light ? "#795C0E" : "#E8C547" // MH stamina yellow
+    readonly property color hilite: light ? "#765A0F" : "#EAD37C" // MH yellow: highlighted text and values
+    readonly property color teal: light ? "#266788" : "#7CC3E8"   // Lunagaron ice: gauges
     readonly property color scrim: fade(bg, light ? 0.8 : 0.74)
 
     readonly property string dot: "Cinzel"                 // numerals, titles: Sunbreak gothic capitals
@@ -82,7 +85,7 @@ Singleton {
         const k = Object.assign({ paint: st.paint, scheme: st.scheme, at: st.paintAt, variant: st.variant, light: st.light }, o);
         if (k.paint === "scheme") return Schemes.ALL.find(p => p.id === k.scheme) ?? Schemes.ALL[0];
         // 16 ANSI glyph: в светлой 0↔15 и 7↔8, чтобы белое не терялось на белом
-        const base = { light: k.light, c: k.light ? glyphLight : glyphDark, accent: nothingRed, red: nothingRed,
+        const base = { light: k.light, c: k.light ? glyphLight : glyphDark, accent: k.light ? "#B62654" : nothingRed, red: k.light ? "#B62654" : nothingRed,
                        ansi: k.light ? [15, 1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12, 13, 14, 0].map(i => ansi[i]) : ansi };
         const src = tones[Math.min(k.at, tones.length - 1)];
         return k.paint === "wall" && src ? Schemes.dynamic(src, k.variant, base) : base;

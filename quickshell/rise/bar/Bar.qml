@@ -417,7 +417,7 @@ PanelWindow {
                                     spacing: 4
                                     Repeater {
                                         model: 4
-                                        Rectangle { required property int index; anchors.bottom: parent.bottom; width: 5; height: 8 + index * 6; radius: 2.5; color: index <= mo.index ? (mo.on ? Theme.on(Theme.accent) : Theme.fg) : Theme.fade(Theme.fg, 0.2) }
+                                        Rectangle { required property int index; anchors.bottom: parent.bottom; width: 5; height: 8 + index * 6; radius: 2.5; color: index <= mo.index ? (mo.on ? Theme.accentText : Theme.fg) : Theme.fade(Theme.fg, 0.2) }
                                     }
                                 }
                                 HoverHandler { id: moHov; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) root.powPeek = mo.index; else if (root.powPeek === mo.index) root.powPeek = -1 }

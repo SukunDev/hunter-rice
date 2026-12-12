@@ -123,6 +123,8 @@ PanelWindow {
                         model: root.items
                         Item {
                             id: card
+                            // text on the lit card: cream over the crimson in the light theme (dark ink would sink into it)
+                            readonly property color ink: Theme.light ? Theme.accentText : Theme.fg
                             required property var modelData
                             required property int index
                             readonly property bool on: root.sel === index
@@ -144,8 +146,8 @@ PanelWindow {
                                     opacity: card.on ? 1 : 0
                                     Behavior on opacity { NumberAnimation { duration: 180 } }
                                     gradient: Gradient {
-                                        GradientStop { position: 0; color: Theme.fade(card.asking ? Theme.glow : Theme.accent, 0.55) }
-                                        GradientStop { position: 1; color: Theme.fade(Qt.darker(card.asking ? Theme.glow : Theme.accent, 1.6), 0.55) }
+                                        GradientStop { position: 0; color: Theme.fade(card.asking ? Theme.glow : Theme.accent, Theme.light ? 0.94 : 0.55) }
+                                        GradientStop { position: 1; color: Theme.fade(Qt.darker(card.asking ? Theme.glow : Theme.accent, 1.6), Theme.light ? 0.94 : 0.55) }
                                     }
                                 }
                             }
@@ -161,7 +163,7 @@ PanelWindow {
                                 width: parent.width - 28
                                 text: card.modelData.name
                                 px: 10
-                                color: card.on ? Theme.fg : Theme.grey
+                                color: card.on ? card.ink : Theme.grey
                             }
                             Brush {
                                 anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 50 }
@@ -175,7 +177,7 @@ PanelWindow {
                             Text {
                                 anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 56 }
                                 text: card.modelData.k
-                                color: card.on ? Theme.fg : Theme.mute
+                                color: card.on ? card.ink : Theme.mute
                                 font { family: Theme.brush; pixelSize: 80 }
                                 Behavior on color { ColorAnimation { duration: 200 } }
                             }
@@ -187,14 +189,14 @@ PanelWindow {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: card.asking ? "Are you sure?" : card.modelData.line
-                                    color: card.asking ? Theme.glow : card.on ? Theme.hilite : Theme.grey
+                                    color: Theme.light && card.on ? card.ink : card.asking ? Theme.glow : card.on ? Theme.hilite : Theme.grey
                                     font { family: Theme.ui; pixelSize: 14; weight: Font.Bold }
                                 }
                                 Lb {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: card.asking ? "press ↵ again" : card.on ? (card.modelData.ask ? "↵ · asks twice" : "↵ · act") : " "
                                     px: 9
-                                    color: card.on ? Theme.fade(Theme.fg, 0.75) : Theme.mute
+                                    color: card.on ? Theme.fade(card.ink, 0.8) : Theme.mute
                                 }
                             }
                             HoverHandler { cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered && root.sel !== card.index) root.sel = card.index }

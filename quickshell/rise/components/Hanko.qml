@@ -7,6 +7,8 @@ Item {
     property string glyph: "狩"
     property real size: 30
     property color ink: Theme.red
+    // the kanji and its rim: cream on the seal, dark on a pale one (Theme.fg is ink-dark in the light theme)
+    readonly property color mark: ink.hslLightness > 0.62 ? "#14161F" : "#FFF6F8"
     property bool pressed: false
     width: size
     height: size
@@ -26,13 +28,13 @@ Item {
             anchors { fill: parent; margins: root.size * 0.11 }
             radius: root.size * 0.06
             color: "transparent"
-            border { width: Math.max(1, root.size * 0.035); color: Theme.fade(Theme.fg, 0.75) }
+            border { width: Math.max(1, root.size * 0.035); color: Theme.fade(root.mark, 0.75) }
         }
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.size * 0.02
             text: root.glyph
-            color: Theme.fg
+            color: root.mark
             font { family: Theme.brush; pixelSize: root.size * 0.58 }
         }
     }

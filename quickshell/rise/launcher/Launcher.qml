@@ -262,7 +262,7 @@ PanelWindow {
                             radius: height / 2
                             color: root.mode === index ? Theme.accent : "transparent"
                             Behavior on color { ColorAnimation { duration: 160 } }
-                            Lb { id: chip; anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.mode === parent.index ? Theme.fg : Theme.grey }
+                            Lb { id: chip; anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.mode === parent.index ? Theme.accentText : Theme.grey }
                             TapHandler { onTapped: { root.mode = parent.index; input.forceActiveFocus(); } }
                         }
                     }

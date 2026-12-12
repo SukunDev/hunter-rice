@@ -530,7 +530,7 @@ PanelWindow {
                                             color: ds.hot ? Theme.accent : Theme.s2
                                             border { width: 1; color: ds.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
                                             Behavior on color { ColorAnimation { duration: Theme.t } }
-                                            Icon { anchors.centerIn: parent; text: root.icons[ds.modelData] ?? ""; font.pixelSize: 24; color: ds.hot ? Theme.fg : Theme.silver }
+                                            Icon { anchors.centerIn: parent; text: root.icons[ds.modelData] ?? ""; font.pixelSize: 24; color: ds.hot ? Theme.accentText : Theme.silver }
                                         }
                                         Lb { anchors.horizontalCenter: parent.horizontalCenter; text: ds.modelData; px: 10; color: ds.on ? Theme.fg : Theme.grey }
                                     }
@@ -670,7 +670,7 @@ PanelWindow {
                                     color: bs.hot ? Theme.accent : Theme.s2
                                     border { width: 1; color: bs.on ? Theme.gold : Theme.fade(Theme.gold, 0.2) }
                                     Behavior on color { ColorAnimation { duration: Theme.t } }
-                                    Icon { anchors.centerIn: parent; text: root.icons[bs.modelData] ?? ""; font.pixelSize: 22; color: bs.hot ? Theme.fg : Theme.silver }
+                                    Icon { anchors.centerIn: parent; text: root.icons[bs.modelData] ?? ""; font.pixelSize: 22; color: bs.hot ? Theme.accentText : Theme.silver }
                                 }
                                 Lb {
                                     x: bar.onTop ? (parent.width - width) / 2 : parent.width + 24
@@ -749,7 +749,7 @@ PanelWindow {
                                     TapHandler { onTapped: Theme.state.barAt = ed.modelData }
                                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                                 }
-                                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: ed.modelData; px: 10; color: ed.on ? Theme.fg : Theme.grey }
+                                Lb { anchors.horizontalCenter: parent.horizontalCenter; text: ed.modelData; px: 10; color: ed.on ? Theme.accentText : Theme.grey }
                             }
                         }
                     }
@@ -1213,12 +1213,12 @@ PanelWindow {
                                     Rules.setMode(index);
                                     e.accepted = true;
                                 }
-                                Ring { anchors { fill: parent; margins: 14 } n: 40; dot: 6; f: (pc.index + 1) / 4; on: pc.on ? Theme.fg : Theme.teal; off: pc.on ? Theme.fade(Theme.fg, 0.25) : Theme.s3 }
+                                Ring { anchors { fill: parent; margins: 14 } n: 40; dot: 6; f: (pc.index + 1) / 4; on: pc.on ? Theme.accentText : Theme.teal; off: pc.on ? Theme.fade(Theme.fg, 0.25) : Theme.s3 }
                                 Column {
                                     anchors.centerIn: parent
                                     spacing: 10
-                                    Num { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.short; font.pixelSize: 50; color: Theme.fg }
-                                    Lb { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.name; color: pc.on ? Theme.fg : Theme.grey }
+                                    Num { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.short; font.pixelSize: 50; color: pc.on ? Theme.accentText : Theme.fg }
+                                    Lb { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.name; color: pc.on ? Theme.accentText : Theme.grey }
                                 }
                                 TapHandler { onTapped: Rules.setMode(pc.index) }
                                 HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -1504,7 +1504,7 @@ PanelWindow {
             n: 40
             dot: 4
             f: 0.66
-            on: tile.hot ? Theme.fg : Theme.teal
+            on: tile.hot ? Theme.accentText : Theme.teal
             off: tile.hot ? Theme.fade(Theme.fg, 0.2) : Theme.s3
         }
         Column {
@@ -1614,7 +1614,7 @@ PanelWindow {
             color: act.activeFocus ? Theme.accent : Theme.s3
             border { width: 1; color: Theme.fade(Theme.gold, 0.4) }
             Behavior on color { ColorAnimation { duration: Theme.t } }
-            Icon { anchors.centerIn: parent; text: act.icon; font.pixelSize: 22; color: act.activeFocus ? Theme.fg : Theme.silver }
+            Icon { anchors.centerIn: parent; text: act.icon; font.pixelSize: 22; color: act.activeFocus ? Theme.accentText : Theme.silver }
         }
         Lb { id: actL; x: 76; anchors.verticalCenter: parent.verticalCenter; text: act.text; color: act.activeFocus ? Theme.gold : Theme.silver }
         TapHandler { onTapped: act.hit() }

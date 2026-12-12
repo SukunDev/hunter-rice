@@ -301,11 +301,11 @@ PanelWindow {
                                                             width: 4
                                                             height: 6 + index * 4
                                                             radius: 2
-                                                            color: index <= mc.index ? Theme.fg : (mc.on ? Theme.fade(Theme.fg, 0.35) : Theme.s3)
+                                                            color: index <= mc.index ? (mc.on ? Theme.accentText : Theme.fg) : (mc.on ? Theme.fade(Theme.accentText, 0.35) : Theme.s3)
                                                         }
                                                     }
                                                 }
-                                                Lb { anchors.verticalCenter: parent.verticalCenter; text: Rules.modes[mc.index].short; color: mc.on ? Theme.fg : Theme.grey }
+                                                Lb { anchors.verticalCenter: parent.verticalCenter; text: Rules.modes[mc.index].short; color: mc.on ? Theme.accentText : Theme.grey }
                                             }
                                             TapHandler { onTapped: { root.pin(); Rules.setMode(mc.index); } }
                                             HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -512,18 +512,18 @@ PanelWindow {
             height: 40
             radius: 20
             color: pill.on ? Theme.fade(Theme.bg, 0.35) : Theme.s3
-            Icon { anchors.centerIn: parent; text: pill.icon; font.pixelSize: 18; color: pill.on ? Theme.fg : Theme.silver }
+            Icon { anchors.centerIn: parent; text: pill.icon; font.pixelSize: 18; color: pill.on ? Theme.accentText : Theme.silver }
         }
         Column {
             anchors { left: pi.right; leftMargin: 12; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-            Text { text: pill.name; font { family: Theme.ui; pixelSize: 16; weight: Font.Bold } color: Theme.fg }
+            Text { text: pill.name; font { family: Theme.ui; pixelSize: 16; weight: Font.Bold } color: pill.on ? Theme.accentText : Theme.fg }
             Text {
                 width: parent.width
                 elide: Text.ElideRight
                 text: pill.sub
                 font { family: Theme.mono; pixelSize: 11; letterSpacing: 0.9; capitalization: Font.AllUppercase }
-                color: Theme.fg
-                opacity: 0.65
+                color: pill.on ? Theme.accentText : Theme.fg
+                opacity: 0.72
             }
         }
         Icon {
@@ -531,7 +531,7 @@ PanelWindow {
             anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
             text: "\u{F0140}"
             font.pixelSize: 18
-            color: Theme.fg
+            color: pill.on ? Theme.accentText : Theme.fg
             opacity: pill.picked ? 1 : 0.4
             rotation: pill.picked ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
@@ -559,7 +559,7 @@ PanelWindow {
             border { width: 1; color: Theme.fade(Theme.gold, tile.on ? 0.85 : 0.2) }
             Behavior on color { ColorAnimation { duration: Theme.t } }
             Rectangle { anchors { fill: parent; margins: -5 } radius: width / 2; color: "transparent"; border { width: 4; color: Theme.fade(Theme.glow, tile.on ? 0.18 : 0) } }
-            Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 20; color: tile.on ? Theme.fg : Theme.silver }
+            Icon { anchors.centerIn: parent; text: tile.icon; font.pixelSize: 20; color: tile.on ? Theme.accentText : Theme.silver }
             TapHandler { onTapped: { root.pin(); tile.clicked(); } }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { root.pin(); tile.menu(); } }
         }

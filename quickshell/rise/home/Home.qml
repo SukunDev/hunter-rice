@@ -39,12 +39,15 @@ PanelWindow {
     }
     function hm(sec) { const h = Math.floor(sec / 3600); return `${h}:${String(Math.floor(sec / 60) % 60).padStart(2, "0")}`; }
 
-    // a soft shade behind the clock and the bento, so they read on any wallpaper (heavier on bright walls)
+    // a soft shade behind the clock and the bento, so they read on any wallpaper (heavier on bright walls). In the light
+    // theme the text is ink-dark, so the clock's side becomes a wash of parchment that holds whatever the photo does
+    // under it (a dark wallpaper in colour would otherwise swallow the date and the small lines)
     Rectangle {
         anchors.fill: parent
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Theme.fade(Theme.bg, 0.5 + 0.3 * Theme.wallBright) }
-            GradientStop { position: 0.45; color: Theme.fade(Theme.bg, 0.12 * Theme.wallBright) }
+            GradientStop { position: 0; color: Theme.fade(Theme.bg, Theme.light ? 0.9 : 0.5 + 0.3 * Theme.wallBright) }
+            GradientStop { position: 0.3; color: Theme.fade(Theme.bg, Theme.light ? 0.78 : 0.167 + 0.18 * Theme.wallBright) }
+            GradientStop { position: 0.45; color: Theme.fade(Theme.bg, Theme.light ? 0.2 : 0.12 * Theme.wallBright) }
             GradientStop { position: 0.6; color: Theme.fade(Theme.bg, 0.12 * Theme.wallBright) }
             GradientStop { position: 1; color: Theme.fade(Theme.bg, 0.45 + 0.3 * Theme.wallBright) } }
     }

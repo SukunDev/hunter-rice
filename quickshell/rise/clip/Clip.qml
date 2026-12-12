@@ -217,7 +217,7 @@ PanelWindow {
                             color: root.filter === index ? Theme.accent : "transparent"
                             border { width: 1; color: root.filter === index ? Theme.fade(Theme.gold, 0.5) : "transparent" }
                             Behavior on color { ColorAnimation { duration: 160 } }
-                            Lb { id: chip; anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.filter === parent.index ? Theme.fg : Theme.grey }
+                            Lb { id: chip; anchors.centerIn: parent; text: parent.modelData; px: 11; color: root.filter === parent.index ? Theme.accentText : Theme.grey }
                             TapHandler { onTapped: { root.filter = parent.index; input.forceActiveFocus(); } }
                         }
                     }
