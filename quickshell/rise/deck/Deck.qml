@@ -14,7 +14,6 @@ import qs.services
 //   perf — Vitals: health (cpu), stamina (memory), forge (gpu), heat (cpu temperature), the busiest process
 //   net — Courier: down / up speeds over a flowing wave
 //   media — Song: cover, title, the line being sung, progress, controls
-//   quests — Quests: Hunter Rank and the first active quests
 Scope {
     id: root
 
@@ -44,8 +43,8 @@ Scope {
     Timer { running: root.on !== null; interval: 2000; repeat: true; onTriggered: root.net = root.net.concat([[SysStats.rx, SysStats.tx]]).slice(-24) }
 
     // width and look of each section
-    readonly property var widths: ({ clock: 240, weather: 250, perf: 290, net: 220, media: 320, quests: 270 })
-    readonly property var titles: ({ clock: ["time of day", "刻"], weather: ["expedition", "天候"], perf: ["vitals", "体力"], net: ["courier", "伝書"], media: ["song", "音"], quests: ["quests", "依頼"] })
+    readonly property var widths: ({ clock: 240, weather: 250, perf: 290, net: 220, media: 320 })
+    readonly property var titles: ({ clock: ["time of day", "刻"], weather: ["expedition", "天候"], perf: ["vitals", "体力"], net: ["courier", "伝書"], media: ["song", "音"] })
 
     Variants {
         model: Quickshell.screens
@@ -150,7 +149,7 @@ Scope {
                                     x: 16; y: 44
                                     width: parent.width - 32
                                     height: parent.height - 58
-                                    sourceComponent: ({ clock: clockC, weather: weatherC, perf: perfC, net: netC, media: mediaC, quests: questsC })[card.modelData] ?? null
+                                    sourceComponent: ({ clock: clockC, weather: weatherC, perf: perfC, net: netC, media: mediaC })[card.modelData] ?? null
                                 }
                             }
                         }
@@ -322,41 +321,6 @@ Scope {
                             Controls { anchors.centerIn: parent; size: 18; play: 36 }
                             Lb { anchors { right: parent.right; verticalCenter: parent.verticalCenter } visible: !!Media.player?.lengthSupported; text: Media.time(Media.player?.length); px: 9 }
                         }
-                    }
-                }
-            }
-
-            // ---- Quests: Hunter Rank and the first active quests ----
-            Component {
-                id: questsC
-                Item {
-                    Row {
-                        id: rank
-                        spacing: 6
-                        Text { anchors.baseline: hrn.baseline; text: "HR"; color: Theme.gold; font { family: Theme.dot; pixelSize: 16; weight: Font.Bold } }
-                        Text { id: hrn; text: Quests.rank; color: Theme.fg; font { family: Theme.dot; pixelSize: 34; weight: Font.Bold } }
-                    }
-                    Column {
-                        anchors { left: rank.right; leftMargin: 16; right: parent.right; verticalCenter: rank.verticalCenter }
-                        spacing: 5
-                        Lb { anchors.right: parent.right; text: `${Quests.points - Quests.floor} / ${Quests.ceil - Quests.floor} hrp`; px: 9; color: Theme.hilite }
-                        Gauge { width: parent.width; height: 8; f: Quests.progress; color: Theme.accent }
-                    }
-                    Column {
-                        anchors { left: parent.left; right: parent.right; top: rank.bottom; topMargin: 10 }
-                        spacing: 4
-                        Text { visible: !Quests.active.length; text: "No quests posted · Super+J"; color: Theme.mute; font { family: Theme.ui; pixelSize: 12 } }
-                        Repeater {
-                            model: Quests.active.slice(0, 3)
-                            Item {
-                                required property var modelData
-                                width: parent.width; height: 26
-                                Diamond { anchors.verticalCenter: parent.verticalCenter; size: 7; color: Theme.hilite }
-                                Text { anchors { left: parent.left; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: parent.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 13; weight: Font.Bold } }
-                                Dash { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
-                            }
-                        }
-                        Lb { visible: Quests.active.length > 3; text: `+${Quests.active.length - 3} more in the quest log`; px: 9 }
                     }
                 }
             }
