@@ -26,7 +26,7 @@ Singleton {
 
     property QtObject b: null
     Component.onCompleted: {
-        const file = kind === "hyprland" ? "wm/HyprWm.qml" : "wm/GenericWm.qml";
+        const file = ({ hyprland: "wm/HyprWm.qml", niri: "wm/NiriWm.qml" })[kind] ?? "wm/GenericWm.qml";
         const c = Qt.createComponent(Qt.resolvedUrl(file));
         if (c.status !== Component.Ready) { console.warn("Wm:", c.errorString()); return; }
         const o = c.createObject(root);

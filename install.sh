@@ -3,6 +3,7 @@
 #   ./install.sh                link the Hyprland config, the shell, fonts, kitty/qt themes and the `rice` script,
 #                               turn on the release check, and start rise
 #   ./install.sh --remove       stop the rise shell (if it is live) and remove the shell links (~/.config/hypr stays)
+#   ./install.sh --niri         also link the niri config (~/.config/niri), for a RISE session on niri (26.04+)
 #   ./install.sh --restore-glyph  point ~/.config/{hypr,kitty,qtengine} back at glyph-rice, if it is installed
 #   ./install.sh --sddm         install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off     drop the RISE login theme (sudo): back to whatever theme was set before
@@ -71,6 +72,33 @@ case "${1:-}" in
         say "removed. your files in $DIR are untouched"
         [ "$(readlink -f "$HOME/.config/hypr")" = "$DIR/hypr" ] &&
             echo "  ~/.config/hypr still points at $DIR/hypr (Hyprland needs a config): --restore-glyph, or link your own" ;;
+    --niri)
+        command -v niri >/dev/null || { say "niri isn't installed: sudo pacman -S niri xwayland-satellite"; exit 1; }
+        mkdir -p "$RCFG"
+        [ -e "$RCFG/niri-user.kdl" ] || cat > "$RCFG/niri-user.kdl" <<'EOF'
+// your niri layer, included last by ~/.config/niri/config.kdl. `rice update` never touches this file.
+// Examples:
+// output "eDP-1" {
+//     mode "1920x1080@60"
+//     scale 1
+// }
+// input {
+//     keyboard {
+//         xkb {
+//             layout "us,de"
+//         }
+//     }
+// }
+// binds {
+//     Mod+W { spawn "firefox"; }
+// }
+EOF
+        out=$(cd "$HOME" && niri validate -c "$DIR/niri/config.kdl" 2>&1 || true)
+        if ! grep -q "config is valid" <<<"$out"; then
+            say "the niri config did not pass, nothing was changed:"; grep -v DEBUG <<<"$out" | tail -n 12; exit 1
+        fi
+        relink niri "$DIR/niri"
+        say "niri: pick the niri session on the login screen (Tab on the RISE login cycles sessions). Launcher: Mod+D" ;;
     --restore-glyph)
         [ -d "$GLYPH" ] || { say "glyph-rice isn't installed ($GLYPH is missing)"; exit 1; }
         for n in hypr kitty qtengine; do
@@ -137,6 +165,8 @@ case "${1:-}" in
         [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ] || miss="$miss polkit-gnome"
         [ -z "$miss" ] || say "not found (optional, the feature that needs it stays off):$miss"
         [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl reload >/dev/null
+        command -v niri >/dev/null && [ "$(readlink -f "$HOME/.config/niri")" != "$DIR/niri" ] &&
+            say "niri is installed: ./install.sh --niri adds a RISE session on it"
         mkdir -p "$HOME/.local/state/rice"; echo rise > "$HOME/.local/state/rice/shell"
         [ -x "$RICE" ] && { "$RICE" restart >/dev/null 2>&1 & }
         say "installed. rise is running" ;;
@@ -167,5 +197,5 @@ case "${1:-}" in
         grep -qx 'Current=rise' /etc/sddm.conf.d/zz-glyph.conf 2>/dev/null && sudo rm -f /etc/sddm.conf.d/zz-glyph.conf
         now=$(cat /etc/sddm.conf /etc/sddm.conf.d/*.conf 2>/dev/null | sed -n 's/^Current=//p' | tail -1)
         say "login theme: ${now:-the sddm default}" ;;
-    *) echo "usage: $0 [--remove | --restore-glyph | --sddm | --sddm-off]"; exit 1 ;;
+    *) echo "usage: $0 [--remove | --niri | --restore-glyph | --sddm | --sddm-off]"; exit 1 ;;
 esac

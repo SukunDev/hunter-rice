@@ -73,6 +73,7 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 |---|---|
 | `./install.sh` | links the Hyprland config, the shell, fonts, kitty/qt themes and the `rice` script, copies the bundled wallpapers to `~/Pictures/Wallpapers`, turns on the release check, starts RISE |
 | `./install.sh --remove` | stops RISE, turns off the release check and removes the shell links; the repo is untouched |
+| `./install.sh --niri` | also links the niri config, for a RISE session on [niri](#niri) |
 | `./install.sh --restore-glyph` | points `~/.config/{hypr,kitty,qtengine}` back at glyph-rice, if you had it |
 | `./install.sh --sddm` | login theme (sudo); preview first: `sddm-greeter-qt6 --test-mode --theme sddm/rise` |
 | `./install.sh --sddm-off` | drops the RISE login theme, back to the one set before (sudo) |
@@ -81,6 +82,7 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | repo | goes to |
 |---|---|
 | `hypr/` | `~/.config/hypr` (Hyprland: binds, rules, autostart, defaults) |
+| `niri/` | `~/.config/niri` (only with `--niri`) |
 | `quickshell/rise/` | `~/.config/quickshell/rise` |
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
 | `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
@@ -92,6 +94,16 @@ action (`rice do` lists them: `overview`, `quick`, `settings`, `switchNext`…),
 shell; on Hyprland the binds use its globals (`shell:<action>`) instead. Your own Hyprland binds and tweaks go in
 `~/.config/rise/user.lua`, loaded last and never touched by updates. The shell keeps its settings in `~/.config/rise/`
 (`rules.json`) and `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
+
+<h3 align="center">Niri</h3>
+
+RISE also runs as a [niri](https://github.com/YaLTeR/niri) session (26.04 or newer): `sudo pacman -S niri xwayland-satellite`,
+then `./install.sh --niri`, then pick niri on the login screen. The shell paints niri's borders, tabs, gaps, rounding and
+shadow (`~/.config/rise/niri-look.kdl`, reloaded live); your own outputs, layouts and binds go in `~/.config/rise/niri-user.kdl`.
+
+What differs from Hyprland: the Quest Board is `Mod` `D` (niri can't bind a bare tap of Super); window groups are niri's
+tabbed columns (`Mod` `,` takes the next window in, `Mod` `U` lets it out, `Mod` `Shift` `,` shows them as tabs); the
+Hunting Map shows app icons instead of live thumbnails; no blur and no night light. The rest of the shell, Alt-Tab included, behaves as on Hyprland. Other compositors get the panels too: bind `rice do <action>` in their config.
 
 <h3 align="center">Updates</h3>
 

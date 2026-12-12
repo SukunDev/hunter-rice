@@ -131,7 +131,10 @@ Singleton {
     // чтобы перезагрузка шелла не сбрасывала счётчик простоя. inhibit_sleep = 3 — сон ждёт, пока лок встанет (сам hypridle
     // так ждёт только hyprlock): иначе лок засыпает недоподнятым, а на пробуждении мониторы моргают — монитор, пропавший
     // в первые ~0.5 с жизни лока, роняет qs (#5)
+    // RISE_NESTED: a test instance inside another session (niri in a window) — leave that session's hypridle and night light be
+    readonly property bool nested: !!Quickshell.env("RISE_NESTED")
     function idle() {
+        if (nested) return;
         idleDone = true;
         const s = store, dpms = a => Wm.dpmsCmd(a === "on"); // "" — компоновщик без dpms: экран не гасим
         const at = (min, on, back) => min ? `\nlistener {\n    timeout = ${min * 60}\n    on-timeout = ${on}${back ? `\n    on-resume = ${back}` : ""}\n}\n` : "";
@@ -146,7 +149,7 @@ Singleton {
     function brightness() { Quickshell.execDetached(["brightnessctl", "-q", "set", store.brightness + "%"]); }
     // hyprsunset — только Hyprland (его протокол цвета экрана)
     function night() {
-        if (!Wm.caps.nightLight) return;
+        if (!Wm.caps.nightLight || nested) return;
         Quickshell.execDetached(["sh", "-c", store.night ? `pkill -x hyprsunset; exec hyprsunset -t ${store.warmth}` : "pkill -x hyprsunset"]);
     }
 

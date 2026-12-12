@@ -1075,7 +1075,7 @@ PanelWindow {
                     height: Math.max(implicitHeight, wPrev.implicitHeight)
                     Column {
                         spacing: 14
-                        Toggle { width: 250; text: "blur"; on: root.r.blur; onFlip: { root.r.blur = !root.r.blur; Theme.apply(); } }
+                        Toggle { visible: !!Wm.caps.blur; width: 250; text: "blur"; on: root.r.blur; onFlip: { root.r.blur = !root.r.blur; Theme.apply(); } }
                         Toggle { width: 250; text: "shadow"; on: root.r.shadow; onFlip: { root.r.shadow = !root.r.shadow; Theme.apply(); } }
                         Toggle { width: 250; text: "motion"; on: root.r.motion; onFlip: { root.r.motion = !root.r.motion; Rules.motion(); } }
                     }
@@ -1165,6 +1165,7 @@ PanelWindow {
                 }
                 Card {
                     id: dNight
+                    visible: !!Wm.caps.nightLight // hyprsunset: Hyprland only
                     title: "night light"
                     kanji: "夜"
                     width: 470
