@@ -147,10 +147,16 @@ Singleton {
                                        + 'printf %s "$2" > "$f"; pkill -x hypridle; exec hypridle -c "$f"', "sh", dir, conf]);
     }
     function brightness() { Quickshell.execDetached(["brightnessctl", "-q", "set", store.brightness + "%"]); }
-    // hyprsunset — только Hyprland (его протокол цвета экрана)
+    // ночник: hyprsunset на Hyprland, wlsunset в остальных (Wm.nightCmd); нет ни того, ни другого — caps.nightLight false
+    // the helper is looked up at start (Wm.tools): a night() before the answer runs once it is known
+    readonly property bool nightReady: !!Wm.caps.nightLight
+    property bool nightWanted: false
+    onNightReadyChanged: if (nightReady && nightWanted) night()
     function night() {
-        if (!Wm.caps.nightLight || nested) return;
-        Quickshell.execDetached(["sh", "-c", store.night ? `pkill -x hyprsunset; exec hyprsunset -t ${store.warmth}` : "pkill -x hyprsunset"]);
+        if (!nightReady) { nightWanted = true; return; }
+        nightWanted = false;
+        if (nested) return;
+        Quickshell.execDetached(["sh", "-c", "pkill -x hyprsunset; pkill -x wlsunset; " + (store.night ? "exec " + Wm.nightCmd(store.warmth) : "")]);
     }
 
     // палитра: Theme перекрашивается сам (биндинги на pal), здесь — то, что живёт вне шелла

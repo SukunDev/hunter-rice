@@ -178,7 +178,8 @@ EOF
         # what the config and the shell call; nothing breaks without them, that one feature just does nothing
         miss=
         for b in kitty jq curl python3 grim slurp wl-copy wl-paste cliphist magick playerctl wpctl brightnessctl hypridle \
-                 hyprsunset hyprpicker gpu-screen-recorder gnome-keyring-daemon trash-empty mpris-proxy ydotool; do
+                 hyprsunset hyprpicker gpu-screen-recorder gnome-keyring-daemon trash-empty mpris-proxy ydotool \
+                 wlsunset wlr-randr wlopm; do
             command -v "$b" >/dev/null || miss="$miss $b"
         done
         [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ] || miss="$miss polkit-gnome"

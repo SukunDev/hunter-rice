@@ -35,7 +35,8 @@ PanelWindow {
     mask: Region { item: scroll }
 
     readonly property int active: Wm.focusedWs
-    readonly property int count: 5 // selalu 5 workspace
+    // 5 zones; with only a workspace list (ext-workspace, generic Wm) as many as the compositor has
+    readonly property int count: Wm.caps.workspaces ? 5 : Math.min(10, Wm.workspaces.length)
     readonly property var top: ToplevelManager.activeToplevel
     readonly property var bat: UPower.displayDevice
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -117,13 +118,13 @@ PanelWindow {
             Diamond { anchors.horizontalCenter: parent.horizontalCenter; size: 6; color: Theme.goldDim }
 
             Repeater {
-                model: Wm.caps.workspaces ? root.count : 0 // no workspaces (generic Wm): no strip
+                model: Wm.caps.workspaces || Wm.caps.workspaceList ? root.count : 0 // no workspaces at all: no strip
                 Item {
                     id: ws
                     required property int index
                     readonly property int n: index + 1
                     readonly property bool on: root.active === n
-                    readonly property bool occ: (Wm.workspaces.find(w => w.id === n)?.windows ?? 0) > 0
+                    readonly property bool occ: (Wm.workspaces.find(w => w.id === n)?.windows ?? 0) > 0 // -1: unknown, no tick
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 44; height: root.count > 7 ? 29 : 35
                     Brush {

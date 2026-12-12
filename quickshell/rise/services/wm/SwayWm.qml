@@ -12,12 +12,13 @@ Scope {
     id: root
 
     property var actions: []
+    property var tools: ({}) // optional binaries that are installed (Wm)
     signal reloaded()
     signal shortcut(string name, bool down)
 
     property bool fx: false // SwayFX: get_version says 0.x, sway itself 1.x
     readonly property var caps: ({ workspaces: true, geometry: true, thumbnails: false, groups: true, blur: fx, animations: false,
-                                   monitorConfig: true, input: true, nightLight: false, globals: false })
+                                   monitorConfig: true, input: true, nightLight: !!tools.wlsunset, globals: false })
 
     function cmd(c) { I3.dispatch(c); }
     function json(args, cb) {
@@ -116,6 +117,7 @@ Scope {
     function moveWindow(id, n) { cmd(`[con_id=${id}] move container to workspace number ${n}`); }
     function closeWindow(id) { cmd(`[con_id=${id}] kill`); }
     function exit() { cmd("exit"); }
+    function nightCmd(k) { return `wlsunset -t ${k} -T ${k + 1} -S 00:00 -s 23:59`; }
     function dpmsCmd(on) { return `swaymsg output '*' power ${on ? "on" : "off"}`; }
 
     // ---- the look, at runtime (a `swaymsg reload` brings the config's defaults back: Wm.reloaded re-applies) ----

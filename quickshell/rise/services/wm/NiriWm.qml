@@ -11,11 +11,12 @@ Scope {
     id: root
 
     property var actions: []
+    property var tools: ({}) // optional binaries that are installed (Wm)
     signal reloaded()
     signal shortcut(string name, bool down)
 
     readonly property var caps: ({ workspaces: true, geometry: false, thumbnails: false, groups: true, blur: false, animations: true,
-                                   monitorConfig: true, input: true, nightLight: false, globals: false })
+                                   monitorConfig: true, input: true, nightLight: !!tools.wlsunset, globals: false })
 
     // ---- state from the event stream ----
     property var wsList: []   // niri workspaces as sent
@@ -118,6 +119,7 @@ Scope {
     function moveWindow(id, n) { act("move-window-to-workspace", "--window-id", id, "--focus", "false", n); }
     function closeWindow(id) { act("close-window", "--id", id); }
     function exit() { act("quit", "--skip-confirmation"); }
+    function nightCmd(k) { return `wlsunset -t ${k} -T ${k + 1} -S 00:00 -s 23:59`; }
     function dpmsCmd(on) { return `niri msg action power-${on ? "on" : "off"}-monitors`; }
 
     // ---- the look: one KDL file, three parts (look, input, motion), rewritten whole; niri reloads it by itself ----

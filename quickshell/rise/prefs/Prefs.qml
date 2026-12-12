@@ -1235,7 +1235,7 @@ PanelWindow {
         Page {
             id: inp
             k: 8
-            caption: "input · keyboard · touchpad"
+            caption: Wm.caps.input ? "input · keyboard · touchpad" : `input · set in ${Wm.kind}'s own config, not here`
             property int n: 0 // сколько «напечатано»; 0 — клавиша отпущена
             Timer {
                 running: inp.visible && root.visible

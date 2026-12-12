@@ -8,11 +8,12 @@ Scope {
     id: root
 
     property var actions: []
+    property var tools: ({}) // optional binaries that are installed (Wm)
     signal reloaded()
     signal shortcut(string name, bool down)
 
     readonly property var caps: ({ workspaces: true, geometry: true, thumbnails: true, groups: true, blur: true, animations: true,
-                                   monitorConfig: true, input: true, nightLight: true, globals: true })
+                                   monitorConfig: true, input: true, nightLight: !!tools.hyprsunset, globals: true })
 
     // lastIpcObject comes with refresh(): geometry, workspace, focus history
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.lastIpcObject && t.lastIpcObject.at).map(t => {
@@ -39,6 +40,7 @@ Scope {
     function moveWindow(id, n) { Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${n}", window = "${at(id)}", follow = false })`); Qt.callLater(Hyprland.refreshToplevels); }
     function closeWindow(id) { Hyprland.dispatch(`hl.dsp.window.close({ window = "${at(id)}" })`); Qt.callLater(Hyprland.refreshToplevels); }
     function exit() { Hyprland.dispatch("hl.dsp.exit()"); }
+    function nightCmd(k) { return `hyprsunset -t ${k}`; }
     function dpmsCmd(on) { return `hyprctl dispatch 'hl.dsp.dpms({action = "${on ? "on" : "off"}"})'`; }
 
     // layer rules for our namespaces, once per config load: power fades, the rest has no compositor animation (the shell

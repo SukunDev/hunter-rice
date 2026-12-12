@@ -119,6 +119,65 @@ no gradients) and windows don't animate; window groups are tabbed containers (`M
 it again); the Hunting Map shows app icons instead of live thumbnails; no night light. On plain sway the corners are square
 and there is no blur.
 
+<h3 align="center">Other compositors</h3>
+
+Any wlroots-style compositor with layer-shell and foreign-toplevel (labwc, river, MangoWC, Wayfire…) gets the whole shell
+through standard protocols: every panel, Alt-Tab, the Hunting Map (one zone with every window), the lock screen and
+notifications. The bar lists the compositor's workspaces if it offers ext-workspace. Optional helpers fill in the rest:
+`wlr-randr` (mode and scale in Options → Display), `wlopm` (screens off when idle), `wlsunset` (night light).
+What stays with the compositor's own config: borders and their colours, input settings, window rules.
+
+Start the shell from the compositor's autostart with `~/.config/quickshell/rice/rice start`, and bind the panels to
+`~/.config/quickshell/rice/rice do <action>` (`rice do` lists them):
+
+<details>
+<summary><b>labwc</b> (<code>~/.config/labwc/autostart</code> and <code>rc.xml</code>)</summary>
+
+```sh
+# autostart
+~/.config/quickshell/rice/rice start &
+```
+
+```xml
+<!-- inside <keyboard> in rc.xml -->
+<keybind key="W-d"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice do launcher'"/></keybind>
+<keybind key="W-Tab"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice do overview'"/></keybind>
+<keybind key="W-a"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice do quick'"/></keybind>
+<keybind key="W-space"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice do altar'"/></keybind>
+<keybind key="W-l"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice lock'"/></keybind>
+<keybind key="A-Tab"><action name="Execute" command="sh -c '~/.config/quickshell/rice/rice do switchNext'"/></keybind>
+```
+</details>
+
+<details>
+<summary><b>river</b> (<code>~/.config/river/init</code>)</summary>
+
+```sh
+rice=~/.config/quickshell/rice/rice
+riverctl spawn "$rice start"
+riverctl map normal Super D spawn "$rice do launcher"
+riverctl map normal Super Tab spawn "$rice do overview"
+riverctl map normal Super A spawn "$rice do quick"
+riverctl map normal Super Space spawn "$rice do altar"
+riverctl map normal Super L spawn "$rice lock"
+riverctl map normal Alt Tab spawn "$rice do switchNext"
+```
+</details>
+
+<details>
+<summary><b>MangoWC</b> (<code>~/.config/mango/config.conf</code>)</summary>
+
+```ini
+exec-once=~/.config/quickshell/rice/rice start
+bind=SUPER,d,spawn_shell,~/.config/quickshell/rice/rice do launcher
+bind=SUPER,Tab,spawn_shell,~/.config/quickshell/rice/rice do overview
+bind=SUPER,a,spawn_shell,~/.config/quickshell/rice/rice do quick
+bind=SUPER,space,spawn_shell,~/.config/quickshell/rice/rice do altar
+bind=SUPER,l,spawn_shell,~/.config/quickshell/rice/rice lock
+bind=ALT,Tab,spawn_shell,~/.config/quickshell/rice/rice do switchNext
+```
+</details>
+
 <h3 align="center">Updates</h3>
 
 Updating is one command: `rice update`. It fast-forwards the repo to the newest release (tags `v1.2.3`) and reruns `install.sh` only if the install files changed; the shell reloads everything else by itself.
@@ -157,6 +216,7 @@ To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.
 | **Session** | `polkit-gnome` · `gnome-keyring` · `wl-clipboard` + `cliphist` · `hypridle` · `hyprsunset` (night light) · `brightnessctl` · `playerctl` · `wireplumber` · `trash-cli` · `bluez-utils` (`mpris-proxy`) |
 | **Tools** | `grim` + `slurp` (Snapshot) · `gpu-screen-recorder` · `hyprpicker` · `ydotool` · `thunar` · `pavucontrol` |
 | **Look** | `imagemagick` (screen-sized wallpaper copies) · `kitty` (image logo in fastfetch) · `papirus-icon-theme` |
+| **Other compositors** | `wlr-randr` (display modes) · `wlopm` (screens off when idle) · `wlsunset` (night light on niri, sway and the rest) |
 | **Optional** | `sddm` (login theme) · `grub` + `plymouth` (boot themes) · `qt6-shadertools` (only to rebuild the shaders: `qsb --qt6`) |
 
 Fonts are bundled under the OFL in `fonts/`: **Cinzel**, **Zen Maru Gothic** and **Yuji Syuku** (subset to the glyphs RISE uses).
