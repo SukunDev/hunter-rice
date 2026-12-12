@@ -4,6 +4,7 @@
 
 Kamura's ink meets Elgado's gothic brass: midnight navy, moon silver, brass filigree and one qurio crimson for what is live.
 Japanese is only decoration (seals, panel accents, the scroll bar); everything you act on is in English.
+Runs on Hyprland (the full look), [niri](#niri), [sway / SwayFX](#sway--swayfx) and [other compositors](#other-compositors).
 
 Grown from the engine of [**glyph-rice**](https://github.com/Nebelung-cloud/glyph-rice) by [**Nebelung-cloud**](https://github.com/Nebelung-cloud); stands on its own now, Hyprland config included (see [Credits](#credits)).
 
@@ -105,7 +106,7 @@ shadow (`~/.config/rise/niri-look.kdl`, reloaded live); your own outputs, layout
 
 What differs from Hyprland: the Quest Board is `Mod` `D` (niri can't bind a bare tap of Super); window groups are niri's
 tabbed columns (`Mod` `,` takes the next window in, `Mod` `U` lets it out, `Mod` `Shift` `,` shows them as tabs); the
-Hunting Map shows app icons instead of live thumbnails; no blur and no night light. The rest of the shell, Alt-Tab included, behaves as on Hyprland. Other compositors get the panels too: bind `rice do <action>` in their config.
+Hunting Map shows app icons instead of live thumbnails; no blur, and night light needs `wlsunset`. The rest of the shell, Alt-Tab included, behaves as on Hyprland. Other compositors get the panels too: bind `rice do <action>` in their config.
 
 <h3 align="center">Sway / SwayFX</h3>
 
@@ -116,7 +117,7 @@ config and adds a **RISE (Sway)** session to the login screen; your own outputs,
 
 What differs from Hyprland: a tap of `Super` still opens the Quest Board (or `Mod` `D`); borders are one colour (sway draws
 no gradients) and windows don't animate; window groups are tabbed containers (`Mod` `,` makes one, `Mod` `Shift` `,` splits
-it again); the Hunting Map shows app icons instead of live thumbnails; no night light. On plain sway the corners are square
+it again); the Hunting Map shows app icons instead of live thumbnails; night light needs `wlsunset`. On plain sway the corners are square
 and there is no blur.
 
 <h3 align="center">Other compositors</h3>
@@ -212,7 +213,8 @@ To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.
 
 | | |
 |---|---|
-| **Shell** | `quickshell` 0.3+ (Qt 6.9+) · `hyprland` 0.56+ (Lua config) · `python3` · `jq` · `curl` (weather, lyrics from lrclib) |
+| **Compositor** | `hyprland` 0.56+ (Lua config), or `niri` 26.04+ (+ `xwayland-satellite`), or `swayfx` / `sway` 1.12, or another wlroots compositor |
+| **Shell** | `quickshell` 0.3+ (Qt 6.9+) · `python3` · `jq` · `curl` (weather, lyrics from lrclib) |
 | **Session** | `polkit-gnome` · `gnome-keyring` · `wl-clipboard` + `cliphist` · `hypridle` · `hyprsunset` (night light) · `brightnessctl` · `playerctl` · `wireplumber` · `trash-cli` · `bluez-utils` (`mpris-proxy`) |
 | **Tools** | `grim` + `slurp` (Snapshot) · `gpu-screen-recorder` · `hyprpicker` · `ydotool` · `thunar` · `pavucontrol` |
 | **Look** | `imagemagick` (screen-sized wallpaper copies) · `kitty` (image logo in fastfetch) · `papirus-icon-theme` |
@@ -248,8 +250,9 @@ CachyOS's Hyprland edition logs in through greetd. The SDDM theme only shows onc
 Your user isn't in the `input` group; see the tip under [Install](#install).
 
 **Where do my own binds go?**
-In `~/.config/rise/user.lua`, which updates never touch. A `Super`+key of your own also needs the launcher interrupt
-(examples in that file), or a tap of `Super` opens the Quest Board after it.
+In `~/.config/rise/`, which updates never touch: `user.lua` on Hyprland, `niri-user.kdl` on niri, `sway-user.conf` on
+sway. On Hyprland a `Super`+key of your own also needs the launcher interrupt (examples in that file), or a tap of `Super`
+opens the Quest Board after it.
 
 **I used glyph-rice before.**
 The installer copies your old `~/.config/hypr/user.lua` to `~/.config/rise/user.lua` and repoints the links; glyph's
