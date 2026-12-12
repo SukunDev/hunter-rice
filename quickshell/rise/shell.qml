@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import qs.components
+import qs.services
 import "bar"
 import "buds"
 import "cal"
@@ -49,9 +49,9 @@ ShellRoot {
         function onWallRequested() { walls.call("open"); }
     }
     Glyph {}
-    Rampage {}
+    Rampage { id: rampage }
     Lazy { id: overview; component: Overview {} }
-    Switcher {}
+    Switcher { id: switcher }
     Lazy { id: questLog; component: QuestLog {} }
     Buds {}
     Lazy { id: cal; component: Cal {} }
@@ -80,9 +80,9 @@ ShellRoot {
         }
     }
 
-    // hypr как у demonshot: его Rules (settings/Rules.qml, тот же ~/.config/demonshot/rules.json) ставит монитор, ввод,
-    // движение, ночник и hypridle; сверху Theme.apply — свои цвета рамок, скругление и kitty. Его же зовём при смене темы
+    // на старте: действия (Wm регистрирует их у компоновщика), вид окон, монитор, ввод, движение (hypr()), ночник и hypridle
     Component.onCompleted: {
+        Wm.actions = ["launcher", "launcherArm", "launcherInterrupt"].concat(Object.keys(acts));
         // rise: the default wallpaper moved from assets/wall.jpg to assets/walls/magnamalo-dusk.jpg
         if (Theme.state.wall.endsWith("/assets/wall.jpg")) Theme.state.wall = Quickshell.shellPath("assets/walls/magnamalo-dusk.jpg");
         hypr();
@@ -91,9 +91,8 @@ ShellRoot {
         Rules.night();
         Rules.idle();
     }
-    // то, что живёт в конфиге hypr. Он перечитывает его сам: сохранили любой файл hypr (ссылки живые — и git pull, и смена
-    // ветки), hyprctl reload — и возвращает умолчания variables.lua: рамки demonshot, монитор, ввод, анимации. Накладываем
-    // своё заново. hyprctl eval configreloaded не шлёт — петли нет. Ночник и hypridle — свои процессы, reload их не трогает
+    // то, что живёт в конфиге компоновщика. Перечитал его (сохранили файл hypr/, hyprctl reload) — вернулись его умолчания:
+    // накладываем своё заново (Wm.reloaded). hyprctl eval configreloaded не шлёт — петли нет
     function hypr() {
         Theme.layerRules();
         Rules.monitor();
@@ -102,8 +101,9 @@ ShellRoot {
         Theme.apply();
     }
     Connections {
-        target: Hyprland
-        function onRawEvent(e) { if (e.name === "configreloaded") shell.hypr(); }
+        target: Wm
+        function onReloaded() { shell.hypr(); }
+        function onShortcut(name, down) { shell.run(name, down); }
     }
     Connections {
         target: Theme
@@ -151,32 +151,43 @@ ShellRoot {
         function onGameChanged() { Rules.motion(); Theme.apply(); }
     }
 
-    // тап Super — лаунчер на отпускании; любой Super+<key> по пути шлёт interrupt, и лаунчер не открывается
+    // ---- the shell's actions: one table for every way in. On Hyprland they are globals, shell:<name>, bound in
+    // hypr/hyprland/keybinds.lua (Wm registers them); anywhere else the compositor's binds run `rice do <name>` (IPC below)
+    readonly property var acts: ({
+        altar: () => deck.toggle(),                        // Super+Space: Hunter Status
+        quick: () => quick.call("toggle"),                 // Super+A: Hunter's Kit
+        ward: () => quick.call("toggle"),                  // Super+N: the same
+        settings: () => prefs.call("toggle"),
+        power: () => power.item?.visible ? power.call("close") : power.call("open"),
+        shot: () => shot.call("open"),
+        pact: () => vpn.toggle(),
+        clip: () => clip.call("toggle"),
+        charms: () => charms.call("toggle"),
+        wall: () => walls.call("toggle"),
+        quests: () => questLog.call("toggle"),
+        overview: () => overview.call("toggle"),
+        game: () => Rules.store.game = !Rules.store.game,
+        switchNext: () => switcher.step(1),
+        switchPrev: () => switcher.step(-1),
+        switchCommit: () => switcher.commit(),
+        switchCancel: () => switcher.cancel(),
+        briUp: () => Backlight.step(1),
+        briDown: () => Backlight.step(-1),
+        rampageTest: () => rampage.test()
+    })
+    // a tap on Super opens the launcher on release; any Super+<key> on the way sends launcherInterrupt and it stays shut
     property bool interrupted: false
-    Shortcut {
-        name: "launcher"
-        description: "лаунчер (тап Super)"
-        onReleased: {
-            if (!shell.interrupted) launcher.call("toggle");
-            shell.interrupted = false;
-        }
+    function run(name, down) {
+        if (name === "launcher") { if (!down) { if (!interrupted) launcher.call("toggle"); interrupted = false; } return; }
+        if (name === "launcherArm") { if (down) interrupted = false; return; }
+        if (name === "launcherInterrupt") { if (down) interrupted = true; return; }
+        const f = acts[name];
+        if (down && f) f();
     }
-    Shortcut { name: "launcherArm"; description: "нажатие Super — сброс interrupt"; onPressed: shell.interrupted = false }
-    Shortcut { name: "launcherInterrupt"; description: "Super+<key> — не открывать лаунчер"; onPressed: shell.interrupted = true }
-    // Super+Space (алтарь у demonshot) — deck, дашборд снизу: лаунчер и так на тапе Super
-    Shortcut { name: "altar"; description: "deck: дашборд снизу"; onPressed: deck.toggle() }
-    Shortcut { name: "quick"; description: "быстрые настройки"; onPressed: quick.call("toggle") }
-    Shortcut { name: "ward"; description: "быстрые настройки"; onPressed: quick.call("toggle") } // Super+N у demonshot — те же тумблеры
-    Shortcut { name: "settings"; description: "настройки"; onPressed: prefs.call("toggle") }
-    Shortcut { name: "power"; description: "меню питания"; onPressed: power.item?.visible ? power.call("close") : power.call("open") }
-    Shortcut { name: "shot"; description: "скриншот"; onPressed: shot.call("open") }
-    Shortcut { name: "pact"; description: "vpn: clash verge"; onPressed: vpn.toggle() }
-    Shortcut { name: "clip"; description: "буфер обмена"; onPressed: clip.call("toggle") }
-    Shortcut { name: "charms"; description: "эмодзи, каомодзи, символы"; onPressed: charms.call("toggle") }
-    Shortcut { name: "wall"; description: "обои"; onPressed: walls.call("toggle") }
-    Shortcut { name: "quests"; description: "quest log"; onPressed: questLog.call("toggle") }
-    Shortcut { name: "overview"; description: "hunting map: all workspaces"; onPressed: overview.call("toggle") }
-    Shortcut { name: "game"; description: "игровой режим"; onPressed: Rules.store.game = !Rules.store.game }
-
-    component Shortcut: GlobalShortcut { appid: "shell" }
+    // `qs -p ~/.config/quickshell/rise ipc call rise run overview` — what `rice do overview` sends
+    IpcHandler {
+        target: "rise"
+        function run(name: string): void { name === "launcher" ? launcher.call("toggle") : shell.run(name, true); }
+        function actions(): string { return ["launcher"].concat(Object.keys(shell.acts)).join(" "); }
+    }
 }

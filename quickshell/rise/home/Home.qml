@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs
@@ -22,7 +21,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "rise-home"
 
-    readonly property bool home: (Hyprland.focusedWorkspace?.toplevels.values.length ?? 0) === 0
+    readonly property bool home: Wm.focusedCount === 0
     Binding { target: SysStats; property: "detailed"; value: root.home || Sys.deckOpen }
     // not in a delegate: a destroyed Binding doesn't restore — remove the widget and cava would run forever
     Binding { target: Cava; property: "active"; value: root.home && bento.model.some(w => w.id === "cava") }

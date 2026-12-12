@@ -87,7 +87,9 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | `fonts/` | `~/.local/share/fonts/rise` |
 | `systemd/rise-update.*` | `~/.config/systemd/user` (the release check) |
 
-`rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. Your own Hyprland binds and tweaks go in
+`rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. `rice do <action>` runs any panel or
+action (`rice do` lists them: `overview`, `quick`, `settings`, `switchNext`…), so the binds of any compositor can reach the
+shell; on Hyprland the binds use its globals (`shell:<action>`) instead. Your own Hyprland binds and tweaks go in
 `~/.config/rise/user.lua`, loaded last and never touched by updates. The shell keeps its settings in `~/.config/rise/`
 (`rules.json`) and `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
 

@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
 import qs.components
+import qs.services
 
 // rise · sunbreak — the Hunting Map (Super+Tab): every workspace is a zone on the map, its windows drawn where they sit,
 // with live thumbnails. Click a zone — go there; click a window — focus it; drag a window onto another zone — move it
@@ -19,26 +19,26 @@ PanelWindow {
 
     function toggle() { shown ? close() : open(); }
     function open() {
-        Hyprland.refreshToplevels();
-        Hyprland.refreshWorkspaces();
-        sel = Math.max(1, Hyprland.focusedWorkspace?.id ?? 1);
+        Wm.refresh();
+        sel = Math.max(1, Wm.focusedWs);
         shown = true;
         keys.forceActiveFocus();
     }
     function close() { shown = false; dragging = null; }
-    function go(n) { Hyprland.dispatch(`hl.dsp.focus({ workspace = "${n}" })`); close(); }
-    function focusWin(addr) { Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${addr}" })`); close(); }
-    function moveWin(addr, n) { Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${n}", window = "address:0x${addr}", follow = false })`); Qt.callLater(Hyprland.refreshToplevels); }
-    function closeWin(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = "address:0x${addr}" })`); Qt.callLater(Hyprland.refreshToplevels); }
+    function go(n) { if (Wm.caps.workspaces) Wm.focusWorkspace(n); close(); }
+    function focusWin(id) { Wm.focusWindow(id); close(); }
+    function moveWin(id, n) { Wm.moveWindow(id, n); }
+    function closeWin(id) { Wm.closeWindow(id); }
 
-    // zones: 1…N, N = the last occupied or active workspace, at least 5, at most 10
-    readonly property int zones: Math.min(10, Math.max(5, Hyprland.focusedWorkspace?.id ?? 1, ...Hyprland.workspaces.values.filter(w => w.id > 0 && w.toplevels.values.length).map(w => w.id)))
+    // zones: 1…N, N = the last occupied or active workspace, at least 5, at most 10. No workspaces (generic Wm): one zone
+    // with every window, laid out as a grid (no geometry either)
+    readonly property int zones: !Wm.caps.workspaces ? 1 : Math.min(10, Math.max(5, Wm.focusedWs, ...Wm.workspaces.filter(w => w.id > 0 && w.windows).map(w => w.id)))
     readonly property int cols: zones <= 3 ? zones : zones <= 6 ? 3 : 4
     readonly property int rows: Math.ceil(zones / cols)
-    readonly property var mon: Hyprland.focusedMonitor
+    readonly property var mon: Wm.monitor
     readonly property real monW: screen?.width ?? 1920
     readonly property real monH: screen?.height ?? 1080
-    readonly property var wins: shown ? Hyprland.toplevels.values.filter(t => t.lastIpcObject && !t.lastIpcObject.hidden && (t.lastIpcObject.workspace?.id ?? 0) > 0) : []
+    readonly property var wins: shown ? Wm.windows.filter(w => !w.hidden && w.ws > 0) : []
 
     property var dragging: null // address being dragged
     property int dragFrom: -1    // its zone, lifted above the others while dragging
@@ -119,7 +119,7 @@ PanelWindow {
                     id: zone
                     required property int index
                     readonly property int n: index + 1
-                    readonly property bool active: (Hyprland.focusedWorkspace?.id ?? 0) === n
+                    readonly property bool active: Wm.focusedWs === n
                     readonly property bool picked: root.sel === n
                     readonly property bool target: root.dragging && root.hoverZone === n
                     readonly property real sc: grid.zw / root.monW
@@ -161,17 +161,25 @@ PanelWindow {
                             anchors { fill: parent; margins: 6 }
                             clip: root.dragFrom !== zone.n
                             Repeater {
-                                model: root.wins.filter(w => w.lastIpcObject.workspace.id === zone.n)
+                                id: winsRep
+                                model: root.wins.filter(w => w.ws === zone.n)
                                 Item {
                                     id: win
                                     required property var modelData
-                                    readonly property var ipc: modelData.lastIpcObject
-                                    readonly property string addr: modelData.address
+                                    required property int index
+                                    readonly property var ipc: modelData
+                                    readonly property var addr: modelData.id
                                     readonly property real s: (canvas.width) / root.monW
-                                    x: (ipc.at[0] - (root.mon?.x ?? 0)) * s
-                                    y: (ipc.at[1] - (root.mon?.y ?? 0)) * s
-                                    width: Math.max(24, ipc.size[0] * s)
-                                    height: Math.max(18, ipc.size[1] * s)
+                                    // no geometry (generic Wm): a grid of equal cards
+                                    readonly property int gcols: Math.ceil(Math.sqrt(winsRep.count || 1))
+                                    readonly property real gw: canvas.width / gcols
+                                    readonly property real gh: canvas.height / Math.ceil((winsRep.count || 1) / gcols)
+                                    function gx() { return Wm.caps.geometry ? (ipc.x - (root.mon?.x ?? 0)) * s : (index % gcols) * gw + 3; }
+                                    function gy() { return Wm.caps.geometry ? (ipc.y - (root.mon?.y ?? 0)) * s : Math.floor(index / gcols) * gh + 3; }
+                                    x: gx()
+                                    y: gy()
+                                    width: Wm.caps.geometry ? Math.max(24, ipc.w * s) : gw - 6
+                                    height: Wm.caps.geometry ? Math.max(18, ipc.h * s) : gh - 6
                                     z: drag.active ? 10 : (ipc.floating ? 2 : 1)
 
                                     Rectangle {
@@ -183,14 +191,14 @@ PanelWindow {
                                         ScreencopyView {
                                             id: shot
                                             anchors { fill: parent; margins: 1 }
-                                            captureSource: root.shown ? win.modelData.wayland : null
+                                            captureSource: root.shown ? win.modelData.toplevel : null
                                             live: false
                                         }
                                         IconImage {
                                             anchors.centerIn: parent
                                             visible: !shot.hasContent
                                             implicitSize: Math.min(parent.width, parent.height) * 0.45
-                                            source: Quickshell.iconPath(DesktopEntries.heuristicLookup(win.ipc.class)?.icon ?? win.ipc.class, "application-x-executable")
+                                            source: Quickshell.iconPath(DesktopEntries.heuristicLookup(win.ipc.appId)?.icon ?? win.ipc.appId, "application-x-executable")
                                         }
                                         Rectangle { // title strip
                                             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -205,7 +213,7 @@ PanelWindow {
                                     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: root.closeWin(win.addr) }
                                     DragHandler {
                                         id: drag
-                                        target: win
+                                        target: Wm.caps.workspaces ? win : null
                                         onActiveChanged: {
                                             if (active) { root.dragging = win.addr; root.dragFrom = zone.n; return; }
                                             const n = root.hoverZone;
@@ -213,7 +221,7 @@ PanelWindow {
                                             root.dragFrom = -1;
                                             root.hoverZone = -1;
                                             if (n > 0 && n !== zone.n) root.moveWin(win.addr, n);
-                                            else { win.x = Qt.binding(() => (win.ipc.at[0] - (root.mon?.x ?? 0)) * win.s); win.y = Qt.binding(() => (win.ipc.at[1] - (root.mon?.y ?? 0)) * win.s); }
+                                            else { win.x = Qt.binding(() => win.gx()); win.y = Qt.binding(() => win.gy()); }
                                         }
                                         onCentroidChanged: {
                                             if (!active) return;

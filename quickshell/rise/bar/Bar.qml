@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Services.UPower
 import Quickshell.Wayland
@@ -35,13 +34,13 @@ PanelWindow {
     WlrLayershell.namespace: "rise-bar"
     mask: Region { item: scroll }
 
-    readonly property int active: Hyprland.focusedWorkspace?.id ?? 0
+    readonly property int active: Wm.focusedWs
     readonly property int count: 5 // selalu 5 workspace
     readonly property var top: ToplevelManager.activeToplevel
     readonly property var bat: UPower.displayDevice
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool batLow: UPower.onBattery && bat.percentage < 0.15
-    function go(ws) { Hyprland.dispatch(`hl.dsp.focus({ workspace = "${ws}" })`); }
+    function go(ws) { Wm.focusWorkspace(ws); }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -118,13 +117,13 @@ PanelWindow {
             Diamond { anchors.horizontalCenter: parent.horizontalCenter; size: 6; color: Theme.goldDim }
 
             Repeater {
-                model: root.count
+                model: Wm.caps.workspaces ? root.count : 0 // no workspaces (generic Wm): no strip
                 Item {
                     id: ws
                     required property int index
                     readonly property int n: index + 1
                     readonly property bool on: root.active === n
-                    readonly property bool occ: (Hyprland.workspaces.values.find(w => w.id === n)?.toplevels.values.length ?? 0) > 0
+                    readonly property bool occ: (Wm.workspaces.find(w => w.id === n)?.windows ?? 0) > 0
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 44; height: root.count > 7 ? 29 : 35
                     Brush {
@@ -163,7 +162,7 @@ PanelWindow {
             anchors { horizontalCenter: paper.horizontalCenter; top: head.bottom; topMargin: 10; bottom: clockCol.top; bottomMargin: 10 }
             width: 20
             clip: true
-            visible: Theme.state.barTitle && height > 60 && (Hyprland.focusedWorkspace?.toplevels.values.length ?? 0) > 0
+            visible: Theme.state.barTitle && height > 60 && Wm.focusedCount > 0
             Text {
                 x: (parent.width - width) / 2
                 y: (parent.height - height) / 2

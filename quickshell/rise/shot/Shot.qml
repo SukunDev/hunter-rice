@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.components
+import qs.services
 
 // скриншот: экран замирает (grim в файл, кадр под оверлеем) и гаснет; область — белая рамка 1px с точками по углам
 // и размером Doto, у курсора лупа — пиксели точками в круге и цвет. Режимы — чипы в пилюле снизу.
@@ -41,9 +41,8 @@ Scope {
 
     function open() {
         if (aim.visible) return;
-        const mon = Hyprland.focusedMonitor;
-        scr = Quickshell.screens.find(s => s.name === mon?.name) ?? Quickshell.screens[0];
-        Hyprland.refreshToplevels();
+        scr = Quickshell.screens.find(s => s.name === Wm.monitor.name) ?? Quickshell.screens[0];
+        Wm.refresh();
         picker.unloadImage(frozenImg.source); // холст держит кадр в памяти, пока не выгрузим
         freeze.next = `${run}/rise-frozen-${Date.now()}.ppm`; // ponytail: ppm без сжатия — grim 90 мс против 450 у png
         freeze.exec(["sh", "-c", 'rm -f "$3"/rise-frozen-*; grim -t ppm -o "$1" "$2" && echo ok', "sh", scr.name, freeze.next, run]);
@@ -90,11 +89,11 @@ Scope {
                 root.mode = 0;
                 root.drag = Qt.rect(0, 0, 0, 0);
                 const s = Theme.s;
-                root.wins = Hyprland.toplevels.values
-                    .filter(t => t.workspace?.id === Hyprland.focusedMonitor?.activeWorkspace?.id && t.lastIpcObject?.size)
-                    .sort((a, b) => (b.lastIpcObject.floating ?? false) - (a.lastIpcObject.floating ?? false)) // плавающие сверху
-                    .map(t => ({ x: (t.lastIpcObject.at[0] - root.scr.x) / s, y: (t.lastIpcObject.at[1] - root.scr.y) / s,
-                                 w: t.lastIpcObject.size[0] / s, h: t.lastIpcObject.size[1] / s }));
+                // окна текущего ws — только если компоновщик говорит их геометрию (Wm.caps.geometry)
+                root.wins = !Wm.caps.geometry ? [] : Wm.windows
+                    .filter(t => t.ws === Wm.focusedWs && !t.hidden && t.w > 0)
+                    .sort((a, b) => b.floating - a.floating) // плавающие сверху
+                    .map(t => ({ x: (t.x - root.scr.x) / s, y: (t.y - root.scr.y) / s, w: t.w / s, h: t.h / s }));
                 aim.snap = false;
                 aim.shown = true;
                 stage.forceActiveFocus();

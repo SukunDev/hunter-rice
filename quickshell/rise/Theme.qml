@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 import qs.settings
 import "schemes.js" as Schemes
 
@@ -211,14 +212,8 @@ Singleton {
     // 0 dark … 1 bright wallpaper, by its mean luminance: drives the adaptive dimming (Wall) and the home shade
     readonly property real wallBright: Math.max(0, Math.min(1, (st.wallLum - 0.32) / 0.4))
 
-    // Hyprland layer rules for our namespaces — glyph has the same for glyph-*. Once per config load (shell.qml hypr()):
-    // power fades, the rest has no compositor animation (the shell animates itself); panels get a frosted blur behind
-    // their opaque parts (ignore_alpha keeps the transparent areas of full-screen layers clear)
-    function layerRules() {
-        hypr('hl.layer_rule({ match = { namespace = "rise-power" }, animation = "fade" }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|vpn|deck|prefs|hot|cal|wall|back|overview)" }, no_anim = true }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(bar|island|quick|home|deck|cal|edge|buds|launcher|clip|charms|vpn|overview)" }, blur = true, ignore_alpha = 0.55 })');
-    }
+    // layer rules for our namespaces (blur, no compositor animation): the window manager's business, once per config load
+    function layerRules() { Wm.layerRules(); }
     readonly property var kanjiDigits: ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
     function kn(n) {
         n = Math.floor(n);
@@ -236,12 +231,8 @@ Singleton {
     readonly property var bars: ["layout", "wifi", "bluetooth", "sound", "notes", "battery", "mode", "power", "cat"]
 
     // ---- вид всего, что вне шелла. Зовёт только shell.qml: на старте, при смене темы и цвета ----
-    // hypr наследует demonshot: монитор, ввод, простой, ночник и движение ставит его же Rules (shell.qml), анимации — из
-    // конфига hypr. Отсюда — зазоры/рамка/blur/тени из его rules.json, а свои у glyph — цвета рамок, тени, групп, фон и
-    // скругление 20 (без них остались бы красные свечение и группы demonshot из hypr/variables.lua).
-    // Обратно к demonshot: `rice switch` делает hyprctl reload, его applyAll перекрасит
-    function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
-
+    // окна (рамки, группы, скругление, blur, тени, движение) — через Wm.applyLook: что из этого умеет компоновщик, решает он;
+    // монитор, ввод, простой и ночник ставит Rules (shell.qml)
     // kitty подключает этот файл после своих цветов (include в term/kitty/kitty.conf)
     FileView { id: kitty; path: Quickshell.env("HOME") + "/.config/rise/kitty.conf"; printErrors: false }
     // 16 ANSI из концепта: пастель только терминалу. Светлая тема их переставляет (make)
@@ -252,36 +243,19 @@ Singleton {
         // игровой режим (Rules.store.game) — поверх настроек, как ultra: рамка 1, без зазоров и скругления, tearing для
         // окон с immediate (игры, hyprland/rules.lua). Вышли — свои значения вернутся, allow_tearing — false, как в general.lua
         const r = Rules.store, g = r.game;
-        const c = x => `"rgb(${hex(x)})"`;
-        const ca = (x, aa) => `"rgba(${hex(x)}${aa})"`;
-        // тень: в тёмной — еле заметное белое свечение, в светлой — мягкая чёрная
-        const shadow = light ? "rgba(1C181433)" : "rgba(000000B0)"; // a soft ink shadow
-        hypr(`hl.config({ general = { gaps_in = ${g ? 0 : r.gapsIn}, gaps_out = ${g ? 0 : r.gapsOut}, border_size = ${g ? 1 : r.border}, allow_tearing = ${g}, `
-           + `col = { active_border = { colors = { ${c(accent)}, ${c(gold)} }, angle = 135 }, inactive_border = ${c(s3)} } }, `
-           + `decoration = { rounding = ${g ? 0 : st.rounding}, blur = { enabled = ${Rules.blurOn} }, shadow = { enabled = ${Rules.shadowOn}, range = 24, render_power = 3, color = "${shadow}" } }, `
-           // window groups, like Sunbreak's menu tabs: a grouped window wears brass (a plain one wears crimson→brass), a locked
-           // group crimson; the groupbar is a row of soft pills over blur — the chosen tab qurio crimson with cream bold text,
-           // the rest midnight navy with silver, a locked group's chosen tab brass with dark text
-           // (text_padding: a long title ends in "…" short of the pill's edge; Hyprland caps it at 22)
-           + `group = { col = { border_active = { colors = { ${c(hilite)}, ${c(gold)} }, angle = 90 }, border_inactive = ${ca(goldDim, "CC")}, `
-           + `border_locked_active = { colors = { ${c(accent)}, ${c(redDeep)} }, angle = 90 }, border_locked_inactive = ${ca(redDeep, "CC")} }, `
-           + `groupbar = { enabled = true, gradients = true, blur = true, height = 20, rounding = 7, gradient_rounding = 7, `
-           + `gaps_in = 4, gaps_out = 4, keep_upper_gap = true, indicator_height = 0, render_titles = true, text_padding = 12, `
-           + `font_family = "${ui}", font_size = 11, font_weight_active = "bold", font_weight_inactive = "medium", `
-           + `text_color = ${c(fg)}, text_color_inactive = ${c(silver)}, text_color_locked_active = ${c(bg)}, text_color_locked_inactive = ${c(silver)}, `
-           + `col = { active = ${ca(accent, "E6")}, inactive = ${ca(s3, "E0")}, locked_active = ${ca(gold, "E6")}, locked_inactive = ${ca(s3, "E0")} } } }, `
-           + `misc = { background_color = ${c(bg)} } })`);
-        // motion: windows bloom in with a soft settle, workspaces glide with a fade — like ink spreading on wet paper.
-        // Only at runtime: `rice switch glyph` reloads hypr and glyph's own curves come back
-        hypr('hl.curve("riseFlow", { type = "bezier", points = { { 0.22, 1.1 }, { 0.36, 1 } } }); '
-           + 'hl.curve("riseSoft", { type = "bezier", points = { { 0.4, 0 }, { 0.2, 1 } } }); '
-           + 'hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "riseFlow", style = "popin 85%" }); '
-           + 'hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.5, bezier = "riseSoft", style = "popin 92%" }); '
-           + 'hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "riseFlow" }); '
-           + 'hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "riseFlow", style = "slidefadevert 14%" }); '
-           + 'hl.animation({ leaf = "layersIn", enabled = true, speed = 4.5, bezier = "riseFlow", style = "popin 94%" }); '
-           + 'hl.animation({ leaf = "layersOut", enabled = true, speed = 3.5, bezier = "riseSoft", style = "fade" }); '
-           + 'hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "riseSoft" })');
+        // тень: в тёмной — мягкая чернильная, в светлой — мягкая чёрная. Цвета — hex без '#', 8 знаков с альфой
+        Wm.applyLook({
+            gapsIn: g ? 0 : r.gapsIn, gapsOut: g ? 0 : r.gapsOut, border: g ? 1 : r.border, tearing: g, rounding: g ? 0 : st.rounding,
+            blur: Rules.blurOn, shadow: Rules.shadowOn, shadowColor: light ? "1C181433" : "000000B0",
+            active: [hex(accent), hex(gold)], inactive: hex(s3), bg: hex(bg), font: ui,
+            // window groups, like Sunbreak's menu tabs: brass frame, crimson when locked; the groupbar a row of soft pills,
+            // the chosen tab qurio crimson with cream bold text, a locked group's chosen tab brass with dark text
+            group: {
+                active: [hex(hilite), hex(gold)], inactive: hex(goldDim) + "CC", lockedActive: [hex(accent), hex(redDeep)], lockedInactive: hex(redDeep) + "CC",
+                bar: { active: hex(accent) + "E6", inactive: hex(s3) + "E0", lockedActive: hex(gold) + "E6",
+                       text: hex(fg), textInactive: hex(silver), textLockedActive: hex(bg) }
+            }
+        });
 
         kitty.setText("# rise: пишет Theme.apply(), руками не править\n" + [
             ["font_family", "JetBrainsMono Nerd Font"], ["window_padding_width", "22 26"], ["cursor_trail", "0"],

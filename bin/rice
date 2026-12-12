@@ -7,6 +7,7 @@
 #   rice update [tag]   install the newest release (or the given tag)
 #   rice auto [on|off]  install new releases by themselves; off (default) — only notify, a click installs
 #   rice check          a newer release (tag v*) on GitHub? what `rice auto` says (systemd/rise-update.timer)
+#   rice do <action>    run a shell action (overview, quick, settings…; `rice do` lists them) — for any compositor's binds
 q=$HOME/.config/quickshell
 state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
 cur=rise # satu-satunya shell; tidak ada switch
@@ -150,6 +151,9 @@ case $1 in
     kill) stop "$cur" ;;
     lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
     check) check ;;
+    do)
+        if [ -z "$2" ]; then qs -p "$q/$cur" ipc call rise actions; exit; fi
+        exec qs -p "$q/$cur" ipc call rise run "$2" ;;
     update) update "$2" ;;
     auto)
         mkdir -p "$state"
@@ -161,5 +165,5 @@ case $1 in
         a=$(cat "$state/auto" 2>/dev/null || echo off)
         [ "$a" = on ] && echo "auto-update: on (new releases install by themselves)" || echo "auto-update: off (new releases are only announced; rice auto on to change)"
         ;;
-    *) sed -n '2,9s/^# //p' "$0"; exit 1 ;;
+    *) sed -n '2,10s/^# //p' "$0"; exit 1 ;;
 esac

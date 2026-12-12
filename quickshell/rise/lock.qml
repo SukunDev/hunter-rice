@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import "lock"
+import qs.services
 
 // блокировка — отдельный процесс, как в demonshot: qs -p …/glyph/lock.qml (его зовёт `rice lock`). Разблокировались — выходим.
 // Упал шелл — лок живёт; упал лок — Hyprland держит экран закрытым, SUPER+ALT+L поднимает его заново
@@ -42,15 +42,11 @@ ShellRoot {
 
     property string layout: "en"
     function short(name) { return name.slice(0, 2).toLowerCase(); }
-    Process {
-        running: true
-        command: ["sh", "-c", "hyprctl devices -j | jq -r '.keyboards[] | select(.main) | .active_keymap'"]
-        stdout: StdioCollector { onStreamFinished: if (text.trim()) shell.layout = shell.short(text.trim()) }
-    }
     Connections {
-        target: Hyprland
-        function onRawEvent(e) { if (e.name === "activelayout") shell.layout = shell.short(e.data.split(",").pop()); }
+        target: Wm
+        function onLayoutChanged() { if (Wm.layout) shell.layout = shell.short(Wm.layout); }
     }
+    Component.onCompleted: if (Wm.layout) shell.layout = shell.short(Wm.layout)
 
     WlSessionLock {
         id: lock

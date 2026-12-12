@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.components
@@ -120,6 +119,6 @@ Scope {
         }
     }
 
-    // test hook: `qs ipc`-free — a GlobalShortcut nobody binds by default, for trying the banner: hyprctl dispatch 'hl.dsp.global("shell:rampageTest")'
-    GlobalShortcut { appid: "shell"; name: "rampageTest"; description: "show a test Rampage alert"; onPressed: { root.last = ({}); root.fire("test", "Rampage incoming", "This is a test — CPU under siege · 97% for a while"); } }
+    // test hook, for trying the banner: `rice do rampageTest` (shell.qml acts)
+    function test() { root.last = ({}); root.fire("test", "Rampage incoming", "This is a test — CPU under siege · 97% for a while"); }
 }

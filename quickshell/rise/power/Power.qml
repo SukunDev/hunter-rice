@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.components
@@ -17,7 +16,7 @@ PanelWindow {
     readonly property var items: [
         { k: "封", name: "Lock", line: "Seal the gate", ask: false, run: () => Quickshell.execDetached([rice, "lock"]) },
         { k: "眠", name: "Sleep", line: "Rest at camp", ask: false, run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
-        { k: "帰", name: "Log out", line: "Return to the outpost", ask: true, run: () => Hyprland.dispatch("hl.dsp.exit()") },
+        { k: "帰", name: "Log out", line: "Return to the outpost", ask: true, run: () => Wm.exit() },
         { k: "巡", name: "Reboot", line: "Begin the hunt anew", ask: true, run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
         { k: "終", name: "Shut down", line: "The hunt is over", ask: true, run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
     ]
@@ -95,7 +94,7 @@ PanelWindow {
                         Repeater {
                             model: [
                                 ["hunt time", "uptime", `${Math.floor(SysStats.uptime / 3600)}:${String(Math.floor(SysStats.uptime / 60) % 60).padStart(2, "0")}`],
-                                ["open hunts", "windows", String(Hyprland.toplevels.values.length)],
+                                ["open hunts", "windows", String(Wm.windows.length)],
                                 ["hunter", "name", Theme.state.name || Quickshell.env("USER") || "hunter"]
                             ]
                             Item {

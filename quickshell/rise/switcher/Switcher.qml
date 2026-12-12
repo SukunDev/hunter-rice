@@ -1,11 +1,11 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
 import qs.components
+import qs.services
 
 // rise · sunbreak — Alt-Tab: hold Alt, Tab (Shift+Tab back) through the windows, most recent first, as a row of cards
 // with live thumbnails; let go of Alt to focus the chosen one. Esc while held — cancel.
@@ -17,16 +17,15 @@ Scope {
     property var list: []
 
     function build() {
-        list = Hyprland.toplevels.values.filter(t => t.lastIpcObject && !t.lastIpcObject.hidden && (t.lastIpcObject.workspace?.id ?? 0) > 0)
-            .sort((a, b) => (a.lastIpcObject.focusHistoryID ?? 99) - (b.lastIpcObject.focusHistoryID ?? 99));
+        list = Wm.windows.filter(w => !w.hidden && w.ws > 0).sort((a, b) => a.recent - b.recent);
         // focus history can lag a refresh behind: the window that has focus right now always leads
-        const act = Hyprland.activeToplevel, i = act ? list.findIndex(t => t.address === act.address) : -1;
+        const act = Wm.activeId, i = act ? list.findIndex(w => w.id === act) : -1;
         if (i > 0) list = [list[i]].concat(list.slice(0, i), list.slice(i + 1));
     }
     property bool stepped: false // Tab pressed again since opening: keep that choice through the rebuild
     function step(d) {
         if (!shown) {
-            Hyprland.refreshToplevels();
+            Wm.refresh();
             build();
             if (list.length < 1) return;
             sel = list.length > 1 ? (d > 0 ? 1 : list.length - 1) : 0;
@@ -41,20 +40,20 @@ Scope {
     }
     property int first: 1
     Timer { id: rebuild; interval: 120; onTriggered: {
-        const a = root.list[root.sel]?.address;
+        const a = root.list[root.sel]?.id;
         root.build();
         const n = root.list.length;
         if (!root.stepped) root.sel = n > 1 ? (root.first > 0 ? 1 : n - 1) : 0; // the fresh order decides "previous window"
-        else { const i = root.list.findIndex(t => t.address === a); if (i >= 0) root.sel = i; }
+        else { const i = root.list.findIndex(w => w.id === a); if (i >= 0) root.sel = i; }
     } }
     function commit() {
         if (!shown) return;
         const t = list[sel];
         shown = false;
-        if (t) Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${t.address}" })`);
+        if (t) Wm.focusWindow(t.id);
     }
     function cancel() { shown = false; }
-    // Alt let go → focus the chosen window. Hyprland sends no Alt release bind once Tab was pressed, so bin/modup.py
+    // Alt let go → focus the chosen window. The compositor sends no Alt release bind once Tab was pressed, so bin/modup.py
     // watches the key (only while the switcher is open, only Alt's key codes); a quick tap is answered at once
     Process {
         running: root.shown
@@ -62,10 +61,7 @@ Scope {
         stdout: SplitParser { onRead: l => { if (l === "up") root.commit(); } }
     }
 
-    GlobalShortcut { appid: "shell"; name: "switchNext"; description: "alt-tab: next window"; onPressed: root.step(1) }
-    GlobalShortcut { appid: "shell"; name: "switchPrev"; description: "alt-tab: previous window"; onPressed: root.step(-1) }
-    GlobalShortcut { appid: "shell"; name: "switchCommit"; description: "alt released: focus the chosen window"; onPressed: root.commit() }
-    GlobalShortcut { appid: "shell"; name: "switchCancel"; description: "alt-tab: cancel"; onPressed: root.cancel() }
+    // switchNext / switchPrev / switchCommit / switchCancel come from shell.qml's actions
 
     PanelWindow {
         id: win
@@ -105,7 +101,7 @@ Scope {
                             required property var modelData
                             required property int index
                             readonly property bool on: root.sel === index
-                            readonly property var ipc: modelData.lastIpcObject
+                            readonly property string cls: modelData.appId
                             width: 232
                             height: 258
                             // a section card; the chosen one crimson with a brass rim
@@ -127,8 +123,8 @@ Scope {
                             Title {
                                 x: 12; y: 8
                                 width: parent.width - 24
-                                text: `zone ${card.ipc?.workspace?.id ?? "?"}`
-                                kanji: Theme.kn(card.ipc?.workspace?.id ?? 0)
+                                text: Wm.caps.workspaces ? `zone ${card.modelData.ws}` : "window"
+                                kanji: Wm.caps.workspaces ? Theme.kn(card.modelData.ws) : "窓"
                                 px: 10
                                 color: card.on ? Theme.fg : Theme.grey
                             }
@@ -144,21 +140,21 @@ Scope {
                                 ScreencopyView {
                                     id: shot
                                     anchors { fill: parent; margins: 1 }
-                                    captureSource: root.shown ? card.modelData.wayland : null
+                                    captureSource: root.shown ? card.modelData.toplevel : null
                                     live: false
                                 }
                                 IconImage {
                                     anchors.centerIn: parent
                                     visible: !shot.hasContent
                                     implicitSize: 56
-                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.icon ?? card.ipc?.class ?? "", "application-x-executable")
+                                    source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.cls)?.icon ?? card.cls, "application-x-executable")
                                 }
                             }
                             Row {
                                 anchors { top: frame.bottom; topMargin: 12; left: frame.left }
                                 spacing: 8
-                                IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 20; source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.icon ?? card.ipc?.class ?? "", "application-x-executable") }
-                                Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 176); elide: Text.ElideRight; text: DesktopEntries.heuristicLookup(card.ipc?.class ?? "")?.name ?? card.ipc?.class ?? ""; color: card.on ? Theme.fg : Theme.silver; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
+                                IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 20; source: Quickshell.iconPath(DesktopEntries.heuristicLookup(card.cls)?.icon ?? card.cls, "application-x-executable") }
+                                Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 176); elide: Text.ElideRight; text: DesktopEntries.heuristicLookup(card.cls)?.name ?? card.cls; color: card.on ? Theme.fg : Theme.silver; font { family: Theme.ui; pixelSize: 14; weight: Font.Bold } }
                             }
                             Dash { anchors { left: frame.left; right: frame.right; top: frame.bottom; topMargin: 42 } }
                             Text { anchors { top: frame.bottom; topMargin: 52; left: frame.left; right: frame.right } elide: Text.ElideRight; text: card.modelData.title; color: card.on ? Theme.hilite : Theme.grey; font { family: Theme.ui; pixelSize: 11; weight: card.on ? Font.Bold : Font.Normal } }

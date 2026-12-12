@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.components
@@ -20,7 +19,7 @@ Scope {
     id: root
 
     property var on: null // the screen it's open on
-    function toggle() { on = on ? null : Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]; }
+    function toggle() { on = on ? null : Quickshell.screens.find(s => s.name === Wm.monitor.name) ?? Quickshell.screens[0]; }
 
     // the song card only while something is actually on — an idle browser tab doesn't count
     readonly property bool songOn: !!(Media.player?.trackTitle)

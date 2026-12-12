@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import qs.services
 
 // house rules: ~/.config/rise/rules.json (copied once from glyph's ~/.config/demonshot by `rice start`) — единственный источник правды для настроек.
 // Правка из Settings пишет файл (writeAdapter) и сама зовёт нужный apply. applyAll зовёт только shell.qml на старте:
@@ -88,35 +89,18 @@ Singleton {
     // kitty: include-файл с цветами палитры (kitty.conf подключает его), SIGUSR1 — перечитать конфиг
     FileView { id: kitty; path: root.dir + "/kitty.conf"; printErrors: false }
 
-    function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
-
-    // монитор не зашит, как в caelestia: из hyprctl monitors — встроенный (eDP), а нет его — первый; родной режим — самый
-    // большой из его режимов, частоты — те, что у родного. ponytail: настройки на один экран, остальные — по строке в hyprland.lua
-    property var mon: ({ name: "", w: 0, h: 0, scale: 1, rates: [] })
-    property bool monWanted: false // monitor() позвали раньше, чем пришёл ответ hyprctl
-    Process {
-        id: monProc
-        running: true
-        command: ["hyprctl", "monitors", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const all = JSON.parse(text), m = all.find(x => x.name.startsWith("eDP")) ?? all[0];
-                if (!m) return;
-                const modes = m.availableModes.map(s => /(\d+)x(\d+)@([\d.]+)/.exec(s)).filter(Boolean).map(r => [+r[1], +r[2], Math.round(+r[3])]);
-                const [w, h] = modes.reduce((a, b) => b[0] * b[1] > a[0] * a[1] ? b : a, [m.width, m.height]);
-                const rates = [...new Set(modes.filter(r => r[0] === w && r[1] === h).map(r => r[2]))].sort((a, b) => a - b);
-                root.mon = { name: m.name, w, h, scale: m.scale, rates: rates.length ? rates : [Math.round(m.refreshRate)] };
-                if (root.monWanted) root.monitor();
-            }
-        }
+    // главный экран и его режимы — у Wm (на Hyprland: встроенный eDP, а нет его — первый; родной режим — самый большой).
+    // ponytail: настройки на один экран, остальные — по строке в user.lua
+    readonly property var mon: Wm.display
+    property bool monWanted: false // monitor() позвали раньше, чем экран стал известен
+    Connections {
+        target: Wm
+        function onDisplayChanged() { if (root.monWanted) root.monitor(); }
     }
-    // auto — масштаб выбирает hypr; какой вышел, узнаём, перечитав мониторы
-    Timer { id: monReread; interval: 500; onTriggered: monProc.running = true }
     function monitor() {
         if (!mon.name) { monWanted = true; return; }
         monWanted = false;
-        hypr(`hl.monitor({ output = "${mon.name}", mode = "${mon.w}x${mon.h}@${hz}", position = "auto", scale = ${store.monScale || '"auto"'} })`);
-        monReread.restart();
+        Wm.applyMonitor(mon.name, mon.w, mon.h, hz, store.monScale);
     }
     readonly property var rates: mon.rates.length ? mon.rates : [60, 120]
     readonly property int refreshHz: rates.reduce((a, b) => Math.abs(b - store.refresh) < Math.abs(a - store.refresh) ? b : a)
@@ -124,19 +108,13 @@ Singleton {
     readonly property var scales: ["auto", "1", "1.25", "1.5", "2"]
     readonly property int scaleIdx: store.monScale ? scales.indexOf(String(store.monScale)) : 0
     function setScale(i) { store.monScale = i ? +scales[i] : 0; monitor(); }
-    function windows() {
-        const s = store;
-        hypr(`hl.config({ general = { gaps_in = ${s.gapsIn}, gaps_out = ${s.gapsOut}, border_size = ${s.border} }, `
-           + `decoration = { rounding = ${s.rounding}, blur = { enabled = ${blurOn} }, shadow = { enabled = ${shadowOn} } } })`);
-    }
     // ponytail: только вкл/выкл; slam/snap — переопределять кривые из animations.lua
-    function motion() { hypr(`hl.config({ animations = { enabled = ${moving} } })`); }
+    function motion() { Wm.motion(moving); }
     readonly property var switches: [["alt+shift", "grp:alt_shift_toggle"], ["caps", "grp:caps_toggle"], ["ctrl+shift", "grp:ctrl_shift_toggle"]]
     function input() {
         const s = store;
-        hypr(`hl.config({ input = { kb_options = "${switches[s.kbSwitch]?.[1] ?? switches[0][1]}", repeat_delay = ${s.repeatDelay}, repeat_rate = ${s.repeatRate}, `
-           + `sensitivity = ${s.sens / 100}, accel_profile = "${s.flat ? "flat" : "adaptive"}", touchpad = { natural_scroll = ${s.natural}, `
-           + `tap_to_click = ${s.tap}, disable_while_typing = ${s.typingOff}, scroll_factor = ${s.scroll / 100} } } })`);
+        Wm.applyInput({ kbOptions: switches[s.kbSwitch]?.[1] ?? switches[0][1], repeatDelay: s.repeatDelay, repeatRate: s.repeatRate,
+                        sens: s.sens / 100, flat: s.flat, natural: s.natural, tap: s.tap, typingOff: s.typingOff, scroll: s.scroll / 100 });
     }
     // гибернация есть не везде (нужен swap под resume, zram не годится) — спрашиваем logind. Нет — обычный сон, пункты
     // гибернации прячутся. Ответ пришёл после idle() — переписать конфиг (лок idle() не зовёт, его это не касается)
@@ -155,29 +133,26 @@ Singleton {
     // в первые ~0.5 с жизни лока, роняет qs (#5)
     function idle() {
         idleDone = true;
-        const s = store, dpms = a => `hyprctl dispatch 'hl.dsp.dpms({action = "${a}"})'`;
+        const s = store, dpms = a => Wm.dpmsCmd(a === "on"); // "" — компоновщик без dpms: экран не гасим
         const at = (min, on, back) => min ? `\nlistener {\n    timeout = ${min * 60}\n    on-timeout = ${on}${back ? `\n    on-resume = ${back}` : ""}\n}\n` : "";
         const conf = "# rise: пишет Rules.idle() из rules.json, руками не править\n"
             + "general {\n    lock_cmd = ~/.config/quickshell/rice/rice lock\n    inhibit_sleep = 3\n"
-            + `    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = ${dpms("on")}\n}\n`
-            + at(s.lockAfter, "loginctl lock-session") + at(s.dpmsAfter, dpms("off"), dpms("on"))
+            + `    before_sleep_cmd = loginctl lock-session\n${dpms("on") ? `    after_sleep_cmd = ${dpms("on")}\n` : ""}}\n`
+            + at(s.lockAfter, "loginctl lock-session") + (dpms("off") ? at(s.dpmsAfter, dpms("off"), dpms("on")) : "")
             + at(s.sleepAfter, hibernateOn ? "systemctl suspend-then-hibernate" : "systemctl suspend");
         Quickshell.execDetached(["sh", "-c", 'f="$1/hypridle.conf"; printf %s "$2" | cmp -s - "$f" && pgrep -x hypridle >/dev/null && exit; '
                                        + 'printf %s "$2" > "$f"; pkill -x hypridle; exec hypridle -c "$f"', "sh", dir, conf]);
     }
     function brightness() { Quickshell.execDetached(["brightnessctl", "-q", "set", store.brightness + "%"]); }
+    // hyprsunset — только Hyprland (его протокол цвета экрана)
     function night() {
+        if (!Wm.caps.nightLight) return;
         Quickshell.execDetached(["sh", "-c", store.night ? `pkill -x hyprsunset; exec hyprsunset -t ${store.warmth}` : "pkill -x hyprsunset"]);
     }
 
     // палитра: Theme перекрашивается сам (биндинги на pal), здесь — то, что живёт вне шелла
     function paint() {
         const c = pal.c;
-        if (store.paintHypr) {
-            const h = c.map(x => x.slice(1));
-            hypr(`hl.config({ general = { col = { active_border = { colors = { "rgb(${h[5]})", "rgb(${h[4]})", "rgb(${h[5]})" }, angle = 135 }, `
-               + `inactive_border = "rgb(${h[2]})" } }, decoration = { shadow = { color = "rgba(${h[5]}20)" } } })`);
-        }
         if (store.paintKitty) {
             kitty.setText([
                 ["foreground", c[7]], ["background", c[1]], ["cursor", c[7]], ["cursor_text_color", c[1]],
@@ -192,7 +167,7 @@ Singleton {
 
     // режимы питания, как в caelestia: профиль power-profiles-daemon. ultra сверху — 60 Гц, без анимаций, blur и теней,
     // поверх своих настроек, не трогая их: вышел — вернулись. 0 ultra · 1 saver · 2 balanced · 3 performance.
-    // Окна (blur, тени) применяет вызвавший: demonshot — windows(), glyph — Theme.apply() (windows() снял бы его скругление)
+    // Окна (blur, тени) применяет вызвавший: Theme.apply()
     readonly property var modes: [
         { name: "ultra", short: "ULT", what: `power saver · ${rates[0]} hz · still` },
         { name: "saver", short: "ECO", what: "power saver" },

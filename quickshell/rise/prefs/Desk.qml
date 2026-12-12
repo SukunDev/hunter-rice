@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.components
+import qs.services
 
 // макет для STYLE в настройках: рабочий стол в палитре p (Theme.make) — бар, быстрые настройки, kitty, плеер, полоса Glyph, —
 // справа роли выносками, как на чертеже: точка на предмете, линия до роли, образец, hex и что это. Новая палитра перетекает
@@ -158,7 +159,7 @@ Item {
                     Mono { text: "rice"; color: root.p.ansi[4] }
                 }
                 Repeater {
-                    model: [["os", "arch linux"], ["wm", "hyprland"], ["shell", "fish"]]
+                    model: [["os", "arch linux"], ["wm", Wm.kind], ["shell", "fish"]]
                     Row {
                         required property var modelData
                         Mono { width: 56; text: parent.modelData[0]; color: root.p.ansi[4] }

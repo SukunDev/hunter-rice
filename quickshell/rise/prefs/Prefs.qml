@@ -1013,7 +1013,7 @@ PanelWindow {
         // ---- WINDOWS: рабочий стол с двумя окнами по живым значениям колец. Анимация окон — только если motion ----
         Page {
             k: 5
-            caption: `windows · hyprland · gaps ${gIn.v} / ${gOut.v} · border ${bord.v} · rounding ${rnd.v} · panels ${pan.v} %`
+            caption: `windows · ${Wm.kind}${Wm.caps.blur ? "" : " (borders and gaps are up to it)"} · gaps ${gIn.v} / ${gOut.v} · border ${bord.v} · rounding ${rnd.v} · panels ${pan.v} %`
 
             Row {
                 spacing: 14
@@ -1100,7 +1100,7 @@ PanelWindow {
         // ---- DISPLAY: яркость большим кольцом (живая, из sysfs), экран точками — с масштабом точки крупнее и реже ----
         Page {
             k: 6
-            caption: `display · ${Rules.mon.name.toLowerCase()} · ${Rules.hz} hz`
+            caption: Wm.caps.monitorConfig ? `display · ${Rules.mon.name.toLowerCase()} · ${Rules.hz} hz` : `display · ${Rules.mon.name.toLowerCase()} · mode and scale are set in ${Wm.kind}'s own config`
 
             Row {
                 spacing: 14

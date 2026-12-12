@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.components
+import qs.services
 
 // лаунчер: тап Super или Super+Space. Панель 860 по центру, экран гаснет до 74%. Поиск-пилюля с красной кареткой,
 // режимы чипами (Tab): apps / style / windows / calc. Без запроса — «recent» и все приложения сеткой по 6, справа алфавит.
@@ -53,20 +53,20 @@ PanelWindow {
         function onValuesChanged() { appsT.restart(); }
     }
     // окна — только пока открыт режим windows: иначе любая смена заголовка пересобирала бы список
-    readonly property var wins: !visible || mode !== 2 ? [] : Hyprland.toplevels.values.map(t => {
-        const cls = t.lastIpcObject?.class ?? "";
+    readonly property var wins: !visible || mode !== 2 ? [] : Wm.windows.map(t => {
+        const cls = t.appId;
         const icon = DesktopEntries.heuristicLookup(cls)?.icon;
         return { name: t.title, src: icon ? Quickshell.iconPath(icon, true) : "", glyph: glyph(cls), extra: cls.toLowerCase(),
-                 run: () => { focusT.addr = t.address; focusT.restart(); } };
+                 run: () => { focusT.wid = t.id; focusT.restart(); } };
     })
-    // пока лаунчер держит клавиатуру (Exclusive), Hyprland переключит воркспейс, но фокус окну не даст — а отпустив
+    // пока лаунчер держит клавиатуру (Exclusive), компоновщик переключит воркспейс, но фокус окну не даст — а отпустив
     // клавиатуру, вернёт прежнее окно с его воркспейсом. Поэтому фокус — когда отпустили (уходит со следующим кадром).
     // ponytail: 100 мс — запас на кадр; не хватит — фокусировать по onVisibleChanged, после fade
     Timer {
         id: focusT
-        property string addr
+        property var wid
         interval: 100
-        onTriggered: Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${addr}" })`) // Quickshell даёт адрес без 0x
+        onTriggered: Wm.focusWindow(wid)
     }
 
     // подпоследовательность: начало слова и подряд — выше. hl — индексы совпавших букв
