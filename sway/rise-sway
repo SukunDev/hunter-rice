@@ -1,0 +1,8 @@
+#!/bin/sh
+# RISE · Sunbreak — the "RISE (Sway)" login session: sway has no env of its own, so the Qt/GTK theme and cursor are
+# exported here, before sway, and every app it starts inherits them. Installed by install.sh --sway.
+export QT_QPA_PLATFORMTHEME=qtengine QT_WAYLAND_DISABLE_WINDOWDECORATION=1 QT_QPA_PLATFORM="wayland;xcb"
+export GDK_BACKEND="wayland,x11" SDL_VIDEODRIVER="wayland,x11" CLUTTER_BACKEND=wayland ELECTRON_OZONE_PLATFORM_HINT=auto
+export XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=23 _JAVA_AWT_WM_NONREPARENTING=1
+export XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway XDG_SESSION_TYPE=wayland
+exec sway "$@"

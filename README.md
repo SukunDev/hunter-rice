@@ -74,6 +74,7 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | `./install.sh` | links the Hyprland config, the shell, fonts, kitty/qt themes and the `rice` script, copies the bundled wallpapers to `~/Pictures/Wallpapers`, turns on the release check, starts RISE |
 | `./install.sh --remove` | stops RISE, turns off the release check and removes the shell links; the repo is untouched |
 | `./install.sh --niri` | also links the niri config, for a RISE session on [niri](#niri) |
+| `./install.sh --sway` | also links the sway config and adds a "RISE (Sway)" login session (sudo), see [Sway](#sway--swayfx) |
 | `./install.sh --restore-glyph` | points `~/.config/{hypr,kitty,qtengine}` back at glyph-rice, if you had it |
 | `./install.sh --sddm` | login theme (sudo); preview first: `sddm-greeter-qt6 --test-mode --theme sddm/rise` |
 | `./install.sh --sddm-off` | drops the RISE login theme, back to the one set before (sudo) |
@@ -83,6 +84,7 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 |---|---|
 | `hypr/` | `~/.config/hypr` (Hyprland: binds, rules, autostart, defaults) |
 | `niri/` | `~/.config/niri` (only with `--niri`) |
+| `sway/` | `~/.config/sway` (only with `--sway`) |
 | `quickshell/rise/` | `~/.config/quickshell/rise` |
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
 | `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
@@ -104,6 +106,18 @@ shadow (`~/.config/rise/niri-look.kdl`, reloaded live); your own outputs, layout
 What differs from Hyprland: the Quest Board is `Mod` `D` (niri can't bind a bare tap of Super); window groups are niri's
 tabbed columns (`Mod` `,` takes the next window in, `Mod` `U` lets it out, `Mod` `Shift` `,` shows them as tabs); the
 Hunting Map shows app icons instead of live thumbnails; no blur and no night light. The rest of the shell, Alt-Tab included, behaves as on Hyprland. Other compositors get the panels too: bind `rice do <action>` in their config.
+
+<h3 align="center">Sway / SwayFX</h3>
+
+RISE runs on sway 1.12 and, better, on [SwayFX](https://github.com/WillPower3309/swayfx) (`sudo pacman -S swayfx`, a drop-in
+replacement), which adds rounded corners, shadows and blur behind the shell's panels. `./install.sh --sway` links the
+config and adds a **RISE (Sway)** session to the login screen; your own outputs, layouts and binds go in
+`~/.config/rise/sway-user.conf`.
+
+What differs from Hyprland: a tap of `Super` still opens the Quest Board (or `Mod` `D`); borders are one colour (sway draws
+no gradients) and windows don't animate; window groups are tabbed containers (`Mod` `,` makes one, `Mod` `Shift` `,` splits
+it again); the Hunting Map shows app icons instead of live thumbnails; no night light. On plain sway the corners are square
+and there is no blur.
 
 <h3 align="center">Updates</h3>
 

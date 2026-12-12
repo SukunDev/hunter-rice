@@ -133,7 +133,7 @@ update() {
     if git -C "$r" merge-base --is-ancestor "$tag" HEAD; then echo "rice: already at $tag"; note "RISE is up to date" "$tag"; return 0; fi
     old=$(git -C "$r" rev-parse HEAD)
     git -C "$r" merge -q --ff-only "$tag" 2>/dev/null || fail "main has commits that $tag lacks: merge it by hand"
-    if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd hypr niri; then
+    if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd hypr niri sway; then
         echo "rice: $tag (the shell reloads its files itself)"
     elif [ -n "$INVOCATION_ID" ]; then
         # from the systemd timer: a shell started here would die with the unit, so Hyprland runs the installer

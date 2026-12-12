@@ -4,6 +4,7 @@
 #                               turn on the release check, and start rise
 #   ./install.sh --remove       stop the rise shell (if it is live) and remove the shell links (~/.config/hypr stays)
 #   ./install.sh --niri         also link the niri config (~/.config/niri), for a RISE session on niri (26.04+)
+#   ./install.sh --sway         also link the sway config (~/.config/sway) and add a "RISE (Sway)" login session (sudo)
 #   ./install.sh --restore-glyph  point ~/.config/{hypr,kitty,qtengine} back at glyph-rice, if it is installed
 #   ./install.sh --sddm         install the RISE login theme (sudo): copies sddm/rise to /usr/share/sddm/themes/rise
 #   ./install.sh --sddm-off     drop the RISE login theme (sudo): back to whatever theme was set before
@@ -99,6 +100,24 @@ EOF
         fi
         relink niri "$DIR/niri"
         say "niri: pick the niri session on the login screen (Tab on the RISE login cycles sessions). Launcher: Mod+D" ;;
+    --sway)
+        command -v sway >/dev/null || { say "sway isn't installed: sudo pacman -S swayfx (or sway)"; exit 1; }
+        mkdir -p "$RCFG"
+        [ -e "$RCFG/sway-user.conf" ] || cat > "$RCFG/sway-user.conf" <<'EOF'
+# your sway layer, included last by ~/.config/sway/config. `rice update` never touches this file.
+# Examples:
+# output eDP-1 mode 1920x1080@60Hz scale 1
+# input type:keyboard xkb_layout us,de
+# bindsym Mod4+w exec firefox
+EOF
+        if ! out=$(cd "$HOME" && sway -C -c "$DIR/sway/config" 2>&1); then
+            say "the sway config did not pass, nothing was changed:"; tail -n 12 <<<"$out"; exit 1
+        fi
+        relink sway "$DIR/sway"
+        # the login session: a copy in /usr/share (the display manager reads only there) that runs our wrapper
+        printf '[Desktop Entry]\nName=RISE (Sway)\nComment=RISE · Sunbreak on sway / SwayFX\nExec=%s\nType=Application\nDesktopNames=sway\n' \
+            "$HOME/.config/sway/rise-sway" | sudo tee /usr/share/wayland-sessions/rise-sway.desktop >/dev/null
+        say "sway: pick \"RISE (Sway)\" on the login screen (Tab cycles sessions). Launcher: tap Super, or Mod+D" ;;
     --restore-glyph)
         [ -d "$GLYPH" ] || { say "glyph-rice isn't installed ($GLYPH is missing)"; exit 1; }
         for n in hypr kitty qtengine; do
@@ -167,6 +186,8 @@ EOF
         [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl reload >/dev/null
         command -v niri >/dev/null && [ "$(readlink -f "$HOME/.config/niri")" != "$DIR/niri" ] &&
             say "niri is installed: ./install.sh --niri adds a RISE session on it"
+        command -v sway >/dev/null && [ "$(readlink -f "$HOME/.config/sway")" != "$DIR/sway" ] &&
+            say "sway is installed: ./install.sh --sway adds a RISE session on it"
         mkdir -p "$HOME/.local/state/rice"; echo rise > "$HOME/.local/state/rice/shell"
         [ -x "$RICE" ] && { "$RICE" restart >/dev/null 2>&1 & }
         say "installed. rise is running" ;;
@@ -197,5 +218,5 @@ EOF
         grep -qx 'Current=rise' /etc/sddm.conf.d/zz-glyph.conf 2>/dev/null && sudo rm -f /etc/sddm.conf.d/zz-glyph.conf
         now=$(cat /etc/sddm.conf /etc/sddm.conf.d/*.conf 2>/dev/null | sed -n 's/^Current=//p' | tail -1)
         say "login theme: ${now:-the sddm default}" ;;
-    *) echo "usage: $0 [--remove | --niri | --restore-glyph | --sddm | --sddm-off]"; exit 1 ;;
+    *) echo "usage: $0 [--remove | --niri | --sway | --restore-glyph | --sddm | --sddm-off]"; exit 1 ;;
 esac
