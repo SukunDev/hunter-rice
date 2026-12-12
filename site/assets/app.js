@@ -57,8 +57,16 @@
   function renderLists() {
     const g = $("#gallery");
     if (!g) return;
-    g.innerHTML = D.shots.map(([f, en, id], i) =>
-      `<button class="shot rise in" data-i="${i}"><figure><img src="screenshots/${f}.jpg" alt="${esc(pick([en, id]))}" loading="lazy" width="1920" height="1080"><figcaption>${esc(pick([en, id]))}</figcaption></figure></button>`).join("");
+    // two belts of screenshots running opposite ways (the top one left, the bottom one right); each track holds its set
+    // twice so the loop never shows a seam. The copies are hidden from screen readers and the tab order
+    const card = ([f, en, id], i, copy) =>
+      `<button class="shot" data-i="${i}"${copy ? ' tabindex="-1" aria-hidden="true"' : ""}><figure><img src="screenshots/${f}.jpg" alt="${copy ? "" : esc(pick([en, id]))}" loading="lazy" width="1920" height="1080"><figcaption>${esc(pick([en, id]))}</figcaption></figure></button>`;
+    const half = Math.ceil(D.shots.length / 2);
+    const belt = (from, to, dir) => {
+      const set = D.shots.slice(from, to).map((s, k) => [s, from + k]);
+      return `<div class="belt ${dir}"><div class="track">${set.map(([s, i]) => card(s, i, false)).join("")}${set.map(([s, i]) => card(s, i, true)).join("")}</div></div>`;
+    };
+    g.innerHTML = belt(0, half, "left") + belt(half, D.shots.length, "right");
     $("#cards").innerHTML = D.features.map(([kj, name, text, keys]) =>
       `<div class="card rise"><span class="kj" aria-hidden="true">${kj}</span><h3>${esc(name)}</h3><p>${esc(pick(text))}</p>${keys.length ? `<div class="keys">${keycaps(keys)}</div>` : ""}</div>`).join("");
     $("#keys").innerHTML = D.keys.map(([ks, what]) => `<div><span>${esc(what)}</span><span class="keys">${keycaps(ks)}</span></div>`).join("");

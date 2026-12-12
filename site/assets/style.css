@@ -146,15 +146,22 @@ section { padding: 72px 0; }
 }
 .lede { color: var(--silver); max-width: 760px; margin: -12px 0 28px; }
 
-/* gallery */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
-.shot { padding: 8px; cursor: zoom-in; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; transition: border-color .2s, transform .2s; }
-.shot:hover { border-color: var(--gold); transform: translateY(-2px); }
+/* gallery: two belts running opposite ways, full bleed, faded at both ends; a hover stops the belt it is on */
+.gallery { display: grid; gap: 20px; width: 100vw; margin-left: calc(50% - 50vw); padding: 6px 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.belt { overflow: hidden; padding: 6px 0; }
+.track { display: flex; gap: 20px; width: max-content; animation: belt 60s linear infinite; }
+.belt.right .track { animation-direction: reverse; }
+.belt:hover .track, .belt:focus-within .track { animation-play-state: paused; }
+@keyframes belt { to { transform: translateX(calc(-50% - 10px)); } }
+.shot { flex: none; width: clamp(240px, 30vw, 380px); padding: 8px; cursor: zoom-in; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; transition: border-color .2s, transform .2s; }
+.shot:hover, .shot:focus-visible { border-color: var(--gold); transform: translateY(-3px) scale(1.02); }
 .shot img { border-radius: 7px; aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
 .shot figcaption { display: flex; align-items: center; gap: 8px; padding: 8px 4px 2px; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
 .shot figcaption::before { content: "◆"; color: var(--gold); font-size: 8px; }
 .shot figure { margin: 0; }
-button.shot { font: inherit; color: inherit; text-align: left; width: 100%; }
+button.shot { font: inherit; color: inherit; text-align: left; }
 
 /* features */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
@@ -265,6 +272,9 @@ code { font: 500 .92em ui-monospace, "JetBrainsMono Nerd Font", monospace; backg
 @media (max-width: 860px) { .docs { grid-template-columns: 1fr; } .side { position: static; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .belt { overflow-x: auto; }
+  .track { animation: none !important; }
+  .track > [aria-hidden="true"] { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .rise { opacity: 1; transform: none; }
 }
