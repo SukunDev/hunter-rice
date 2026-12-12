@@ -5,7 +5,7 @@
 **A Monster Hunter Rise: Sunbreak rice for Hyprland, built on Quickshell**<br>
 Kamura's ink meets Elgado's gothic brass: midnight navy, moon silver and one qurio crimson for what is live.
 
-[Install](docs/INSTALL.md) · [What's inside](docs/FEATURES.md) · [niri, sway & others](docs/COMPOSITORS.md)
+[Website](https://sukundev.github.io/hunter-rice/) · [Install](docs/INSTALL.md) · [What's inside](docs/FEATURES.md) · [niri, sway & others](docs/COMPOSITORS.md)
 
 <br>
 

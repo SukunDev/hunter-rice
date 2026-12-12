@@ -7,3 +7,5 @@
 *.vsix
 # your own Hyprland layer lives in ~/.config/rise/user.lua; never commit one here
 hypr/user.lua
+_site/
+.playwright-mcp/

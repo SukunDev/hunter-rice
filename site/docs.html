@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RISE · Docs</title>
+<meta name="description" content="RISE · Sunbreak documentation: install, features and compositors.">
+<meta name="theme-color" content="#090B12">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try { const t = localStorage.getItem("rise-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/crest.svg" alt=""><span>RISE · SUNBREAK</span></a>
+    <button class="chip menu-btn" id="menu" aria-expanded="false" data-i18n="nav.menu">Menu</button>
+    <nav class="nav-links" id="links">
+      <a href="./#shots" data-i18n="nav.shots">Screenshots</a>
+      <a href="./#features" data-i18n="nav.features">Features</a>
+      <a href="./#install" data-i18n="nav.install">Install</a>
+      <a href="docs.html" aria-current="page" data-i18n="nav.docs">Docs</a>
+      <a href="https://github.com/SukunDev/hunter-rice">GitHub</a>
+    </nav>
+    <div class="tools">
+      <button class="chip" data-lang="en">EN</button>
+      <button class="chip" data-lang="id">ID</button>
+      <button class="chip" id="theme" data-i18n-title="theme.toggle" title="Light / dark" aria-label="Light / dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap docs">
+  <aside class="side">
+    <h4 data-i18n="docs.side">Documentation</h4>
+    <a href="docs.html?p=install" data-p="install" data-i18n="docs.install">Install</a>
+    <a href="docs.html?p=features" data-p="features" data-i18n="docs.features">Features</a>
+    <a href="docs.html?p=compositors" data-p="compositors" data-i18n="docs.compositors">Compositors</a>
+    <div class="toc" id="toc" hidden><h4 data-i18n="docs.toc">On this page</h4></div>
+  </aside>
+  <article class="panel doc" id="doc"><span class="fil"></span><p class="loading" data-i18n="docs.loading">Loading…</p></article>
+</main>
+
+<footer>
+  <div class="wrap"><div class="motto">月下の狩人 · the hunt goes on</div></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

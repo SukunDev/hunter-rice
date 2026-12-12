@@ -1,0 +1,40 @@
+# Isinya apa saja
+
+[← kembali ke README](../README.md)
+
+| | | |
+|---|---|:---:|
+| **Bar** | gulungan gantung di kiri: lambang (launcher), workspace kanji, jam vertikal dengan segel hari ini (klik: Hunt Calendar), ikon status, baterai sebagai gauge stamina | |
+| **Home** | jam berburu dan sapaan; widget berupa kartu yang kamu pilih di Options → Home: Expedition (cuaca), kalender, meter health / stamina / forge / pouch, Song dengan lirik, Guild Card, Palico, Horn | |
+| **Quest Board** | launcher: aplikasi, style, jendela, kalkulator | tap `Super` |
+| **Hunter's Kit** | quick settings: Wi-Fi, Bluetooth, toggle, slider, mode daya, game mode, lagu, notifikasi; juga bisa dibuka dari tepi kanan | `Super` `A` |
+| **Hunter Status** | dashboard dari tepi bawah: waktu, cuaca, vital, kurir (jaringan), lagu, quest | `Super` `Space` |
+| **Camp** | menu power; aksi yang destruktif minta konfirmasi dua kali | `Super` `Esc` |
+| **Quest Paused** | lock screen | `Super` `L` |
+| **Quest Update** | toast notifikasi bergaya pemberitahuan unlock di Sunbreak | |
+| **Options** | pengaturan: widget home, kartu Hunter Status, bar, tampilan, style, jendela, display, daya, input, idle | `Super` `I` |
+| **Snapshot** | seret area, pilih jendela, layar penuh atau rekam | `Print` atau `Super` `Shift` `S` |
+| **Item Box** | riwayat clipboard | `Super` `V` |
+| **Charm Pouch** | kaomoji, emoji, simbol | `Super` `.` |
+| **Scenery** | wallpaper, digambar sebagai tinta, mono atau warna; wallpaper baru merembes masuk seperti tinta | `Super` `Shift` `W` |
+| **Hunt Calendar** | kalender bulanan dan timer fokus berburu | klik jamnya |
+| **Wyverian Gateway** | panel VPN Clash Verge | `Super` `P` |
+| **Hunting Map** | tiap workspace jadi zona dengan thumbnail live: klik untuk pindah, seret jendela ke zona lain, klik tengah untuk menutup | `Super` `Tab` |
+| **Alt-Tab** | kartu jendela dengan thumbnail live, yang terbaru duluan; lepas Alt untuk fokus | `Alt` `Tab` |
+| **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus) | `Super` `J` |
+| **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh | |
+| **Window groups** | border kuningan (crimson kalau dikunci) dan groupbar berupa pill lembut, tab yang dipilih berwarna crimson | |
+
+Ikut di-theme juga: border, bayangan dan animasi Hyprland (jendela mekar masuk, workspace meluncur vertikal), kitty,
+starship, fastfetch (Guild Card dengan lambang), btop, cava, GTK 3/4, Qt dan folder Papirus.
+
+
+## Screenshot lainnya
+
+| Quest Log | Quest Update |
+|:---:|:---:|
+| ![Quest Log](../screenshots/quest-log.jpg) | ![Quest Update](../screenshots/quest-update.jpg) |
+| **Rampage alert** | **Menu boot** (GRUB) |
+| ![Rampage alert](../screenshots/rampage.jpg) | ![GRUB](../screenshots/grub.jpg) |
+| **Splash boot** (Plymouth) | |
+| ![Plymouth](../screenshots/plymouth.jpg) | |
