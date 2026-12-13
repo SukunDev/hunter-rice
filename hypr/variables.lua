@@ -35,7 +35,7 @@ return {
 
     -- Apps
     terminal                   = "kitty -1", -- single instance: new windows come from the running process, ~40 ms
-    browser                    = "zen-browser",
+    browser                    = "google-chrome-stable",
     fileExplorer               = "thunar",
     audioSettings              = "pavucontrol",
     -- what a special workspace launches when it is empty, and the editor (Super+Shift+K). Not installed: the
@@ -43,7 +43,7 @@ return {
     apps                       = {
         sysmon        = "kitty --class btop -T btop btop",
         music         = "spotify-launcher",
-        communication = "Telegram",
+        communication = "discord",
     },
 
     -- Touchpad
@@ -111,10 +111,10 @@ return {
     kbResizeWindow             = "SUPER + X",
     kbWindowPip                = "SUPER + ALT + backslash",
     kbPinWindow                = "SUPER + SHIFT + P", -- Super+P is the VPN panel
-    kbWindowFullscreen         = "SUPER + F",
-    kbWindowBorderedFullscreen = "SUPER + ALT + F",
+    kbWindowFullscreen         = "SUPER + ALT + F",
+    kbWindowBorderedFullscreen = "SUPER + F", -- maximized: keeps the bar and the gaps
     kbToggleWindowFloating     = "SUPER + ALT + space",
-    kbCloseWindow              = "SUPER + C",
+    kbCloseWindow              = "SUPER + Q",
 
     -- Special workspaces
     kbSpecialWs                = "SUPER + S",
@@ -124,7 +124,7 @@ return {
     kbTodoWs                   = "SUPER + R",
 
     -- Apps
-    kbTerminal                 = "SUPER + Q",
+    kbTerminal                 = "SUPER + Return",
     kbBrowser                  = "SUPER + W",
     kbEditor                   = "SUPER + SHIFT + K",
     kbFileExplorer             = "SUPER + E",
