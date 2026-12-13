@@ -47,8 +47,8 @@ Scope {
     // animates itself); panels get a frosted blur behind their opaque parts (ignore_alpha keeps transparent areas clear)
     function layerRules() {
         lua('hl.layer_rule({ match = { namespace = "rise-power" }, animation = "fade" }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|vpn|deck|prefs|hot|cal|wall|back|overview)" }, no_anim = true }); '
-           + 'hl.layer_rule({ match = { namespace = "rise-(bar|island|quick|deck|cal|edge|buds|launcher|clip|charms|vpn|overview)" }, blur = true, ignore_alpha = 0.55 })');
+           + 'hl.layer_rule({ match = { namespace = "rise-(launcher|edge|island|buds|quick|home|bar|caffeine|shot|clip|charms|mixer|vpn|deck|prefs|hot|cal|wall|back|overview)" }, no_anim = true }); '
+           + 'hl.layer_rule({ match = { namespace = "rise-(bar|island|quick|deck|cal|edge|buds|launcher|clip|charms|mixer|vpn|overview)" }, blur = true, ignore_alpha = 0.55 })');
     }
 
     // the look from Theme.apply(): colours are hex without '#', 6 digits or 8 with alpha

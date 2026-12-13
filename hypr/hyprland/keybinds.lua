@@ -164,7 +164,7 @@ hl.bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal))
 hl.bind(vars.kbBrowser, hl.dsp.exec_cmd(vars.browser))
 hl.bind(vars.kbEditor, function() if vars.apps.editor then hl.exec_cmd(vars.apps.editor) end end)
 hl.bind(vars.kbFileExplorer, hl.dsp.exec_cmd(vars.fileExplorer))
-hl.bind("CTRL + ALT + V", hl.dsp.exec_cmd(vars.audioSettings))
+hl.bind("CTRL + ALT + V", hl.dsp.global("shell:mixer"))    -- Hunting Horn (sound mixer)
 
 -- Utilities
 hl.bind("Print", hl.dsp.global("shell:shot"))

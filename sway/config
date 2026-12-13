@@ -84,7 +84,7 @@ bindsym Mod1+Escape exec $rice do switchCancel
 bindsym $mod+q exec kitty -1
 bindsym $mod+w exec zen-browser
 bindsym $mod+e exec thunar
-bindsym Ctrl+Mod1+v exec pavucontrol
+bindsym Ctrl+Mod1+v exec $rice do mixer
 bindsym Ctrl+Shift+Escape exec kitty --class btop -T btop btop
 bindsym $mod+Shift+c exec hyprpicker -a
 

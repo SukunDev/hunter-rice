@@ -12,6 +12,7 @@ import "deck"
 import "glyph"
 import "home"
 import "launcher"
+import "mixer"
 import "overview"
 import "power"
 import "prefs"
@@ -57,6 +58,7 @@ ShellRoot {
     Lazy { id: cal; component: Cal {} }
     Lazy { id: clip; component: Clip {} }
     Lazy { id: charms; component: Charms {} }
+    Lazy { id: mixer; component: Mixer {} }
     Deck { id: deck }
     Lazy { id: shot; component: Shot {} }
     Vpn { id: vpn }
@@ -163,6 +165,7 @@ ShellRoot {
         pact: () => vpn.toggle(),
         clip: () => clip.call("toggle"),
         charms: () => charms.call("toggle"),
+        mixer: () => mixer.call("toggle"),                 // Ctrl+Alt+V: Hunting Horn
         wall: () => walls.call("toggle"),
         quests: () => questLog.call("toggle"),
         overview: () => overview.call("toggle"),

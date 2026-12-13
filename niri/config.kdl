@@ -137,7 +137,7 @@ binds {
     Mod+Q hotkey-overlay-title="Terminal" { spawn "kitty" "-1"; }
     Mod+W { spawn "zen-browser"; }
     Mod+E { spawn "thunar"; }
-    Ctrl+Alt+V { spawn "pavucontrol"; }
+    Ctrl+Alt+V hotkey-overlay-title="Hunting Horn" { spawn-sh "$HOME/.config/quickshell/rice/rice do mixer"; }
     Ctrl+Shift+Escape { spawn "kitty" "--class" "btop" "-T" "btop" "btop"; }
 
     // ---- windows ----
