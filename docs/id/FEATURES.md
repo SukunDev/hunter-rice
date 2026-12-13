@@ -7,8 +7,9 @@
 | **Bar** | gulungan gantung di kiri: lambang (launcher), workspace kanji, jam vertikal dengan segel hari ini (klik: Hunt Calendar), ikon status, baterai sebagai gauge stamina | |
 | **Home** | jam berburu dan sapaan; widget berupa kartu yang kamu pilih di Options → Home: Expedition (cuaca), kalender, meter health / stamina / forge / pouch, Song dengan lirik, Guild Card, Palico, Horn | |
 | **Quest Board** | launcher: aplikasi, style, jendela, kalkulator | tap `Super` |
-| **Hunter's Kit** | quick settings: Wi-Fi, Bluetooth, toggle, slider, mode daya, game mode, lagu, notifikasi; juga bisa dibuka dari tepi kanan | `Super` `A` |
+| **Hunter's Kit** | quick settings: Wi-Fi, Bluetooth, toggle, slider (klik kanan volume untuk pilih output), mode daya, game mode, lagu, notifikasi; juga bisa dibuka dari tepi kanan | `Super` `A` |
 | **Hunter Status** | dashboard dari tepi bawah: waktu, cuaca, vital, kurir (jaringan), lagu, quest | `Super` `Space` |
+| **Hunting Horn** | mixer suara: volume output dan input dengan level langsung, pilih device output, volume per aplikasi | `Ctrl` `Alt` `V` |
 | **Camp** | menu power; aksi yang destruktif minta konfirmasi dua kali | `Super` `Esc` |
 | **Quest Paused** | lock screen | `Super` `L` |
 | **Quest Update** | toast notifikasi bergaya pemberitahuan unlock di Sunbreak | |
