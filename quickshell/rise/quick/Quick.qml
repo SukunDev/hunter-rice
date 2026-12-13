@@ -31,7 +31,7 @@ PanelWindow {
         peeked = true;
         open = true;
     }
-    // открытый список: "wifi" | "bt" — под пилюлями (Picker), "rec" — под плитками (Rec), "" — ничего
+    // открытый список: "wifi" | "bt" — под пилюлями (Picker), "rec" — под плитками (Rec), "sink" — под громкостью (Outputs), "" — ничего
     property string pick: ""
     onOpenChanged: if (open) Sys.earRun([]); else pick = ""
     // курсор 500мс вне панели и полосы Hot — закрываем. seen: Hyprland не отдаёт курсор свежей поверхности, пока мышь не сдвинется —
@@ -241,7 +241,9 @@ PanelWindow {
                             width: parent.width
                             spacing: 12
                             Slider { icon: "\u{F00E0}"; visible: Sys.hasBri; value: Sys.bri; onMoved: v => Sys.setBri(v) }
-                            Slider { icon: Sys.muted ? "\u{F075F}" : "\u{F057E}"; value: Sys.muted ? 0 : Sys.vol; onMoved: v => Sys.setVol(v) }
+                            // right-click: the outputs to play through
+                            Slider { icon: Sys.muted ? "\u{F075F}" : "\u{F057E}"; value: Sys.muted ? 0 : Sys.vol; onMoved: v => Sys.setVol(v); onMenu: root.pick = root.pick === "sink" ? "" : "sink" }
+                            Outputs { width: parent.width; shown: root.pick === "sink"; onTouched: root.pin() }
                         }
                     }
 
@@ -571,7 +573,8 @@ PanelWindow {
         property real value
         property string icon
         signal moved(real v)
-        readonly property real shown: area.pressed ? area.v : value
+        signal menu // right-click
+        readonly property real shown: area.pressed && area.pressedButtons & Qt.LeftButton ? area.v : value
         width: root.cw
         height: 44
         radius: 10
@@ -608,9 +611,10 @@ PanelWindow {
             property real v
             anchors.fill: parent
             preventStealing: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             function set(x) { v = Math.max(0, Math.min(1, x / width)); sl.moved(v); }
-            onPressed: e => { root.pin(); set(e.x); }
-            onPositionChanged: e => set(e.x)
+            onPressed: e => { root.pin(); if (e.button === Qt.RightButton) sl.menu(); else set(e.x); }
+            onPositionChanged: e => { if (pressedButtons & Qt.LeftButton) set(e.x); }
         }
     }
 }
