@@ -7,6 +7,7 @@
 #   rice update [tag]   install the newest release (or the given tag)
 #   rice auto [on|off]  install new releases by themselves; off (default) — only notify, a click installs
 #   rice check          a newer release (tag v*) on GitHub? what `rice auto` says (systemd/rise-update.timer)
+#   rice micmute        mute/unmute every microphone (the laptop's mic-mute key; its LED follows the built-in mic)
 #   rice do <action>    run a shell action (overview, quick, settings…; `rice do` lists them) — for any compositor's binds
 q=$HOME/.config/quickshell
 state=${XDG_STATE_HOME:-$HOME/.local/state}/rice
@@ -151,6 +152,11 @@ case $1 in
     kill) stop "$cur" ;;
     lock) pgrep -f '^qs .*/lock[.]qml' >/dev/null || nothp qs -p "$q/$cur/lock.qml" ;;
     check) check ;;
+    # the mic-mute key: every microphone, not just the default one. With a headset in the combo jack the default is the
+    # headset's mic, the built-in one kept listening, and the LED on the key (it follows the built-in Dmic) stayed dark
+    micmute)
+        m=1; wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && m=0
+        for id in $(pw-dump | jq -r '.[] | select(.info.props."media.class" == "Audio/Source") | .id'); do wpctl set-mute "$id" "$m"; done ;;
     do)
         if [ -z "$2" ]; then qs -p "$q/$cur" ipc call rise actions; exit; fi
         exec qs -p "$q/$cur" ipc call rise run "$2" ;;
@@ -165,5 +171,5 @@ case $1 in
         a=$(cat "$state/auto" 2>/dev/null || echo off)
         [ "$a" = on ] && echo "auto-update: on (new releases install by themselves)" || echo "auto-update: off (new releases are only announced; rice auto on to change)"
         ;;
-    *) sed -n '2,10s/^# //p' "$0"; exit 1 ;;
+    *) sed -n '2,11s/^# //p' "$0"; exit 1 ;;
 esac

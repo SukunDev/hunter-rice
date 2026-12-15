@@ -103,7 +103,19 @@ local function record(region, sound)
     end
 end
 
+-- the touchpad key (XF86TouchpadToggle, F6 on ASUS laptops): every touchpad off or on, a USB mouse keeps working.
+-- Starts on with each config load, as the touchpads do
+local touchpad_on = true
+local function touchpad_toggle()
+    touchpad_on = not touchpad_on
+    for _, d in ipairs(hl.get_devices()) do
+        if d.name and d.name:find("touchpad", 1, true) then hl.device({ name = d.name, enabled = touchpad_on }) end
+    end
+    hl.exec_cmd("notify-send -e -t 1500 -a Touchpad 'Touchpad " .. (touchpad_on and "on" or "off") .. "'")
+end
+
 return {
+    touchpad_toggle      = touchpad_toggle,
     toggle_special       = toggle_special,
     record               = record,
     resizer              = resizer,

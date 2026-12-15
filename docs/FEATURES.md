@@ -25,6 +25,7 @@
 | **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session) | `Super` `J` |
 | **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full | |
 | **Window groups** | brass border (crimson when locked) and a groupbar of soft pills, the chosen tab in crimson | |
+| **Laptop keys** | volume, brightness and media keys; mic-mute mutes every microphone, so the key's LED lights even with a headset in; the touchpad key turns the touchpad off and on (Hyprland, Sway) | `Fn` row |
 
 Also themed: Hyprland borders, shadows and motion (windows bloom in, workspaces glide vertically), kitty, starship,
 fastfetch (a Guild Card with the crest), btop, cava, GTK 3/4, Qt and Papirus folders.

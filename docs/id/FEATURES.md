@@ -25,6 +25,7 @@
 | **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus) | `Super` `J` |
 | **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh | |
 | **Window groups** | border kuningan (crimson kalau dikunci) dan groupbar berupa pill lembut, tab yang dipilih berwarna crimson | |
+| **Tombol laptop** | tombol volume, kecerahan dan media; mic-mute mematikan semua mikrofon, jadi LED di tombolnya menyala walau headset tercolok; tombol touchpad mematikan dan menyalakan touchpad (Hyprland, Sway) | baris `Fn` |
 
 Ikut di-theme juga: border, bayangan dan animasi Hyprland (jendela mekar masuk, workspace meluncur vertikal), kitty,
 starship, fastfetch (Guild Card dengan lambang), btop, cava, GTK 3/4, Qt dan folder Papirus.
