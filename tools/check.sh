@@ -69,9 +69,14 @@ if [ "$k" = generic ]; then
         kill -0 $P 2>/dev/null || { echo "CRASHED after: $a" >> "$T/$k.log"; exit; }
     done
 fi
-# and the update itself: this one started as the last release, now the new files arrive under it, as `rice update` does. Qt keeps
-# what it knew of the old files, so some things load fresh but not here (a new inline component in an old file, for one)
-if [ "$k" = hyprland ]; then cp -r "$T/rise/." "$R/"; loaded 2 || echo "CRASHED: a running $RISE_BASE could not take the update" >> "$T/$k.log"; fi
+# and the update itself: this one started as the last release, now the new files arrive under it in git's order. The first reload
+# may start before they are all there; `rice update` asks for another, and that one has to work. Qt keeps what it knew of the
+# old files, so some things load fresh but not here (a new inline component in an old file, for one)
+if [ "$k" = hyprland ]; then
+    (cd "$T/rise" && find . -type f | LC_ALL=C sort | tar c -T -) | tar x -C "$R"
+    sleep 5; echo "// all there" >> "$R/shell.qml"; sleep 5
+    sed 's/\x1b\[[0-9;]*m//g' "$T/$k.log" | grep -E 'Configuration Loaded|Failed to load configuration' | tail -1 | grep -q Loaded && sed -i '/Failed to load configuration/d; /caused by/d' "$T/$k.log" || echo "CRASHED: a running $RISE_BASE could not take the update" >> "$T/$k.log"
+fi
 kill -0 $P 2>/dev/null || echo "CRASHED" >> "$T/$k.log"
 kill $P 2>/dev/null
 EOS

@@ -204,10 +204,13 @@ ShellRoot {
         const f = acts[name];
         if (down && f) f();
     }
+    Timer { id: again; interval: 200; onTriggered: Quickshell.reload(false) }
     // `qs -p ~/.config/quickshell/rise ipc call rise run overview` — what `rice do overview` sends
     IpcHandler {
         target: "rise"
         function run(name: string): void { name === "launcher" ? launcher.call("toggle") : shell.run(name, true); }
+        // `rice update` asks for it once every file is in place; a moment later, so the call gets its answer
+        function reload(): void { again.start(); }
         function actions(): string { return ["launcher"].concat(Object.keys(shell.acts)).join(" "); }
     }
 }

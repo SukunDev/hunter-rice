@@ -140,6 +140,16 @@ check() {
     if [ "$act" = default ]; then update "$new"; fi # dismissed or taken back: nothing to do, and no failure
 }
 
+# the shell reloads by itself when its files change, but it starts on the first of them: with a new folder among the rest that
+# reload fails and none follows. So once more when all are there; a shell that doesn't answer is started anew
+refresh() {
+    [ -n "$(pids "$cur")" ] || return 0
+    sleep 2
+    qs -p "$q/$cur" ipc call rise reload >/dev/null 2>&1 && return 0
+    if [ -n "$INVOCATION_ID" ]; then hyprctl dispatch "hl.dsp.exec_cmd(\"$q/rice/rice restart\")" >/dev/null # not in the timer's unit
+    else "$q/rice/rice" restart; fi
+}
+
 update() {
     unnote
     r=$(repo) || { echo "rice: the rise repo was not found" >&2; exit 1; }
@@ -153,7 +163,7 @@ update() {
     old=$(git -C "$r" rev-parse HEAD)
     git -C "$r" merge -q --ff-only "$tag" 2>/dev/null || fail "main has commits that $tag lacks: merge it by hand"
     if git -C "$r" diff --quiet "$old" HEAD -- install.sh bin fonts systemd hypr niri sway; then
-        echo "rice: $tag (the shell reloads its files itself)"
+        echo "rice: $tag"; refresh
     elif [ -n "$INVOCATION_ID" ]; then
         # from the systemd timer: a shell started here would die with the unit, so Hyprland runs the installer
         hyprctl dispatch "hl.dsp.exec_cmd(\"$r/install.sh\")" >/dev/null
