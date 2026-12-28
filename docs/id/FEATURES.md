@@ -6,7 +6,7 @@
 |---|---|:---:|
 | **Bar** | gulungan gantung di kiri: lambang (launcher), workspace kanji, jam vertikal dengan segel hari ini (klik: Hunt Calendar), ikon status, baterai sebagai gauge stamina | |
 | **Home** | jam berburu dan sapaan; widget berupa kartu yang kamu pilih di Options → Home: Expedition (cuaca), kalender, meter health / stamina / forge / pouch, Song dengan lirik, Guild Card, Palico, Horn | |
-| **Quest Board** | launcher: aplikasi, style, jendela, kalkulator | tap `Super` |
+| **Quest Board** | launcher: aplikasi, style, jendela, kalkulator, file (`Ctrl` `↵` membuka foldernya) | tap `Super` |
 | **Hunter's Kit** | quick settings: Wi-Fi, Bluetooth, toggle, slider (klik kanan volume untuk pilih output), mode daya, game mode, lagu, notifikasi; juga bisa dibuka dari tepi kanan | `Super` `A` |
 | **Hunter Status** | dashboard dari tepi bawah: waktu, cuaca, vital, kurir (jaringan), lagu, quest | `Super` `Space` |
 | **Hunting Horn** | mixer suara: volume output dan input dengan level langsung, pilih device output, volume per aplikasi | `Ctrl` `Alt` `V` |
@@ -14,7 +14,7 @@
 | **Quest Paused** | lock screen | `Super` `L` |
 | **Quest Update** | toast notifikasi bergaya pemberitahuan unlock di Sunbreak | |
 | **Options** | pengaturan: widget home, kartu Hunter Status, bar, tampilan, style, jendela, display, daya, input, idle | `Super` `I` |
-| **Snapshot** | seret area, pilih jendela, layar penuh atau rekam | `Print` atau `Super` `Shift` `S` |
+| **Snapshot** | seret area, pilih jendela, layar penuh, rekam, atau salin teks dari suatu area ke clipboard | `Print` atau `Super` `Shift` `S` |
 | **Item Box** | riwayat clipboard | `Super` `V` |
 | **Charm Pouch** | kaomoji, emoji, simbol | `Super` `.` |
 | **Scenery** | wallpaper, digambar sebagai tinta, mono atau warna; wallpaper baru merembes masuk seperti tinta | `Super` `Shift` `W` |

@@ -13,7 +13,7 @@ import qs.services
 Scope {
     id: root
 
-    readonly property var modes: ["region", "window", "screen", "record"]
+    readonly property var modes: ["region", "window", "screen", "record", "text"] // text — read the area (tesseract) into the clipboard
     readonly property var delays: [0, 3, 13]
     readonly property string run: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
 
@@ -38,6 +38,7 @@ Scope {
     property string shotDims: ""
     property rect shotRect
     property bool shotRec: false
+    property bool shotText: false
 
     function open() {
         if (aim.visible) return;
@@ -49,7 +50,7 @@ Scope {
     }
     function close() { aim.shown = false; }
     // rise: in use for shell.qml's Lazy — the overlay, the shot card, the editor, or grim/vips still at work
-    readonly property bool busy: aim.visible || fired.visible || editor.busy || freeze.running || take.running
+    readonly property bool busy: aim.visible || fired.visible || editor.busy || freeze.running || take.running || ocr.running
 
     function fire() {
         const r = sel.width > 2 && sel.height > 2 ? sel : Qt.rect(0, 0, stage.width, stage.height);
@@ -58,6 +59,7 @@ Scope {
         const x = Math.round(scr.x + r.x * s), y = Math.round(scr.y + r.y * s);
         shotRect = r;
         shotRec = mode === 3;
+        shotText = mode === 4;
         shotWhat = `${modes[mode]} · ${Qt.formatTime(new Date(), "hh:mm")}`;
         shotDims = `${w}×${h}`;
         // оверлей гаснет сразу, без анимации: запись и снимок с таймером идут с живого экрана
@@ -73,6 +75,10 @@ Scope {
         // vips, в отличие от magick, падает на рамке за краем кадра на пиксель — дробный масштаб, поэтому зажимаем
         const cx = Math.round(r.x * k), cy = Math.round(r.y * k);
         const crop = `${cx} ${cy} ${Math.min(Math.round(r.width * k), frozenImg.sourceSize.width - cx)} ${Math.min(Math.round(r.height * k), frozenImg.sourceSize.height - cy)}`;
+        if (shotText) {
+            fx.restart();
+            return ocr.exec(["sh", Quickshell.shellPath("shot/ocr.sh"), String(delay), crop, `${x},${y} ${w}x${h}`, frozen]);
+        }
         take.exec(["sh", "-c", `d="$(xdg-user-dir PICTURES)/shots"; mkdir -p "$d"; f="$d/shot-$(date +%F_%H-%M-%S).png"
             if [ "$1" = 0 ]; then vips crop "$4" "$f[compression=1]" $2 2>/dev/null; else sleep "$1"; grim -g "$3" "$f"; fi \
                 && wl-copy -t image/png < "$f" && printf '%s' "$f"`,
@@ -111,6 +117,8 @@ Scope {
         }
     }
 
+    Process { id: ocr } // says itself what it read (a notification)
+
     Editor { id: editor }
 
     // ============ прицел ============
@@ -140,8 +148,8 @@ Scope {
                 if (e.key === Qt.Key_Escape) root.close();
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.fire();
                 else if (e.key === Qt.Key_Space) root.mode = 1;
-                else if (e.key === Qt.Key_Tab) root.mode = (root.mode + 1) % 4;
-                else if (e.key === Qt.Key_Backtab) root.mode = (root.mode + 3) % 4;
+                else if (e.key === Qt.Key_Tab) root.mode = (root.mode + 1) % root.modes.length;
+                else if (e.key === Qt.Key_Backtab) root.mode = (root.mode + root.modes.length - 1) % root.modes.length;
                 else if (e.key === Qt.Key_T) root.delay = (root.delay + 1) % 3;
                 else return;
                 e.accepted = true;
@@ -305,7 +313,7 @@ Scope {
                 onPositionChanged: e => {
                     root.mx = e.x;
                     root.my = e.y;
-                    if (pressed && (root.mode === 0 || root.mode === 3))
+                    if (pressed && root.mode !== 1 && root.mode !== 2)
                         root.drag = Qt.rect(Math.min(from.x, e.x), Math.min(from.y, e.y), Math.abs(e.x - from.x), Math.abs(e.y - from.y));
                 }
                 onPressed: e => {
@@ -382,7 +390,7 @@ Scope {
         anchors { left: true; right: true; top: true; bottom: true }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        mask: Region { item: root.shotRec ? null : card } // мимо карточки клики проходят насквозь
+        mask: Region { item: root.shotRec || root.shotText ? null : card } // мимо карточки клики проходят насквозь
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         WlrLayershell.namespace: "rise-shot"
@@ -417,7 +425,7 @@ Scope {
             Panel {
                 id: card
                 property real t: 0
-                visible: !root.shotRec
+                visible: !root.shotRec && !root.shotText
                 x: fstage.width - 28 - width + 48 * (1 - t)
                 y: fstage.height - 28 - height
                 opacity: t

@@ -6,7 +6,7 @@
 |---|---|:---:|
 | **Bar** | a hanging scroll on the left: crest (launcher), kanji workspaces, a vertical clock with the day's seal (click: Hunt Calendar), status icons, battery as a stamina gauge | |
 | **Home** | the hunt clock and a greeting; widgets as cards you pick in Options → Home: Expedition (weather), calendar, health / stamina / forge / pouch meters, Song with lyrics, Guild Card, Palico, Horn | |
-| **Quest Board** | launcher: apps, style, windows, calculator | tap `Super` |
+| **Quest Board** | launcher: apps, style, windows, calculator, files (`Ctrl` `↵` shows the folder) | tap `Super` |
 | **Hunter's Kit** | quick settings: Wi-Fi, Bluetooth, toggles, sliders (right-click the volume to pick the output), power modes, game mode, song, notifications; also opens from the right edge | `Super` `A` |
 | **Hunter Status** | dashboard from the bottom edge: time of day, weather, vitals, courier (network), song, quests | `Super` `Space` |
 | **Hunting Horn** | sound mixer: output and input volume with a live level, the device to play through, per-app volume | `Ctrl` `Alt` `V` |
@@ -14,7 +14,7 @@
 | **Quest Paused** | lock screen | `Super` `L` |
 | **Quest Update** | notification toasts in the style of Sunbreak's unlock notices | |
 | **Options** | settings: home widgets, Hunter Status cards, bar, look, style, windows, display, power, input, idle | `Super` `I` |
-| **Snapshot** | drag an area, pick a window, full screen or record | `Print` or `Super` `Shift` `S` |
+| **Snapshot** | drag an area, pick a window, full screen, record, or read the text in an area into the clipboard | `Print` or `Super` `Shift` `S` |
 | **Item Box** | clipboard history | `Super` `V` |
 | **Charm Pouch** | kaomoji, emoji, symbols | `Super` `.` |
 | **Scenery** | wallpapers, drawn as ink, mono or colour; new ones bleed in like ink | `Super` `Shift` `W` |

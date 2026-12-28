@@ -77,7 +77,7 @@ To publish a release: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.
 | **Tools** | `grim` + `slurp` (Snapshot) · `gpu-screen-recorder` · `hyprpicker` · `ydotool` · `thunar` · `pavucontrol` |
 | **Look** | `imagemagick` (screen-sized wallpaper copies) · `kitty` (image logo in fastfetch) · `papirus-icon-theme` |
 | **Other compositors** | `wlr-randr` (display modes) · `wlopm` (screens off when idle) · `wlsunset` (night light on niri, sway and the rest) |
-| **Optional** | `sddm` (login theme) · `grub` + `plymouth` (boot themes) · `qt6-shadertools` (only to rebuild the shaders: `qsb --qt6`) |
+| **Optional** | `fd` (files in the Quest Board) · `tesseract` + `tesseract-data-eng` or your languages (text in Snapshot) · `sddm` (login theme) · `grub` + `plymouth` (boot themes) · `qt6-shadertools` (only to rebuild the shaders: `qsb --qt6`) |
 
 Fonts are bundled under the OFL in `fonts/`: **Cinzel**, **Zen Maru Gothic** and **Yuji Syuku** (subset to the glyphs RISE uses).
 

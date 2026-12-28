@@ -77,7 +77,7 @@ Untuk merilis: `git tag -a v1.2.3 -m "RISE v1.2.3" && git push origin v1.2.3`, a
 | **Tool** | `grim` + `slurp` (Snapshot) · `gpu-screen-recorder` · `hyprpicker` · `ydotool` · `thunar` · `pavucontrol` |
 | **Tampilan** | `imagemagick` (salinan wallpaper seukuran layar) · `kitty` (logo gambar di fastfetch) · `papirus-icon-theme` |
 | **Compositor lain** | `wlr-randr` (mode display) · `wlopm` (layar mati saat idle) · `wlsunset` (night light di niri, sway dan lainnya) |
-| **Opsional** | `sddm` (tema login) · `grub` + `plymouth` (tema boot) · `qt6-shadertools` (hanya untuk build ulang shader: `qsb --qt6`) |
+| **Opsional** | `fd` (file di Quest Board) · `tesseract` + `tesseract-data-eng` atau bahasamu (teks di Snapshot) · `sddm` (tema login) · `grub` + `plymouth` (tema boot) · `qt6-shadertools` (hanya untuk build ulang shader: `qsb --qt6`) |
 
 Font sudah dibundel dengan lisensi OFL di `fonts/`: **Cinzel**, **Zen Maru Gothic** dan **Yuji Syuku** (di-subset ke glyph yang dipakai RISE).
 
