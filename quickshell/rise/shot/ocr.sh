@@ -19,4 +19,4 @@ text=$(magick "$f" -colorspace Gray $inv -resize 300% -bordercolor white -border
 [ -n "$(printf %s "$text" | tr -d '[:space:]')" ] || { say "No text found" "try a tighter or larger area"; exit 0; }
 printf %s "$text" | wl-copy
 n=$(printf %s "$text" | wc -m)
-say "Text copied" "$(printf %s "$text" | tr '\n' ' ' | cut -c1-120 | sed 's/&/\&amp;/g; s/</\&lt;/g') · $n characters"
+say "Text copied" "$(printf %s "$text" | tr '\n' ' ' | cut -c1-120) · $n characters"
