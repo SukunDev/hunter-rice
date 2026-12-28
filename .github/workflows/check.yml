@@ -20,4 +20,7 @@ jobs:
       - run: pacman -Syu --noconfirm --needed git quickshell qt6-declarative qt6-svg labwc wlr-randr dbus jq curl procps-ng nodejs ttf-dejavu
       - run: setcap -r /usr/bin/labwc # its cap_sys_nice is more than a container may grant: exec would be refused
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the last release too: the check updates from it
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: tools/check.sh

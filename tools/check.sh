@@ -41,8 +41,13 @@ for b in qs labwc wlr-randr dbus-run-session; do command -v $b >/dev/null || { f
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export RISE_CHECK=$T
 cp -r quickshell/rise "$T/rise"
-# in the copy nothing is written outside its own home, and no other program is told to reload
-sed -i -E 's/^(    function (apply|apps)\(\) \{)/\1 return;/' "$T/rise/Theme.qml"
+# the release before this, for the update; without tags (a shallow clone) the code updates to itself
+RISE_BASE=$(git describe --tags --abbrev=0 HEAD 2>/dev/null)
+[ -n "$RISE_BASE" ] && git diff --quiet "$RISE_BASE" -- quickshell/rise && RISE_BASE=$(git describe --tags --abbrev=0 "$RISE_BASE^" 2>/dev/null)
+export RISE_BASE=${RISE_BASE:-HEAD}
+mkdir "$T/base"; git archive "$RISE_BASE" quickshell/rise | tar x -C "$T/base" && mv "$T/base/quickshell/rise" "$T/rise-hyprland" || { fail "the last release could not be unpacked"; exit 1; }
+# in the copies nothing is written outside their own home, and no other program is told to reload
+sed -i -E 's/^(    function (apply|apps)\(\) \{)/\1 return;/' "$T/rise/Theme.qml" "$T/rise-hyprland/Theme.qml"
 cat > "$T/session.sh" <<'EOS'
 k=$1; T=$RISE_CHECK; H=$T/home-$k
 mkdir -p "$H/.config/rise"
@@ -50,7 +55,7 @@ export HOME=$H XDG_CONFIG_HOME=$H/.config XDG_STATE_HOME=$H/.local/state XDG_CAC
 unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET SWAYSOCK DISPLAY
 wlr-randr --output HEADLESS-1 --custom-mode 1920x1080; sleep 1
 if [ "$k" = lock ]; then timeout 6 qs -p "$T/rise/lock.qml" > "$T/$k.log" 2>&1; exit; fi
-R=$T/rise; [ "$k" = hyprland ] && { R=$T/rise-$k; cp -r "$T/rise" "$R"; }
+R=$T/rise; [ "$k" = hyprland ] && R=$T/rise-$k
 RISE_WM=$k qs -p "$R" > "$T/$k.log" 2>&1 & P=$!
 # wait for the n-th load (or a failed one), up to 20 s: a busy machine is not a mistake
 loaded() { for _ in $(seq 80); do [ "$(grep -c 'Configuration Loaded' "$T/$k.log")" -ge "$1" ] && return 0; grep -q 'Failed to load configuration' "$T/$k.log" && return 1; kill -0 $P 2>/dev/null || return 1; sleep 0.25; done; return 1; }
@@ -64,8 +69,9 @@ if [ "$k" = generic ]; then
         kill -0 $P 2>/dev/null || { echo "CRASHED after: $a" >> "$T/$k.log"; exit; }
     done
 fi
-# and a reload, as after an update: state carried over is only used there. A copy of its own, so the others don't reload with it
-if [ "$k" = hyprland ]; then echo "// reload" >> "$T/rise-$k/shell.qml"; loaded 2 || echo "CRASHED: the reload did not finish" >> "$T/$k.log"; fi
+# and the update itself: this one started as the last release, now the new files arrive under it, as `rice update` does. Qt keeps
+# what it knew of the old files, so some things load fresh but not here (a new inline component in an old file, for one)
+if [ "$k" = hyprland ]; then cp -r "$T/rise/." "$R/"; loaded 2 || echo "CRASHED: a running $RISE_BASE could not take the update" >> "$T/$k.log"; fi
 kill -0 $P 2>/dev/null || echo "CRASHED" >> "$T/$k.log"
 kill $P 2>/dev/null
 EOS
@@ -81,6 +87,7 @@ for k in generic hyprland niri sway lock; do
     err=$(sed 's/\x1b\[[0-9;]*m//g' "$log" 2>/dev/null | grep -E 'CRASHED|Failed to load configuration|ReferenceError|TypeError|is not a type|unavailable|Cannot assign|non-existent|Wm:|Binding loop')
     if ! grep -q "Configuration Loaded" "$log" 2>/dev/null; then fail "$k: did not load"; tail -n 15 "$log" "$T/$k.labwc" 2>/dev/null
     elif [ -n "$err" ]; then fail "$k:"; echo "$err" | sort | uniq -c | head -20
+    elif [ "$k" = hyprland ]; then ok "$k loads, and takes the update from $RISE_BASE"
     else ok "$k loads"; fi
 done
 exit $bad
