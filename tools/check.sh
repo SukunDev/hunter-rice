@@ -19,6 +19,12 @@ sh -n bin/rice || fail bin/rice
 mapfile -t qml < <(find quickshell sddm -name '*.qml')
 if grep -nE '\]\?\.\(' "${qml[@]}"; then fail "obj[key]?.() crashes Qt 6.12's QML compiler: const f = obj[key]; if (f) f()"; fi
 if grep -nE 'property +[A-Za-z<>]+ +on[A-Z]' "${qml[@]}"; then fail "a property named on<Upper>… is read as a signal handler: rename it"; fi
+# a file named like one of QtQuick's own types (Keys.qml): which one wins depends on load order, so it may pass here and fail
+# in a running shell. The names come from QtQuick itself
+types=$(find /usr/lib/qt6/qml/QtQuick /usr/lib/*/qt6/qml/QtQuick -maxdepth 1 -name '*.qmltypes' 2>/dev/null | xargs -r grep -ohE '"QtQuick/[A-Za-z]+' | sed 's|.*/||' | sort -u)
+clash=$(printf '%s\n' "${qml[@]}" | sed 's|.*/||; s|\.qml$||' | sort -u | grep -xF -f <(echo "$types") || true)
+[ -n "$types" ] || fail "QtQuick's type list was not found"
+[ -z "$clash" ] || fail "named like a QtQuick type, rename: $clash"
 lint=$(command -v qmllint || echo /usr/lib/qt6/bin/qmllint)
 if [ -x "$lint" ]; then
     # quickshell's types are not all known to qmllint, so only what cannot parse counts
@@ -42,8 +48,11 @@ export HOME=$H XDG_CONFIG_HOME=$H/.config XDG_STATE_HOME=$H/.local/state XDG_CAC
 unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET SWAYSOCK DISPLAY
 wlr-randr --output HEADLESS-1 --custom-mode 1920x1080; sleep 1
 if [ "$k" = lock ]; then timeout 6 qs -p "$T/rise/lock.qml" > "$T/$k.log" 2>&1; exit; fi
-RISE_WM=$k qs -p "$T/rise" > "$T/$k.log" 2>&1 & P=$!
-sleep 5
+R=$T/rise; [ "$k" = hyprland ] && { R=$T/rise-$k; cp -r "$T/rise" "$R"; }
+RISE_WM=$k qs -p "$R" > "$T/$k.log" 2>&1 & P=$!
+# wait for the n-th load (or a failed one), up to 20 s: a busy machine is not a mistake
+loaded() { for _ in $(seq 80); do [ "$(grep -c 'Configuration Loaded' "$T/$k.log")" -ge "$1" ] && return 0; grep -q 'Failed to load configuration' "$T/$k.log" && return 1; kill -0 $P 2>/dev/null || return 1; sleep 0.25; done; return 1; }
+loaded 1; sleep 2
 # every panel once: most are only built when first opened
 if [ "$k" = generic ]; then
     for a in launcher quick settings altar cal clip charms mixer wall quests overview power keys; do
@@ -51,12 +60,14 @@ if [ "$k" = generic ]; then
         kill -0 $P 2>/dev/null || { echo "CRASHED after: $a" >> "$T/$k.log"; exit; }
     done
 fi
+# and a reload, as after an update: state carried over is only used there. A copy of its own, so the others don't reload with it
+if [ "$k" = hyprland ]; then echo "// reload" >> "$T/rise-$k/shell.qml"; loaded 2 || echo "CRASHED: the reload did not finish" >> "$T/$k.log"; fi
 kill -0 $P 2>/dev/null || echo "CRASHED" >> "$T/$k.log"
 kill $P 2>/dev/null
 EOS
 for k in generic hyprland niri sway lock; do
     env -u WAYLAND_DISPLAY -u DISPLAY WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-        timeout 40 dbus-run-session labwc -C "$T" -S "bash $T/session.sh $k" > "$T/$k.labwc" 2>&1 &
+        timeout 60 dbus-run-session labwc -C "$T" -S "bash $T/session.sh $k" > "$T/$k.labwc" 2>&1 &
 done
 wait
 for k in generic hyprland niri sway lock; do

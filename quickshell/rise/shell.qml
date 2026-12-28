@@ -60,7 +60,7 @@ ShellRoot {
     Lazy { id: clip; component: Clip {} }
     Lazy { id: charms; component: Charms {} }
     Lazy { id: mixer; component: Mixer {} }
-    Lazy { id: keys; component: Keys {} }
+    Lazy { id: keys; component: KeyList {} }
     Deck { id: deck }
     Lazy { id: shot; component: Shot {} }
     Vpn { id: vpn }
