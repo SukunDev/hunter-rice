@@ -67,6 +67,7 @@ bindsym $mod+j exec $rice do quests
 bindsym $mod+Tab exec $rice do overview
 bindsym $mod+v exec $rice do clip
 bindsym $mod+period exec $rice do charms
+bindsym $mod+slash exec $rice do keys
 bindsym $mod+Shift+w exec $rice do wall
 bindsym $mod+Escape exec $rice do power
 bindsym Ctrl+Mod1+Delete exec $rice do power

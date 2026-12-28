@@ -53,6 +53,7 @@ More in [What's inside](docs/FEATURES.md).
 | `Super` `Tab` | Hunting Map |
 | `Super` `I` | Options |
 | `Super` `L` | Lock |
+| `Super` `/` | Hunter's Notes (every key) |
 
 ---
 

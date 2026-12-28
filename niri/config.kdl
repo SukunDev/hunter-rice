@@ -131,6 +131,7 @@ binds {
     Alt+Tab { spawn-sh "$HOME/.config/quickshell/rice/rice do switchNext"; }
     Alt+Shift+Tab { spawn-sh "$HOME/.config/quickshell/rice/rice do switchPrev"; }
     Alt+Escape { spawn-sh "$HOME/.config/quickshell/rice/rice do switchCancel"; }
+    Mod+Slash hotkey-overlay-title="Hunter's Notes" { spawn-sh "$HOME/.config/quickshell/rice/rice do keys"; }
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // ---- apps ----

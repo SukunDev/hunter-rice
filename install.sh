@@ -53,7 +53,7 @@ user_lua() {
 --   require("variables").apps.editor = "codium"          -- Super+Shift+K
 --   hl.unbind("SUPER + W")                                -- a Super+<key> of your own needs its launcher interrupt:
 --   hl.bind("SUPER + W", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
---   hl.bind("SUPER + W", hl.dsp.exec_cmd("firefox"))
+--   hl.bind("SUPER + W", hl.dsp.exec_cmd("firefox"), { description = "Apps: Firefox" })  -- shows in Super+/
 EOF
         echo "  $new: a fresh one for your own binds"
     fi
