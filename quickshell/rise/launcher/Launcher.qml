@@ -17,7 +17,7 @@ PanelWindow {
 
     property int mode: 0
     property int sel: 0
-    readonly property var modes: ["apps", "style", "windows", "calc"]
+    readonly property var modes: ["apps", "style", "windows", "calc", "files"]
     readonly property string query: input.text
     property var uses: ({}) // id приложения → сколько раз открыли
 
@@ -97,7 +97,7 @@ PanelWindow {
         const q = query.trim().toLowerCase();
         let b;
         if (mode === 1) b = Theme.styles.map(x => ({ head: x.head, items: filter(x.items.map(it => Object.assign({ extra: "", keep: true }, it)), q) })).filter(x => x.items.length);
-        else if (mode === 3) b = [];
+        else if (mode >= 3) b = []; // calc and files draw their own
         else if (mode === 2) b = [{ head: "windows", sub: String(wins.length), items: filter(wins, q) }];
         else if (q) {
             const r = filter(apps, q);
@@ -113,7 +113,49 @@ PanelWindow {
         }
         return b;
     }
-    readonly property var flat: blocks.reduce((a, x) => a.concat(x.items), [])
+    readonly property var flat: mode === 4 ? files : blocks.reduce((a, x) => a.concat(x.items), [])
+
+    // ---- files: fd over your home by name, every word must match; a / in the query matches the whole path. Hidden and
+    // git-ignored files stay out, as fd does by itself. No query: what programs opened last (GTK's recently-used list) ----
+    property var files: []      // [{ name, dir, path, folder, when, row, col, k, run }]
+    property bool noFd: false
+    function find() {
+        if (mode !== 4 || !shown) return;
+        const words = query.trim().split(/\s+/).filter(Boolean);
+        const stat = 'tr "\\n" "\\0" | xargs -0r stat --printf "%Y\\t%F\\t%n\\n" 2>/dev/null';
+        if (!words.length) finder.exec(["sh", "-c", 'f=${XDG_DATA_HOME:-$HOME/.local/share}/recently-used.xbel; [ -f "$f" ] || exit 0; '
+            + 'python3 -c "import sys, xml.etree.ElementTree as E, urllib.parse as U\nb = [(x.get(\'modified\') or \'\', x.get(\'href\')) for x in E.parse(sys.argv[1]).iter(\'bookmark\')]\nfor m, h in sorted(b, reverse=True)[:60]:\n    if h.startswith(\'file://\'): print(U.unquote(h[7:]))" "$f" | ' + stat]);
+        else finder.exec(["sh", "-c", 'command -v fd >/dev/null || { echo nofd; exit; }; fd -a -i -F --max-results 600 -E node_modules -E __pycache__ "$@" . "$HOME" | sed "s|/$||" | ' + stat, "sh"]
+            .concat(words.some(w => w.includes("/")) ? ["-p"] : [], words.slice(1).reduce((a, w) => a.concat(["--and", w]), []), ["--", words[0]]));
+    }
+    Timer { id: findT; interval: 120; onTriggered: root.find() }
+    Process {
+        id: finder
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.noFd = text.trim() === "nofd";
+                const home = Quickshell.env("HOME"), q = root.query.trim().toLowerCase(), w = q.split(/\s+/)[0].split("/").pop();
+                const out = text.split("\n").map(l => l.split("\t")).filter(l => l.length === 3).map(([t, kind, path]) => {
+                    const at = path.lastIndexOf("/"), name = path.slice(at + 1), low = name.toLowerCase(), dir = path.slice(0, at) || "/";
+                    // best first: the name itself, then its start, then anywhere; shallow over deep, fresh over old
+                    const age = (Date.now() / 1000 - t) / 86400;
+                    const score = (low === q || low.replace(/\.[^.]+$/, "") === q ? 60 : low.startsWith(w) ? 30 : 0) - 3 * path.split("/").length - Math.min(20, Math.log2(1 + Math.max(0, age)) * 2);
+                    return { name, path, dir: dir.startsWith(home) ? "~" + dir.slice(home.length) : dir, folder: kind === "directory", when: +t * 1000, score };
+                });
+                if (q) out.sort((a, b) => b.score - a.score);
+                else out.sort((a, b) => b.when - a.when);
+                root.files = out.slice(0, 40).map((f, i) => Object.assign(f, { row: i, col: 0, k: i, run: () => Quickshell.execDetached(["xdg-open", f.path]) }));
+            }
+        }
+    }
+    readonly property var kinds: [[/\.(png|jpe?g|webp|gif|svg|bmp|avif|heic)$/i, "\u{F02E9}"], [/\.(mp4|mkv|webm|mov|avi)$/i, "\u{F040A}"], [/\.(mp3|flac|ogg|opus|wav|m4a)$/i, "\u{F075A}"],
+        [/\.pdf$/i, "\u{F0226}"], [/\.(zip|tar|gz|xz|zst|7z|rar)$/i, "\u{F05C4}"], [/\.(docx?|odt|md|txt|rtf)$/i, "\u{F09A8}"], [/\.(xlsx?|ods|csv)$/i, "\u{F021B}"],
+        [/\.(js|ts|tsx|jsx|py|rs|go|c|cpp|h|lua|qml|sh|php|html|css|json|ya?ml|toml|kdl)$/i, "\u{F0169}"]]
+    function fileIcon(f) { return f.folder ? "\u{F024B}" : kinds.find(k => k[0].test(f.name))?.[1] ?? "\u{F0214}"; }
+    function ago(ms) {
+        const d = Math.floor((Date.now() - ms) / 86400000);
+        return d < 1 ? "today" : d < 2 ? "yesterday" : d < 30 ? `${d} days` : Qt.formatDate(new Date(ms), "d MMM yyyy");
+    }
     readonly property var cur: flat[sel] ?? null
 
     property bool shown: false
@@ -136,6 +178,12 @@ PanelWindow {
         if (dc) return sel = (sel + dc + flat.length) % flat.length;
         const c = cur, row = flat.filter(x => x.row === c.row + dr);
         if (row.length) sel = row.reduce((a, x) => Math.abs(x.col - c.col) < Math.abs(a.col - c.col) ? x : a).k;
+    }
+    function reveal() {
+        const f = cur;
+        if (!shown || !f?.path) return;
+        close();
+        Quickshell.execDetached(["xdg-open", f.folder ? f.path : f.path.slice(0, f.path.lastIndexOf("/")) || "/"]);
     }
     function launch() {
         if (!shown) return; // гаснет Theme.t и ещё ловит клики: второй клик двойного — второе окно
@@ -167,8 +215,9 @@ PanelWindow {
         sel = 0;
         if (mode === 3 && query.trim()) calc.exec(["qalc", "-t", query]); // exec гасит прошлый расчёт
         else calcOut = "";
+        if (mode === 4) findT.restart();
     }
-    onModeChanged: { sel = 0; flick.contentY = 0; if (mode === 3) queryChanged(); }
+    onModeChanged: { sel = 0; flick.contentY = 0; if (mode >= 3) queryChanged(); if (mode !== 4) files = []; }
     // список сжался без нового запроса (закрылось окно в windows) — курсор за концом, cur пустой
     onFlatChanged: sel = Math.max(0, Math.min(sel, flat.length - 1))
 
@@ -231,15 +280,15 @@ PanelWindow {
                     Text {
                         visible: !input.text
                         x: 6
-                        text: ["Search apps", "Color from Kamura ink, the wallpaper or a palette", "Find a window", "2 + 2, 20 usd to eur…"][root.mode]
+                        text: ["Search apps", "Color from Kamura ink, the wallpaper or a palette", "Find a window", "2 + 2, 20 usd to eur…", "Find a file or folder"][root.mode]
                         font: input.font
                         color: Theme.mute
                     }
                     Keys.onPressed: e => {
                         if (e.key === Qt.Key_Escape) root.close();
-                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.launch();
-                        else if (e.key === Qt.Key_Tab) root.mode = (root.mode + 1) % 4;
-                        else if (e.key === Qt.Key_Backtab) root.mode = (root.mode + 3) % 4;
+                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.mode === 4 && (e.modifiers & Qt.ControlModifier) ? root.reveal() : root.launch();
+                        else if (e.key === Qt.Key_Tab) root.mode = (root.mode + 1) % root.modes.length;
+                        else if (e.key === Qt.Key_Backtab) root.mode = (root.mode + root.modes.length - 1) % root.modes.length;
                         else if (e.key === Qt.Key_Down) root.move(1, 0);
                         else if (e.key === Qt.Key_Up) root.move(-1, 0);
                         else if (e.key === Qt.Key_Right && (!input.text || input.cursorPosition === input.text.length) && root.flat.length) root.move(0, 1);
@@ -277,7 +326,7 @@ PanelWindow {
                 height: 14
                 spacing: 8
                 Diamond { anchors.verticalCenter: parent.verticalCenter; size: 6; color: Theme.hilite }
-                Lb { anchors.verticalCenter: parent.verticalCenter; text: ["apps — pick your quest", "style — colours of the outpost", "windows — rejoin a hunt", "calc — the smithy's ledger"][root.mode]; px: 10; color: Theme.gold }
+                Lb { anchors.verticalCenter: parent.verticalCenter; text: ["apps — pick your quest", "style — colours of the outpost", "windows — rejoin a hunt", "calc — the smithy's ledger", "files — ↵ open · ctrl ↵ show its folder"][root.mode]; px: 10; color: Theme.gold }
             }
 
             Flickable {
@@ -302,6 +351,53 @@ PanelWindow {
                         title: root.calcOut ? "result · ↵ copy" : "result · qalc"
                         kanji: "算"
                         Num { width: parent.width; elide: Text.ElideRight; text: root.calcOut || "—"; font.pixelSize: 96 }
+                    }
+
+                    // files: rows, best match first
+                    Card {
+                        visible: root.mode === 4
+                        width: body.width
+                        title: root.query.trim() ? `files · ${root.files.length}${root.files.length === 40 ? "+" : ""}` : "opened lately"
+                        kanji: "巻物"
+                        Column {
+                            width: parent.width
+                            Text {
+                                visible: !root.files.length
+                                height: 40
+                                verticalAlignment: Text.AlignVCenter
+                                text: root.noFd ? "File search needs fd: sudo pacman -S fd" : root.query.trim() ? finder.running || findT.running ? "Tracking…" : "No trace of it." : "Type a name to track it down."
+                                color: Theme.mute
+                                font { family: Theme.ui; pixelSize: 15 }
+                            }
+                            Repeater {
+                                model: root.mode === 4 ? root.files.length : 0
+                                Item {
+                                    id: fr
+                                    required property int index
+                                    readonly property var f: root.files[index] ?? ({ name: "", dir: "", when: 0 })
+                                    readonly property bool on: root.sel === index
+                                    width: parent.width
+                                    height: 50
+                                    onOnChanged: if (on) flick.ensure(mapToItem(body, 0, 0).y - 4, height + 8)
+                                    Rectangle {
+                                        anchors { fill: parent; topMargin: 2; bottomMargin: 2 }
+                                        radius: 8
+                                        visible: fr.on || fh.hovered
+                                        color: fr.on ? Theme.accent : Theme.fade(Theme.accent, 0.18)
+                                        border { width: 1; color: Theme.fade(Theme.gold, fr.on ? 0.8 : 0.3) }
+                                    }
+                                    Icon { id: fi; x: 14; anchors.verticalCenter: parent.verticalCenter; text: root.fileIcon(fr.f); font.pixelSize: 22; color: fr.on ? Theme.accentText : Theme.gold }
+                                    Column {
+                                        anchors { left: parent.left; leftMargin: 52; right: fw.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                                        Text { width: parent.width; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: fr.f.name; color: fr.on ? Theme.accentText : Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold } }
+                                        Text { width: parent.width; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: fr.f.dir; color: fr.on ? Theme.fade(Theme.accentText, 0.75) : Theme.grey; font { family: Theme.ui; pixelSize: 12 } }
+                                    }
+                                    Lb { id: fw; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: root.ago(fr.f.when); px: 9; color: fr.on ? Theme.accentText : Theme.grey }
+                                    HoverHandler { id: fh; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: { root.sel = fr.index; root.launch(); } }
+                                }
+                            }
+                        }
                     }
 
                     // по индексу, а не по массиву: новый blocks (буква в поиске, запуск, recent) не пересоздаёт ~160 ячеек
