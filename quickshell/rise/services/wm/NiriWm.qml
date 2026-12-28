@@ -22,8 +22,6 @@ Scope {
     property var wsList: []   // niri workspaces as sent
     property var winList: []  // niri windows as sent
     property var order: []    // window ids, focused last first
-    property var kbNames: []
-    property int kbIdx: 0
 
     function touch(id) { if (id !== null && id !== undefined) order = [id].concat(order.filter(x => x !== id)); }
     function handle(e) {
@@ -49,10 +47,7 @@ Scope {
             const id = e.WindowFocusChanged.id;
             winList = winList.map(x => x.is_focused !== (x.id === id) ? Object.assign({}, x, { is_focused: x.id === id }) : x);
             touch(id);
-        } else if (e.KeyboardLayoutsChanged) {
-            kbNames = e.KeyboardLayoutsChanged.keyboard_layouts.names;
-            kbIdx = e.KeyboardLayoutsChanged.keyboard_layouts.current_idx;
-        } else if (e.KeyboardLayoutSwitched) kbIdx = e.KeyboardLayoutSwitched.idx;
+        }
     }
     function stamp(w) { return w.focus_timestamp ? w.focus_timestamp.secs * 1e3 + w.focus_timestamp.nanos / 1e6 : 0; }
     Process {
@@ -82,7 +77,6 @@ Scope {
         const all = ToplevelManager.toplevels.values;
         return all.find(t => t.appId === w.app_id && t.title === w.title) ?? all.find(t => t.appId === w.app_id) ?? null;
     }
-    readonly property string layout: kbNames[kbIdx] ?? ""
 
     // ---- outputs: the focused one for panels, the main one (eDP, or the first) for Options ----
     property var outs: ({})
@@ -169,9 +163,6 @@ window-rule {
     function applyInput(o) {
         inputKdl = `input {
     keyboard {
-        xkb {
-            options "${o.kbOptions}"
-        }
         repeat-delay ${o.repeatDelay}
         repeat-rate ${o.repeatRate}
     }

@@ -235,12 +235,11 @@ Rectangle {
         }
     }
 
-    // ---- corners: host & keyboard top-right, power plates bottom-right ----
+    // ---- corners: host & caps lock top-right, power plates bottom-right ----
     Row {
         anchors { right: parent.right; top: parent.top; margins: 40 }
         spacing: 18
         Text { text: sddm.hostName; color: root.silver; font { family: root.fUi; pixelSize: 13; weight: Font.Bold; letterSpacing: 1.5; capitalization: Font.AllUppercase } }
-        Text { text: (keyboard.layouts[keyboard.currentLayout]?.shortName ?? "").toUpperCase(); color: root.gold; font { family: root.fUi; pixelSize: 13; weight: Font.Bold } }
         Text { visible: keyboard.capsLock; text: "CAPS"; color: root.glow; font { family: root.fUi; pixelSize: 13; weight: Font.Bold } }
     }
     Row {

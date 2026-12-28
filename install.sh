@@ -49,7 +49,7 @@ user_lua() {
 -- your Hyprland layer, loaded last by ~/.config/hypr/hyprland.lua. `rice update` never touches this file.
 -- Examples:
 --   hl.monitor({ output = "eDP-1", mode = "1920x1080@60", position = "auto", scale = "1" })
---   hl.config({ input = { kb_layout = "us,de", kb_options = "grp:alt_shift_toggle" } })
+--   hl.config({ input = { kb_layout = "de" } })
 --   require("variables").apps.editor = "codium"          -- Super+Shift+K
 --   hl.unbind("SUPER + W")                                -- a Super+<key> of your own needs its launcher interrupt:
 --   hl.bind("SUPER + W", hl.dsp.global("shell:launcherInterrupt"), { non_consuming = true })
@@ -86,7 +86,7 @@ case "${1:-}" in
 // input {
 //     keyboard {
 //         xkb {
-//             layout "us,de"
+//             layout "de"
 //         }
 //     }
 // }
@@ -107,7 +107,7 @@ EOF
 # your sway layer, included last by ~/.config/sway/config. `rice update` never touches this file.
 # Examples:
 # output eDP-1 mode 1920x1080@60Hz scale 1
-# input type:keyboard xkb_layout us,de
+# input type:keyboard xkb_layout de
 # bindsym Mod4+w exec firefox
 EOF
         if ! out=$(cd "$HOME" && sway -C -c "$DIR/sway/config" 2>&1); then

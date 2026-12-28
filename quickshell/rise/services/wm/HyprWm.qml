@@ -81,7 +81,7 @@ Scope {
     }
     function motion(on) { lua(`hl.config({ animations = { enabled = ${on} } })`); }
     function applyInput(o) {
-        lua(`hl.config({ input = { kb_options = "${o.kbOptions}", repeat_delay = ${o.repeatDelay}, repeat_rate = ${o.repeatRate}, `
+        lua(`hl.config({ input = { repeat_delay = ${o.repeatDelay}, repeat_rate = ${o.repeatRate}, `
            + `sensitivity = ${o.sens}, accel_profile = "${o.flat ? "flat" : "adaptive"}", touchpad = { natural_scroll = ${o.natural}, `
            + `tap_to_click = ${o.tap}, disable_while_typing = ${o.typingOff}, scroll_factor = ${o.scroll} } } })`);
     }
@@ -111,20 +111,12 @@ Scope {
         monReread.restart();
     }
 
-    // keyboard layout: the main keyboard's at start, then the activelayout event
-    property string layout: ""
-    Process {
-        running: true
-        command: ["hyprctl", "devices", "-j"]
-        stdout: StdioCollector { onStreamFinished: root.layout = JSON.parse(this.text).keyboards.find(k => k.main)?.active_keymap ?? "" }
-    }
     Connections {
         target: Hyprland
         function onRawEvent(e) {
-            if (e.name === "activelayout") root.layout = e.data.slice(e.data.lastIndexOf(",") + 1);
             // saving any hypr file or `hyprctl reload` brings back the config's defaults: apply ours again.
             // hyprctl eval sends no configreloaded, so there is no loop
-            else if (e.name === "configreloaded") root.reloaded();
+            if (e.name === "configreloaded") root.reloaded();
         }
     }
 

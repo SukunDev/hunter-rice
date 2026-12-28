@@ -61,7 +61,6 @@ Scope {
         stdout: StdioCollector { onStreamFinished: { try { root.outs = JSON.parse(text); } catch (e) {} } }
     }
     Timer { id: randrT; interval: 500; onTriggered: if (root.tools["wlr-randr"]) randr.running = true }
-    readonly property string layout: ""
 
     function refresh() {}
     function focusWorkspace(n) { sets[n - 1]?.activate(); }

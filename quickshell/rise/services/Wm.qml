@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // rise: the window manager, whichever it is. The shell asks Wm, never the compositor: windows, workspaces, the focused
-// monitor, focus/move/close, the look of borders and groups, monitor and input settings, the keyboard layout, and the
+// monitor, focus/move/close, the look of borders and groups, monitor and input settings, and the
 // shell's shortcuts. One backend does the talking (services/wm/): HyprWm on Hyprland, GenericWm anywhere else (windows
 // from foreign-toplevel, nothing more). RISE_WM=generic forces the generic one, for testing on Hyprland.
 // `caps` says what the backend can do; panels hide what it can't.
@@ -57,7 +57,6 @@ Singleton {
     readonly property var monitor: b?.monitor ?? ({ name: "", x: 0, y: 0, w: 0, h: 0, scale: 1 }) // the focused one
     // the main display for Options: { name, w, h, scale, rates } (native mode, refresh rates it offers)
     readonly property var display: b?.display ?? ({ name: "", w: 0, h: 0, scale: 1, rates: [] })
-    readonly property string layout: b?.layout ?? "" // keyboard layout, full name ("English (US)")
 
     signal reloaded()                          // the compositor reloaded its config: apply our look again
     signal shortcut(string name, bool down)    // a shell action fired from the compositor

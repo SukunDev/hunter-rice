@@ -60,9 +60,8 @@ Scope {
     function touch(id) { order = [id].concat(order.filter(x => x !== id)); }
 
     I3IpcListener {
-        subscriptions: ["window", "workspace", "input"]
+        subscriptions: ["window", "workspace"]
         onIpcEvent: e => {
-            if (e.type === "input") { root.readLayout(); return; }
             if (e.type === "workspace" && e.data?.change === "reload") { root.reloaded(); return; }
             if (e.type === "window" && e.data?.change === "focus" && e.data?.container) root.touch(e.data.container.id);
             treeT.restart();
@@ -84,7 +83,7 @@ Scope {
     readonly property var monitor: focusedMon ? { name: focusedMon.name, x: focusedMon.x, y: focusedMon.y, w: focusedMon.width, h: focusedMon.height, scale: focusedMon.scale }
                                               : { name: "", x: 0, y: 0, w: 0, h: 0, scale: 1 }
 
-    // ---- outputs, keyboard layout ----
+    // ---- outputs ----
     property var display: ({ name: "", w: 0, h: 0, scale: 1, rates: [] })
     function readOutputs() {
         json(["-t", "get_outputs"], all => {
@@ -99,15 +98,10 @@ Scope {
     }
     Timer { id: outT; interval: 500; onTriggered: root.readOutputs() }
     function rereadDisplay() { outT.restart(); }
-    property string layout: ""
-    function readLayout() {
-        json(["-t", "get_inputs"], all => { root.layout = all.find(i => i.type === "keyboard")?.xkb_active_layout_name ?? ""; });
-    }
     Component.onCompleted: {
         json(["-t", "get_version"], v => { root.fx = /^0\./.test(v.human_readable ?? ""); });
         readTree();
         readOutputs();
-        readLayout();
     }
 
     // ---- actions ----
@@ -149,7 +143,7 @@ Scope {
     function motion(on) {}
     function applyInput(o) {
         const a = Math.max(-1, Math.min(1, o.sens));
-        cmd([`input type:keyboard xkb_options "${o.kbOptions}"`, `input type:keyboard repeat_delay ${o.repeatDelay}`,
+        cmd([`input type:keyboard repeat_delay ${o.repeatDelay}`,
              `input type:keyboard repeat_rate ${o.repeatRate}`,
              `input type:touchpad tap ${o.tap ? "enabled" : "disabled"}`, `input type:touchpad natural_scroll ${o.natural ? "enabled" : "disabled"}`,
              `input type:touchpad dwt ${o.typingOff ? "enabled" : "disabled"}`, `input type:touchpad scroll_factor ${o.scroll}`,

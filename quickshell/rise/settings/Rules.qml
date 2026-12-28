@@ -63,7 +63,6 @@ Singleton {
             property bool paintHypr: true
             property bool paintKitty: true
             // Input — как в hyprland/input.lua
-            property int kbSwitch: 0      // индекс в switches
             property int repeatDelay: 250
             property int repeatRate: 35
             property bool natural: true
@@ -110,10 +109,9 @@ Singleton {
     function setScale(i) { store.monScale = i ? +scales[i] : 0; monitor(); }
     // ponytail: только вкл/выкл; slam/snap — переопределять кривые из animations.lua
     function motion() { Wm.motion(moving); }
-    readonly property var switches: [["alt+shift", "grp:alt_shift_toggle"], ["caps", "grp:caps_toggle"], ["ctrl+shift", "grp:ctrl_shift_toggle"]]
     function input() {
         const s = store;
-        Wm.applyInput({ kbOptions: switches[s.kbSwitch]?.[1] ?? switches[0][1], repeatDelay: s.repeatDelay, repeatRate: s.repeatRate,
+        Wm.applyInput({ repeatDelay: s.repeatDelay, repeatRate: s.repeatRate,
                         sens: s.sens / 100, flat: s.flat, natural: s.natural, tap: s.tap, typingOff: s.typingOff, scroll: s.scroll / 100 });
     }
     // гибернация есть не везде (нужен swap под resume, zram не годится) — спрашиваем logind. Нет — обычный сон, пункты

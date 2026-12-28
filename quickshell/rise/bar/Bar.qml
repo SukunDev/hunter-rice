@@ -259,8 +259,7 @@ PanelWindow {
     }
 
     // ---- status parts (stacked for the upright scroll) ----
-    readonly property var parts: ({ layout: layoutC, wifi: wifiC, bluetooth: btC, sound: soundC, notes: notesC, battery: batC, mode: modeC, power: powerC, cat: catC })
-    Component { id: layoutC; Lb { text: Sys.layout; px: 10; color: Theme.silver } }
+    readonly property var parts: ({ wifi: wifiC, bluetooth: btC, sound: soundC, notes: notesC, battery: batC, mode: modeC, power: powerC, cat: catC })
     Component { id: catC; Bongo {} }
     Component {
         id: wifiC

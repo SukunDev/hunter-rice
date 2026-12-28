@@ -4,7 +4,6 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import "lock"
-import qs.services
 
 // блокировка — отдельный процесс, как в demonshot: qs -p …/glyph/lock.qml (его зовёт `rice lock`). Разблокировались — выходим.
 // Упал шелл — лок живёт; упал лок — Hyprland держит экран закрытым, SUPER+ALT+L поднимает его заново
@@ -40,20 +39,12 @@ ShellRoot {
     }
     Timer { id: unlockT; interval: 470; onTriggered: lock.locked = false }
 
-    property string layout: "en"
-    function short(name) { return name.slice(0, 2).toLowerCase(); }
-    Connections {
-        target: Wm
-        function onLayoutChanged() { if (Wm.layout) shell.layout = shell.short(Wm.layout); }
-    }
-    Component.onCompleted: if (Wm.layout) shell.layout = shell.short(Wm.layout)
-
     WlSessionLock {
         id: lock
         locked: true
         // ponytail: lockedChanged после locked = false не приходит (quickshell 0.3.2), а secure падает — выходим по нему
         onSecureChanged: if (!secure) Qt.quit()
 
-        LockSurface { auth: gate; layout: shell.layout }
+        LockSurface { auth: gate }
     }
 }

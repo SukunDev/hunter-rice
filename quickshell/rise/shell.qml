@@ -87,6 +87,8 @@ ShellRoot {
         Wm.actions = ["launcher", "launcherArm", "launcherInterrupt"].concat(Object.keys(acts));
         // rise: the default wallpaper moved from assets/wall.jpg to assets/walls/magnamalo-dusk.jpg
         if (Theme.state.wall.endsWith("/assets/wall.jpg")) Theme.state.wall = Quickshell.shellPath("assets/walls/magnamalo-dusk.jpg");
+        // rise: tray parts that no longer exist drop out of the saved bar
+        if (Theme.state.bar.some(p => !Theme.bars.includes(p))) Theme.state.bar = Theme.state.bar.filter(p => Theme.bars.includes(p));
         hypr();
         if (Theme.state.paint) Theme.apps(); // rice start ставит ссылки на term/ — цвет надо вернуть
         wallCache.running = true;

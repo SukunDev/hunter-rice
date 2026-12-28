@@ -10,7 +10,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.settings
 
-// то, что трогают бар, быстрые настройки, Glyph и лок: звук, яркость, раскладка, запись, ночник, авиарежим, кофеин, vpn
+// то, что трогают бар, быстрые настройки, Glyph и лок: звук, яркость, запись, ночник, авиарежим, кофеин, vpn
 Singleton {
     id: root
 
@@ -40,10 +40,6 @@ Singleton {
     readonly property bool hasBri: !!Backlight.dev // нет подсветки (ПК с монитором) — регуляторов яркости нет
     function setBri(v) { Backlight.set(v); }
     Binding { target: Backlight; property: "steps"; value: Theme.state.briSteps }
-
-    // ---- раскладка: её знает Wm (на Hyprland — main-клавиатура, дальше событие activelayout) ----
-    readonly property string kbd: Wm.layout
-    readonly property string layout: kbd.slice(0, 2).toLowerCase() // "English (US)" → en
 
     // ---- запись и авиарежим: их же включают бинды hypr, поэтому опрос. Ночник — общий с demonshot, в его rules.json
     // ponytail: pgrep раз в 3 с; станет заметно — следить за процессами через systemd-run --scope ----

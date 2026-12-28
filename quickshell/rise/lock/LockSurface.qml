@@ -14,7 +14,6 @@ WlSessionLockSurface {
     id: root
 
     required property var auth // { buffer, fail, busy, leaving, submit() } from lock.qml
-    property string layout: "en"
 
     color: Theme.bg
 
@@ -151,12 +150,11 @@ WlSessionLockSurface {
             }
         }
 
-        // ---- corner: layout, network, battery ----
+        // ---- corner: network, battery ----
         Row {
             anchors { right: parent.right; top: parent.top; margins: 40 }
             opacity: root.t
             spacing: 18
-            Lb { anchors.verticalCenter: parent.verticalCenter; text: root.layout; color: Theme.silver }
             Icon { anchors.verticalCenter: parent.verticalCenter; text: Networking.wifiEnabled ? "\u{F0928}" : "\u{F092E}"; font.pixelSize: 17; color: Theme.silver }
             Gauge { visible: root.bat.isLaptopBattery; anchors.verticalCenter: parent.verticalCenter; width: 58; height: 10; f: root.bat.percentage; color: root.bat.percentage < 0.15 ? Theme.accent : Theme.gold }
             Lb { visible: root.bat.isLaptopBattery; anchors.verticalCenter: parent.verticalCenter; text: Math.round(root.bat.percentage * 100); color: Theme.fg }
