@@ -23,7 +23,7 @@
 | **Hunting Map** | every workspace as a zone with live thumbnails: click to go, drag a window to another zone, middle-click to close | `Super` `Tab` |
 | **Alt-Tab** | window cards with live thumbnails, most recent first; let go of Alt to focus | `Alt` `Tab` |
 | **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session) | `Super` `J` |
-| **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full | |
+| **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full; turn them off in Options → Shell | |
 | **Window groups** | brass border (crimson when locked) and a groupbar of soft pills, the chosen tab in crimson | |
 | **Laptop keys** | volume, brightness and media keys; mic-mute mutes every microphone, so the key's LED lights even with a headset in; the touchpad key turns the touchpad off and on (Hyprland, Sway) | `Fn` row |
 

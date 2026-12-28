@@ -1410,6 +1410,7 @@ PanelWindow {
                     spacing: 20
                     Act { icon: "\u{F0450}"; text: "reload"; onHit: Quickshell.reload(false) }
                     Toggle { text: "do not disturb"; on: Theme.state.dnd; onFlip: Theme.state.dnd = !Theme.state.dnd }
+                    Toggle { text: "rampage alerts"; on: Theme.state.rampage; onFlip: Theme.state.rampage = !Theme.state.rampage }
                 }
             }
         }

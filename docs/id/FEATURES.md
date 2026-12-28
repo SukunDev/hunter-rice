@@ -23,7 +23,7 @@
 | **Hunting Map** | tiap workspace jadi zona dengan thumbnail live: klik untuk pindah, seret jendela ke zona lain, klik tengah untuk menutup | `Super` `Tab` |
 | **Alt-Tab** | kartu jendela dengan thumbnail live, yang terbaru duluan; lepas Alt untuk fokus | `Alt` `Tab` |
 | **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus) | `Super` `J` |
-| **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh | |
+| **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh; bisa dimatikan di Options → Shell | |
 | **Window groups** | border kuningan (crimson kalau dikunci) dan groupbar berupa pill lembut, tab yang dipilih berwarna crimson | |
 | **Tombol laptop** | tombol volume, kecerahan dan media; mic-mute mematikan semua mikrofon, jadi LED di tombolnya menyala walau headset tercolok; tombol touchpad mematikan dan menyalakan touchpad (Hyprland, Sway) | baris `Fn` |
 

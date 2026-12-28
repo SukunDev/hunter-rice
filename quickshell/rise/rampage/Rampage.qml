@@ -8,7 +8,7 @@ import qs.services
 // rise · sunbreak — Rampage alerts: when the machine is in real trouble, a great banner drops at the top centre like the
 // Rampage warning in Kamura — qurio frame, 百竜夜行 in brush (decoration), the trouble in plain English, a gong pulse.
 // Watches cpu load (sustained), cpu temperature, memory and disk. Each kind rests 5 minutes after it fires.
-// Click: open btop. Right-click / 7 s: dismiss.
+// Click: open btop. Right-click / 7 s: dismiss. Options → SHELL → rampage alerts turns them off.
 Scope {
     id: root
 
@@ -27,8 +27,14 @@ Scope {
     }
     Timer { id: hideT; interval: 7000; onTriggered: root.cur = null }
 
+    // switched off: a banner on screen leaves, and the cpu count starts over
+    Connections {
+        target: Theme.state
+        function onRampageChanged() { root.hot = 0; if (!Theme.state.rampage) root.cur = null; }
+    }
     Connections {
         target: SysStats
+        enabled: Theme.state.rampage
         function onCpuChanged() {
             root.hot = SysStats.cpu > 0.92 ? root.hot + 1 : 0;
             if (root.hot >= 3) root.fire("cpu", "Rampage incoming", `CPU under siege · ${Math.round(SysStats.cpu * 100)}% for a while`);
