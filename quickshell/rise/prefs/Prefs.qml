@@ -1462,7 +1462,6 @@ PanelWindow {
                     Row {
                         spacing: 20
                         Toggle { text: "guild seal"; on: Theme.state.agent; onFlip: Theme.state.agent = !Theme.state.agent }
-                        Act { visible: Sys.agentState === "on"; icon: "\u{F0306}"; text: "try it"; onHit: { root.close(); Quickshell.execDetached(["sh", "-c", "pkexec true && notify-send -a 'Guild Seal' 'The seal is accepted' 'the password dialog works'"]); } }
                     }
                     Lb { text: ({ off: "admin passwords are asked by polkit-gnome", starting: "taking over from polkit-gnome…", on: "admin passwords are asked by rise · polkit-gnome steps in if the shell stops", failed: "another program holds the password dialog · it stays in charge" })[Sys.agentState] ?? ""; px: 10 }
                 }
