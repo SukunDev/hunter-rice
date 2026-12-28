@@ -9,7 +9,8 @@ Singleton {
     id: root
 
     readonly property var list: server.trackedNotifications.values
-    property var times: ({}) // id → когда пришло: у Notification своего времени нет
+    readonly property var times: JSON.parse(kept.times) // id → когда пришло: у Notification своего времени нет
+    PersistentProperties { id: kept; reloadableId: "notes"; property string times: "{}" } // a string: objects don't survive a reload
     signal arrived(var n)
 
     // прогресс долгих задач — hint value (notify-send -h int:value:64 …): нижняя полоса Glyph
@@ -19,10 +20,14 @@ Singleton {
         id: server
         actionsSupported: true
         imageSupported: true
-        keepOnReload: false
+        keepOnReload: true // a shell reload (an update, a saved file) hands the list over
         onNotification: n => {
             n.tracked = true;
-            root.times = Object.assign({}, root.times, { [n.id]: Date.now() });
+            if (n.lastGeneration) return; // carried over a reload: already seen, no toast
+            // only what is still listed: the string would grow for ever
+            const kept0 = {};
+            for (const o of list) if (times[o.id]) kept0[o.id] = times[o.id];
+            kept.times = JSON.stringify(Object.assign(kept0, { [n.id]: Date.now() }));
             if (!Theme.state.dnd || n.urgency === NotificationUrgency.Critical) root.arrived(n);
         }
     }
