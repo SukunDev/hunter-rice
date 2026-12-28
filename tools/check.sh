@@ -43,7 +43,7 @@ cp -r quickshell/rise "$T/rise"
 sed -i -E 's/^(    function (apply|apps)\(\) \{)/\1 return;/' "$T/rise/Theme.qml"
 cat > "$T/session.sh" <<'EOS'
 k=$1; T=$RISE_CHECK; H=$T/home-$k
-mkdir -p "$H/.config/rise" "$H/run"; chmod 700 "$H/run"
+mkdir -p "$H/.config/rise"
 export HOME=$H XDG_CONFIG_HOME=$H/.config XDG_STATE_HOME=$H/.local/state XDG_CACHE_HOME=$H/.cache RISE_NESTED=1
 unset HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET SWAYSOCK DISPLAY
 wlr-randr --output HEADLESS-1 --custom-mode 1920x1080; sleep 1
@@ -66,7 +66,8 @@ kill -0 $P 2>/dev/null || echo "CRASHED" >> "$T/$k.log"
 kill $P 2>/dev/null
 EOS
 for k in generic hyprland niri sway lock; do
-    env -u WAYLAND_DISPLAY -u DISPLAY WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+    mkdir -m 700 "$T/run-$k" # a runtime folder of its own: a container has none, and yours stays out of it
+    env -u WAYLAND_DISPLAY -u DISPLAY XDG_RUNTIME_DIR="$T/run-$k" WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
         timeout 60 dbus-run-session labwc -C "$T" -S "bash $T/session.sh $k" > "$T/$k.labwc" 2>&1 &
 done
 wait
