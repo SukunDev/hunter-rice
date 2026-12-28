@@ -119,7 +119,7 @@ PanelWindow {
 
     SystemClock { id: clock; enabled: root.visible; precision: SystemClock.Minutes }
     readonly property string hello: { const h = clock.date.getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
-    readonly property string who: (Theme.state.name || Quickshell.env("USER")).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    readonly property string who: (Theme.state.name || Quickshell.env("USER") || "hunter").replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
     // имя и подпись текущего шелла — из его rice.json (тот же, что рисует приложение Rice)
     property var meta: ({})
@@ -868,7 +868,7 @@ PanelWindow {
                             color: name.activeFocus ? Theme.accent : "transparent"
                             Timer { running: name.activeFocus; interval: 500; repeat: true; onTriggered: parent.opacity = 1 - parent.opacity }
                         }
-                        Text { visible: !name.text; text: Quickshell.env("USER"); font: name.font; color: Theme.mute }
+                        Text { visible: !name.text; text: Quickshell.env("USER") || "hunter"; font: name.font; color: Theme.mute }
                         Keys.onPressed: e => {
                             if (e.key === Qt.Key_Up || e.key === Qt.Key_Down) root.go(root.sel + (e.key === Qt.Key_Up ? -1 : 1));
                             else if (e.key === Qt.Key_Escape || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) stage.forceActiveFocus();

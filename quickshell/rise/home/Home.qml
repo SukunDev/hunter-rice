@@ -31,7 +31,7 @@ PanelWindow {
     readonly property var player: Media.player
     readonly property var buds: Bluetooth.devices.values.find(d => d.connected && d.batteryAvailable) ?? null
     readonly property string hello: { const h = clock.date.getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
-    readonly property string who: Theme.state.name || Quickshell.env("USER")
+    readonly property string who: Theme.state.name || Quickshell.env("USER") || "hunter"
     function week(d) {
         const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));

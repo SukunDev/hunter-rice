@@ -91,7 +91,7 @@ WlSessionLockSurface {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Theme.state.name || Quickshell.env("USER")
+                text: Theme.state.name || Quickshell.env("USER") || "hunter"
                 color: Theme.fg
                 font { family: Theme.dot; pixelSize: 24; weight: Font.Bold; letterSpacing: 1 }
             }
