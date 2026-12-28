@@ -52,7 +52,7 @@ Scope {
         stack.insert(0, Object.assign({ key, app: "", summary: "", body: "", icon: "", glyph: "", crit: false, leaving: false }, c));
         // больше most — старейшая из живых уходит
         let live = 0;
-        for (let i = 0; i < stack.count; i++) if (!stack.get(i).leaving && ++live > root.most) stack.setProperty(i, "leaving", true);
+        for (let i = 0; i < stack.count; i++) if (!stack.get(i).leaving && ++live > root.most && stack.get(i).key !== island.replyKey) stack.setProperty(i, "leaving", true);
     }
     Connections {
         target: Notes
@@ -114,6 +114,10 @@ Scope {
         mask: Region { item: col }
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rise-island"
+        // the keyboard only while a reply is being written
+        property string replyKey: ""
+        WlrLayershell.keyboardFocus: replyKey ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        id: island
 
         Column {
             id: col
@@ -144,7 +148,7 @@ Scope {
                     width: 440
                     height: (full + 12) * Math.min(1, p * 1.4)
                     clip: false
-                    Timer { running: !c.leaving && !hov.hovered && !c.crit; interval: 5000; onTriggered: root.dismiss(c.key) }
+                    Timer { running: !c.leaving && !hov.hovered && !c.crit && !acts.replying; interval: 5000; onTriggered: root.dismiss(c.key) }
 
                     Panel {
                         width: 440
@@ -199,6 +203,15 @@ Scope {
                                 text: c.body
                                 font { family: Theme.ui; pixelSize: 13 }
                                 color: Theme.grey
+                            }
+                            NoteActions {
+                                id: acts
+                                width: parent.width
+                                topPadding: 5
+                                n: root.refs[c.key] ?? null
+                                onReplyingChanged: island.replyKey = replying ? c.key : island.replyKey === c.key ? "" : island.replyKey
+                                onUsed: root.dismiss(c.key)
+                                Component.onDestruction: if (island.replyKey === c.key) island.replyKey = ""
                             }
                         }
                         Text { // the gold ▷ of the in-game notices

@@ -12,7 +12,7 @@
 | **Hunting Horn** | sound mixer: output and input volume with a live level, the device to play through, per-app volume | `Ctrl` `Alt` `V` |
 | **Camp** | power menu; destructive actions ask twice | `Super` `Esc` |
 | **Quest Paused** | lock screen | `Super` `L` |
-| **Quest Update** | notification toasts in the style of Sunbreak's unlock notices | |
+| **Quest Update** | notification toasts in the style of Sunbreak's unlock notices, with the app's buttons and a reply field where it takes one; Hunter's Kit keeps them by app | |
 | **Options** | settings: home widgets, Hunter Status cards, bar, look, style, windows, display, power, input, idle | `Super` `I` |
 | **Snapshot** | drag an area, pick a window, full screen, record, or read the text in an area into the clipboard | `Print` or `Super` `Shift` `S` |
 | **Item Box** | clipboard history | `Super` `V` |

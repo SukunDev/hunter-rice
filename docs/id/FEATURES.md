@@ -12,7 +12,7 @@
 | **Hunting Horn** | mixer suara: volume output dan input dengan level langsung, pilih device output, volume per aplikasi | `Ctrl` `Alt` `V` |
 | **Camp** | menu power; aksi yang destruktif minta konfirmasi dua kali | `Super` `Esc` |
 | **Quest Paused** | lock screen | `Super` `L` |
-| **Quest Update** | toast notifikasi bergaya pemberitahuan unlock di Sunbreak | |
+| **Quest Update** | toast notifikasi bergaya pemberitahuan unlock di Sunbreak, lengkap dengan tombol dari aplikasinya dan kolom balas kalau didukung; Hunter's Kit mengelompokkannya per aplikasi | |
 | **Options** | pengaturan: widget home, kartu Hunter Status, bar, tampilan, style, jendela, display, daya, input, idle | `Super` `I` |
 | **Snapshot** | seret area, pilih jendela, layar penuh, rekam, atau salin teks dari suatu area ke clipboard | `Print` atau `Super` `Shift` `S` |
 | **Item Box** | riwayat clipboard | `Super` `V` |

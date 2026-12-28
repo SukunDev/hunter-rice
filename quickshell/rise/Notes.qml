@@ -27,6 +27,7 @@ Singleton {
     NotificationServer {
         id: server
         actionsSupported: true
+        inlineReplySupported: true
         imageSupported: true
         keepOnReload: true // a shell reload (an update, a saved file) hands the list over
         onNotification: n => {
@@ -42,6 +43,16 @@ Singleton {
         }
     }
 
+    // by app, the app heard from last first; inside, newest first: [{ app, notes }]
+    readonly property var groups: {
+        const g = [], at = {};
+        for (const n of list.slice().reverse()) {
+            const app = n.appName || "app";
+            if (at[app] === undefined) { at[app] = g.length; g.push({ app, notes: [] }); }
+            g[at[app]].notes.push(n);
+        }
+        return g;
+    }
     function clear() { for (const n of list.slice()) n.dismiss(); }
     function ago(n, now) {
         const m = Math.floor((now - (times[n.id] ?? now)) / 60000);

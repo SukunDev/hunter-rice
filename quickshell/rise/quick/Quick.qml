@@ -33,7 +33,7 @@ PanelWindow {
     }
     // открытый список: "wifi" | "bt" — под пилюлями (Picker), "rec" — под плитками (Rec), "sink" — под громкостью (Outputs), "" — ничего
     property string pick: ""
-    onOpenChanged: if (open) Sys.earRun([]); else pick = ""
+    onOpenChanged: if (open) Sys.earRun([]); else { pick = ""; notes.held = null; }
     // курсор 500мс вне панели и полосы Hot — закрываем. seen: Hyprland не отдаёт курсор свежей поверхности, пока мышь не сдвинется —
     // до первого движения неизвестно, где он, и панель ждёт (иначе у неподвижного курсора открывалась и тут же закрывалась)
     Timer { interval: 500; running: root.open && root.peeked && seen.hovered && !keep.hovered && !edge.hovered; onTriggered: root.close() }
@@ -389,17 +389,32 @@ PanelWindow {
                                 height: Math.min(contentHeight, Math.max(140, (stage.height - 28 - 34 - 24 - 20) - questCard.y - 12 - 30 - 20 - 12 - 12))
                                 clip: true
                                 spacing: 10
-                                model: Notes.list.slice().reverse()
+                                // by app: a folded app shows its newest card and how many wait under it. While a reply is being
+                                // written the cards stay as they are: the next message from the same app would take its place, text and all
+                                property var held: null // { by: the notification being answered, cards }
+                                property var unfolded: ({}) // app → true
+                                function fold(app, open) { unfolded = Object.assign({}, unfolded, { [app]: open }); }
+                                readonly property var cards: Notes.groups.reduce((a, g) => a.concat(unfolded[g.app] ? g.notes : g.notes.slice(0, 1)), [])
+                                model: ScriptModel { values: notes.held && Notes.list.includes(notes.held.by) ? notes.held.cards.filter(n => Notes.list.includes(n)) : notes.cards }
+                                cacheBuffer: 4000 // the card with the reply stays alive when scrolled away
                                 boundsBehavior: Flickable.StopAtBounds
 
                                 delegate: Rectangle {
+                                    id: nc
                                     required property var modelData
+                                    required property int index
                                     readonly property var n: modelData
+                                    readonly property string app: n?.appName || "app"
+                                    readonly property var mates: Notes.groups.find(g => g.app === app)?.notes ?? []
+                                    readonly property bool open: !!notes.unfolded[app]
+                                    // the line under the newest card (folded) or the oldest (unfolded)
+                                    readonly property bool foot: mates.length > 1 && mates[open ? mates.length - 1 : 0] === n
                                     width: notes.width
                                     height: body.height + 32
                                     radius: 8
                                     color: Theme.s2
-                                    border { width: 1; color: n.urgency === NotificationUrgency.Critical ? Theme.glow : Theme.fade(Theme.gold, 0.18) }
+                                    border { width: 1; color: n?.urgency === NotificationUrgency.Critical ? Theme.glow : Theme.fade(Theme.gold, 0.18) }
+                                    HoverHandler { id: nh }
 
                                     Rectangle {
                                         x: 18
@@ -415,7 +430,7 @@ PanelWindow {
                                             width: 24
                                             height: 24
                                             visible: status === Image.Ready
-                                            source: n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""
+                                            source: nc.n?.appIcon ? Quickshell.iconPath(nc.n.appIcon, true) : ""
                                             sourceSize: Qt.size(24, 24)
                                             layer.enabled: true
                                             layer.effect: Dm { step: 2 }
@@ -426,19 +441,47 @@ PanelWindow {
                                         x: 74
                                         y: 16
                                         width: parent.width - x - 18
-                                        Lb { width: parent.width; elide: Text.ElideRight; text: `${n.appName || "app"} · ${Notes.ago(n, clock.date.getTime())}`; px: 11 }
-                                        Text { width: parent.width; elide: Text.ElideRight; text: n.summary; font { family: Theme.ui; pixelSize: 15; weight: Font.DemiBold } color: Theme.fg }
+                                        Lb { width: parent.width - 24; elide: Text.ElideRight; text: nc.n ? `${nc.app} · ${Notes.ago(nc.n, clock.date.getTime())}` : ""; px: 11 }
+                                        Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: nc.n?.summary ?? ""; font { family: Theme.ui; pixelSize: 15; weight: Font.DemiBold } color: Theme.fg }
                                         Text {
                                             width: parent.width
-                                            visible: !!n.body
+                                            visible: !!text
                                             topPadding: 2
                                             wrapMode: Text.Wrap
                                             maximumLineCount: 3
                                             elide: Text.ElideRight
                                             textFormat: Text.PlainText
-                                            text: n.body
+                                            text: nc.n?.body ?? ""
                                             font { family: Theme.ui; pixelSize: 14 }
                                             color: Theme.grey
+                                        }
+                                        NoteActions { width: parent.width; topPadding: 8; n: nc.n; onTouched: root.pin(); onReplyingChanged: { notes.held = replying ? { by: nc.n, cards: notes.cards.slice() } : null; if (replying) Qt.callLater(notes.positionViewAtIndex, nc.index, ListView.Contain); } }
+                                        Item {
+                                            visible: nc.foot
+                                            width: parent.width
+                                            height: 28
+                                            Row {
+                                                anchors.bottom: parent.bottom
+                                                spacing: 6
+                                                Icon { anchors.verticalCenter: parent.verticalCenter; text: nc.open ? "\u{F0143}" : "\u{F0140}"; font.pixelSize: 15; color: Theme.gold }
+                                                Lb { anchors.verticalCenter: parent.verticalCenter; text: nc.open ? "fold" : `${nc.mates.length - 1} more`; px: 10; color: Theme.gold }
+                                            }
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pin(); notes.fold(nc.app, !nc.open); } }
+                                        }
+                                    }
+                                    // ×: this one, or the whole app while it is folded. Nothing is opened
+                                    Text {
+                                        visible: nh.hovered
+                                        anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 9 }
+                                        text: "×"
+                                        color: xm.containsMouse ? Theme.glow : Theme.grey
+                                        font { family: Theme.ui; pixelSize: 20; weight: Font.Bold }
+                                        MouseArea {
+                                            id: xm
+                                            anchors { fill: parent; margins: -8 }
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: { root.pin(); for (const x of nc.open ? [nc.n] : nc.mates.slice()) x?.dismiss(); }
                                         }
                                     }
                                     // клик — действие по умолчанию (если есть) и убрать. invoke() сам закрывает уведомление, а с ним
@@ -446,7 +489,8 @@ PanelWindow {
                                     TapHandler {
                                         onTapped: {
                                             root.pin();
-                                            const it = n;
+                                            const it = nc.n;
+                                            if (!it) return;
                                             it.actions.find(a => a.identifier === "default")?.invoke();
                                             if (it.tracked) it.dismiss();
                                         }
