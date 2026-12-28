@@ -18,11 +18,11 @@
 | **Item Box** | riwayat clipboard | `Super` `V` |
 | **Charm Pouch** | kaomoji, emoji, simbol | `Super` `.` |
 | **Scenery** | wallpaper, digambar sebagai tinta, mono atau warna; wallpaper baru merembes masuk seperti tinta | `Super` `Shift` `W` |
-| **Hunt Calendar** | kalender bulanan dan timer fokus berburu | klik jamnya |
+| **Hunt Calendar** | kalender bulanan dan timer fokus berburu; hari yang ada questnya diberi tanda, klik untuk melihat daftarnya dan memasang quest di hari itu | klik jamnya |
 | **Wyverian Gateway** | panel VPN Clash Verge | `Super` `P` |
 | **Hunting Map** | tiap workspace jadi zona dengan thumbnail live: klik untuk pindah, seret jendela ke zona lain, klik tengah untuk menutup | `Super` `Tab` |
 | **Alt-Tab** | kartu jendela dengan thumbnail live, yang terbaru duluan; lepas Alt untuk fokus | `Alt` `Tab` |
-| **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus) | `Super` `J` |
+| **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus); quest bisa punya hari dan jam serta berulang: pakai pil di bawah kolomnya, atau ketik `@besok @18:00 @mingguan` (juga `@jumat`, `@31/1`, `@+3`, `@harian`, `@hari-kerja`, `@bulanan`); notifikasi memberi tahu saat waktunya tiba | `Super` `J` |
 | **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh; bisa dimatikan di Options → Shell | |
 | **Hunter's Notes** | semua tombol dan fungsinya, dibaca dari compositor yang sedang jalan; ketik untuk mencari. Bind milikmu ikut tampil: beri `description = "Grup: fungsinya"` | `Super` `/` |
 | **Mode game** | tanpa animasi, blur, bayangan dan gap, notifikasi dan alert Rampage ditahan; otomatis saat game fullscreen, lalu diberi tahu berapa yang terlewat (Options → Power) | |

@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.components
+import qs.services
 
 // rise · sunbreak — the Hunt Calendar (暦): click the bar's clock. A brass-rimmed Elgado slab hangs just under the clock plate
 // (top centre; with a left bar — beside it, centred), a "Hunt Calendar" title tab set into its top edge. Two cards, as in
-// Hunter Status — "month": the month in Cinzel, today a crimson disc with a glow, weekends and other months muted; arrows and
-// ←→ page, clicking the month goes back to today. "focus hunt": the focus timer: a smooth ring (ice while ready, crimson while hunting), minute presets, start/pause (and space), reset.
+// Hunter Status — "month": the month in Cinzel, today a crimson disc with a glow, weekends and other months muted; a brass bead marks a day with
+// quests, a click on a day lists them below. arrows and ←→ page, clicking the month goes back to today. "focus hunt": the focus timer: a smooth ring (ice while ready, crimson while hunting), minute presets, start/pause (and space), reset.
 // While it runs the Glyph edge fills the bottom strip. Esc or a click outside closes
 PanelWindow {
     id: root
@@ -16,7 +17,9 @@ PanelWindow {
     function toggle() { open = !open; }
     function close() { open = false; }
     property int shift: 0 // months from now
-    onOpenChanged: if (open) shift = 0
+    property var pick: new Date() // the day whose quests are listed
+    signal questRequested(real due)
+    onOpenChanged: if (open) { shift = 0; pick = new Date(); }
 
     property real t: open ? 1 : 0
     Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
@@ -98,7 +101,7 @@ PanelWindow {
                                     Diamond { anchors.verticalCenter: parent.verticalCenter; size: 5; color: Theme.accent }
                                     Lb { anchors.verticalCenter: parent.verticalCenter; text: root.shift === 0 ? `${root.month.getFullYear()} · this moon` : `${root.month.getFullYear()} · back to today`; px: 10; color: Theme.gold }
                                 }
-                                TapHandler { onTapped: root.shift = 0 }
+                                TapHandler { onTapped: { root.shift = 0; root.pick = new Date(); } }
                             }
                             Row {
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -136,6 +139,11 @@ PanelWindow {
                                     readonly property bool today: d.toDateString() === clock.date.toDateString()
                                     width: grid.cw
                                     height: 44
+                                    readonly property bool picked: d.toDateString() === root.pick.toDateString()
+                                    readonly property var quests: Quests.on(d)
+                                    Rectangle { anchors.centerIn: parent; visible: !day.today && (day.picked || dayHov.hovered); width: 38; height: 38; radius: 19; color: Theme.fade(Theme.gold, 0.08); border { width: 1; color: Theme.fade(Theme.gold, day.picked ? 0.7 : 0.25) } }
+                                    HoverHandler { id: dayHov; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: root.pick = day.d }
                                     Rectangle { // glow
                                         anchors.centerIn: parent
                                         visible: day.today
@@ -160,7 +168,46 @@ PanelWindow {
                                         color: day.today ? Theme.fg : !day.own ? Theme.fade(Theme.mute, 0.7) : day.index % 7 > 4 ? Theme.silver : Theme.fg
                                         opacity: day.today || !day.own || day.index % 7 <= 4 ? 1 : 0.7
                                     }
+                                    Diamond { visible: day.quests.length > 0; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 } size: 6; color: day.quests.some(q => Quests.late(q) && q.due <= day.d.getTime() + 86399999 && q.due >= day.d.getTime()) ? Theme.glow : Theme.hilite; opacity: day.own ? 1 : 0.4 }
                                 }
+                            }
+                        }
+                    }
+                }
+
+                Card {
+                    id: dayCard
+                    readonly property var quests: Quests.on(root.pick)
+                    title: root.pick.toDateString() === clock.date.toDateString() ? "quests today" : `quests · ${root.en.dayName(root.pick.getDay(), Locale.ShortFormat)} ${root.pick.getDate()} ${root.en.standaloneMonthName(root.pick.getMonth(), Locale.ShortFormat)}`
+                    kanji: "依頼"
+                    width: parent.width
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            model: dayCard.quests.slice(0, 3)
+                            Item {
+                                id: dq
+                                required property var modelData
+                                width: parent.width
+                                height: 22
+                                Diamond { x: 2; anchors.verticalCenter: parent.verticalCenter; size: 6; color: Quests.late(dq.modelData) ? Theme.glow : Theme.hilite }
+                                Text { anchors { left: parent.left; leftMargin: 18; right: dw.left; rightMargin: 10; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; textFormat: Text.PlainText; text: dq.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 14; weight: Font.Medium } }
+                                Lb { id: dw; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: (dq.modelData.every ? "↻ " : "") + (dq.modelData.timed ? Qt.formatTime(new Date(dq.modelData.due), "hh:mm") : ""); px: 10 }
+                            }
+                        }
+                        Item {
+                            width: parent.width
+                            height: 22
+                            Lb { anchors.verticalCenter: parent.verticalCenter; text: dayCard.quests.length > 3 ? `${dayCard.quests.length - 3} more in the quest log` : dayCard.quests.length ? "" : "nothing posted"; px: 10; color: Theme.mute }
+                            Lb {
+                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                visible: root.pick.getTime() > clock.date.getTime() - 86400000
+                                text: "+ post a quest"
+                                px: 10
+                                color: postHov.hovered ? Theme.glow : Theme.gold
+                                HoverHandler { id: postHov; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: { const d = new Date(root.pick); d.setHours(0, 0, 0, 0); root.close(); root.questRequested(d.getTime()); } }
                             }
                         }
                     }

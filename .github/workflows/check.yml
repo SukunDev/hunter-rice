@@ -17,7 +17,7 @@ jobs:
     container: archlinux:latest
     timeout-minutes: 15
     steps:
-      - run: pacman -Syu --noconfirm --needed git quickshell qt6-declarative qt6-svg labwc wlr-randr dbus jq curl procps-ng ttf-dejavu
+      - run: pacman -Syu --noconfirm --needed git quickshell qt6-declarative qt6-svg labwc wlr-randr dbus jq curl procps-ng nodejs ttf-dejavu
       - run: setcap -r /usr/bin/labwc # its cap_sys_nice is more than a container may grant: exec would be refused
       - uses: actions/checkout@v5
       - run: tools/check.sh

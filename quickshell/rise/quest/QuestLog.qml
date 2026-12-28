@@ -4,9 +4,10 @@ import Quickshell.Wayland
 import qs
 import qs.components
 import qs.services
+import "../services/due.js" as Due
 
 // rise · sunbreak — the Quest Log (Super+J): post your to-dos as quests, clear them for HRP, watch your Hunter Rank grow.
-// Type + ↵ — post. Click a quest — clear it (a QUEST CLEAR stamp drops). × — remove. Click a cleared one — reopen.
+// Type + ↵ — post; the pills under it say when and how often, or the text does (@tomorrow @18:00 @weekly). Click a quest — clear it (a QUEST CLEAR stamp drops). Right click — another day. × — remove. Click a cleared one — reopen.
 PanelWindow {
     id: root
 
@@ -14,7 +15,16 @@ PanelWindow {
     property real t: shown ? 1 : 0
     Behavior on t { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
     function toggle() { shown ? close() : open(); }
-    function open() { shown = true; input.text = ""; input.forceActiveFocus(); }
+    // what the pills say for the next quest
+    property real due: 0
+    property string every: ""
+    readonly property var draft: Quests.parse(input.text, { due, every })
+    // no day → today → tomorrow → in a week → no day
+    function later(t) {
+        const today = Due.midnight(Date.now()), way = [0, today, Due.plus(today, 1), Due.plus(today, 7)], i = way.indexOf(t ? Due.midnight(t) : 0);
+        return way[(i + 1) % way.length];
+    }
+    function open() { shown = true; due = 0; every = ""; input.text = ""; input.forceActiveFocus(); }
     function close() { shown = false; }
 
     // the stamp
@@ -72,7 +82,7 @@ PanelWindow {
                     // hunter rank: HR, the climb to the next one, how to earn it
                     Card {
                         width: 400
-                        height: 150
+                        height: 190
                         title: "hunter rank"
                         kanji: "狩人"
                         Row {
@@ -110,7 +120,7 @@ PanelWindow {
                     // post a quest
                     Card {
                         width: parent.width - 400 - parent.spacing
-                        height: 150
+                        height: 190
                         title: "post a quest"
                         kanji: "掲示"
                         Item {
@@ -127,14 +137,20 @@ PanelWindow {
                                 font { family: Theme.ui; pixelSize: 17 }
                                 cursorDelegate: Rectangle { width: 2; color: Theme.accent }
                                 Keys.onPressed: e => {
-                                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { Quests.add(text); text = ""; e.accepted = true; }
+                                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (Quests.add(text, { due: root.due, every: root.every })) { text = ""; root.due = 0; root.every = ""; } e.accepted = true; }
                                     else if (e.key === Qt.Key_Escape) { root.close(); e.accepted = true; }
                                 }
                                 Text { visible: !input.text; text: "Post a new quest…"; color: Theme.mute; font: input.font }
                             }
                         }
+                        Row {
+                            y: 60
+                            spacing: 8
+                            When { icon: "\u{F00ED}"; lit: root.draft.due > 0; text: root.draft.due ? Quests.label(root.draft) : "any day"; onHit: { root.due = root.later(root.due); input.forceActiveFocus(); } }
+                            When { icon: "\u{F0456}"; lit: !!root.draft.every; text: Due.NAMES[root.draft.every]; onHit: { root.every = Due.EVERY[(Due.EVERY.indexOf(root.every) + 1) % Due.EVERY.length]; input.forceActiveFocus(); } }
+                        }
                         Dash { anchors { left: parent.left; right: parent.right; bottom: keys.top; bottomMargin: 8 } }
-                        Lb { id: keys; anchors.bottom: parent.bottom; text: "↵ accept · esc close"; px: 9 }
+                        Lb { id: keys; anchors.bottom: parent.bottom; width: parent.width; elide: Text.ElideRight; text: "↵ accept · or type @tomorrow @18:00 @weekly"; px: 9 }
                     }
                 }
 
@@ -155,9 +171,10 @@ PanelWindow {
                                 width: parent.width
                                 height: 42
                                 Rectangle { anchors { fill: parent; bottomMargin: 3; topMargin: 1 } radius: 6; visible: qh.hovered; color: Theme.fade(Theme.accent, 0.22); border { width: 1; color: Theme.fade(Theme.gold, 0.6) } }
-                                Diamond { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 8; color: Theme.hilite }
+                                readonly property bool late: Quests.late(modelData)
+                                Diamond { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 8; color: q.late ? Theme.glow : Theme.hilite }
                                 Text { anchors { left: parent.left; leftMargin: 32; right: x1.left; rightMargin: 12; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: q.modelData.text; color: Theme.fg; font { family: Theme.ui; pixelSize: 15; weight: Font.Bold } }
-                                Text { id: x1; anchors { right: del.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qh.hovered ? "click · clear" : Qt.formatDate(new Date(q.modelData.made), "d MMM"); color: qh.hovered ? Theme.hilite : Theme.grey; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } }
+                                Text { id: x1; anchors { right: del.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: qh.hovered ? "clear · right: day" : (q.modelData.every ? "↻ " : "") + (Quests.label(q.modelData) || Qt.formatDate(new Date(q.modelData.made), "d MMM")); color: qh.hovered ? Theme.hilite : q.late ? Theme.glow : q.modelData.due ? Theme.silver : Theme.mute; font { family: Theme.ui; pixelSize: 12; weight: Font.Bold } }
                                 Text {
                                     id: del
                                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -168,6 +185,7 @@ PanelWindow {
                                 Dash { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
                                 HoverHandler { id: qh; cursorShape: Qt.PointingHandCursor }
                                 TapHandler { onTapped: Quests.clear(q.modelData.id) }
+                                TapHandler { acceptedButtons: Qt.RightButton; onTapped: Quests.move(q.modelData.id, root.later(q.modelData.due ?? 0)) }
                             }
                         }
                     }
@@ -227,5 +245,27 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // a pill that steps through its choices
+    component When: Rectangle {
+        id: pill
+        property string icon
+        property string text
+        property bool lit
+        signal hit()
+        width: row.width + 24
+        height: 30
+        radius: 15
+        color: ph.containsMouse ? Theme.s3 : Theme.s2
+        border { width: 1; color: Theme.fade(Theme.gold, lit ? 0.75 : 0.25) }
+        Row {
+            id: row
+            anchors.centerIn: parent
+            spacing: 6
+            Icon { anchors.verticalCenter: parent.verticalCenter; text: pill.icon; font.pixelSize: 14; color: pill.lit ? Theme.hilite : Theme.grey }
+            Lb { anchors.verticalCenter: parent.verticalCenter; text: pill.text; px: 10; color: pill.lit ? Theme.fg : Theme.grey }
+        }
+        MouseArea { id: ph; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.hit() }
     }
 }

@@ -18,11 +18,11 @@
 | **Item Box** | clipboard history | `Super` `V` |
 | **Charm Pouch** | kaomoji, emoji, symbols | `Super` `.` |
 | **Scenery** | wallpapers, drawn as ink, mono or colour; new ones bleed in like ink | `Super` `Shift` `W` |
-| **Hunt Calendar** | month and a focus hunt timer | click the clock |
+| **Hunt Calendar** | month and a focus hunt timer; a bead marks a day with quests, a click lists them and posts one for that day | click the clock |
 | **Wyverian Gateway** | Clash Verge VPN panel | `Super` `P` |
 | **Hunting Map** | every workspace as a zone with live thumbnails: click to go, drag a window to another zone, middle-click to close | `Super` `Tab` |
 | **Alt-Tab** | window cards with live thumbnails, most recent first; let go of Alt to focus | `Alt` `Tab` |
-| **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session) | `Super` `J` |
+| **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session); quests can have a day and an hour and repeat: use the pills, or type `@tomorrow @18:00 @weekly` (also `@fri`, `@31/1`, `@+3`, `@daily`, `@weekdays`, `@monthly`); a notification says when one is due | `Super` `J` |
 | **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full; turn them off in Options → Shell | |
 | **Hunter's Notes** | every key and what it does, read from the running compositor; type to search. Your own binds show up too: give them `description = "Group: what it does"` | `Super` `/` |
 | **Game mode** | no motion, blur, shadows or gaps, and toasts and Rampage alerts wait; by itself while a game is fullscreen, with a count of what you missed afterwards (Options → Power) | |

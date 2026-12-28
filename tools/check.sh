@@ -15,6 +15,8 @@ for f in install.sh boot/*.sh site/build.sh tools/*.sh apps/vscode/build.sh; do 
 sh -n bin/rice || fail bin/rice
 [ $bad = 0 ] && ok "scripts parse"
 
+if command -v node >/dev/null; then node tools/due.test.js >/dev/null && ok "quest dates" || fail "quest dates (tools/due.test.js)"; fi
+
 # ---- QML: two traps that give no useful error, then the syntax ----
 mapfile -t qml < <(find quickshell sddm -name '*.qml')
 if grep -nE '\]\?\.\(' "${qml[@]}"; then fail "obj[key]?.() crashes Qt 6.12's QML compiler: const f = obj[key]; if (f) f()"; fi
@@ -55,7 +57,9 @@ loaded() { for _ in $(seq 80); do [ "$(grep -c 'Configuration Loaded' "$T/$k.log
 loaded 1; sleep 2
 # every panel once: most are only built when first opened
 if [ "$k" = generic ]; then
+    acts=$(qs -p "$T/rise" ipc call rise actions)
     for a in launcher quick settings altar cal clip charms mixer wall quests overview power keys; do
+        grep -qw "$a" <<<"$acts" || echo "CRASHED: no action called $a" >> "$T/$k.log"
         qs -p "$T/rise" ipc call rise run $a >/dev/null 2>&1; sleep 0.7
         kill -0 $P 2>/dev/null || { echo "CRASHED after: $a" >> "$T/$k.log"; exit; }
     done

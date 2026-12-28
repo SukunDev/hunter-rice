@@ -57,6 +57,11 @@ ShellRoot {
     Lazy { id: questLog; component: QuestLog {} }
     Buds {}
     Lazy { id: cal; component: Cal {} }
+    Connections {
+        target: cal.item
+        ignoreUnknownSignals: true
+        function onQuestRequested(due) { questLog.call("open"); questLog.item.due = due; }
+    }
     Lazy { id: clip; component: Clip {} }
     Lazy { id: charms; component: Charms {} }
     Lazy { id: mixer; component: Mixer {} }
@@ -96,6 +101,7 @@ ShellRoot {
         wallCache.running = true;
         Rules.night();
         Rules.idle();
+        Quests.remind = true;
     }
     // то, что живёт в конфиге компоновщика. Перечитал его (сохранили файл hypr/, hyprctl reload) — вернулись его умолчания:
     // накладываем своё заново (Wm.reloaded). hyprctl eval configreloaded не шлёт — петли нет
@@ -177,6 +183,7 @@ ShellRoot {
         wall: () => walls.call("toggle"),
         quests: () => questLog.call("toggle"),
         overview: () => overview.call("toggle"),
+        cal: () => cal.call("toggle"),                     // the Hunt Calendar (also a click on the clock)
         game: () => Rules.store.game = !Rules.store.game,
         switchNext: () => switcher.step(1),
         switchPrev: () => switcher.step(-1),

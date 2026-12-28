@@ -102,6 +102,7 @@ PanelWindow {
                 topPadding: 14
                 spacing: 26
                 Meta { icon: "\u{F009A}"; text: `${Notes.list.length} notification${Notes.list.length === 1 ? "" : "s"}` }
+                Meta { visible: Quests.pressing > 0; icon: "\u{F0BC1}"; text: `${Quests.pressing} quest${Quests.pressing === 1 ? "" : "s"} due` }
                 Meta { visible: Weather.ok; icon: Weather.glyph(Weather.now?.code ?? 0, Weather.now?.day); text: `${Math.round(Weather.now?.temp ?? 0)}° ${Weather.name(Weather.now?.code)}` }
                 Meta { visible: !!root.buds; icon: "\u{F02CB}"; text: `${root.buds?.name ?? ""} · ${Math.round((root.buds?.battery ?? 0) * 100)}%` }
             }
