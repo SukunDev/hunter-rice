@@ -24,6 +24,9 @@
 | **Alt-Tab** | window cards with live thumbnails, most recent first; let go of Alt to focus | `Alt` `Tab` |
 | **Quest Log** | to-dos as quests with a QUEST CLEAR stamp and a Hunter Rank (+50 per quest, +25 per focus session) | `Super` `J` |
 | **Rampage alerts** | a great banner when the cpu is under siege, it runs hot, or memory or a disk is nearly full; turn them off in Options → Shell | |
+| **Hunter's Notes** | every key and what it does, read from the running compositor; type to search. Your own binds show up too: give them `description = "Group: what it does"` | `Super` `/` |
+| **Game mode** | no motion, blur, shadows or gaps, and toasts and Rampage alerts wait; by itself while a game is fullscreen, with a count of what you missed afterwards (Options → Power) | |
+| **Battery care** | stop charging at 80%, where the laptop supports it (Options → Power); own idle times on battery (Options → Idle) | |
 | **Window groups** | brass border (crimson when locked) and a groupbar of soft pills, the chosen tab in crimson | |
 | **Laptop keys** | volume, brightness and media keys; mic-mute mutes every microphone, so the key's LED lights even with a headset in; the touchpad key turns the touchpad off and on (Hyprland, Sway) | `Fn` row |
 

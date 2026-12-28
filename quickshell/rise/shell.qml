@@ -11,6 +11,7 @@ import "clip"
 import "deck"
 import "glyph"
 import "home"
+import "keys"
 import "launcher"
 import "mixer"
 import "overview"
@@ -59,6 +60,7 @@ ShellRoot {
     Lazy { id: clip; component: Clip {} }
     Lazy { id: charms; component: Charms {} }
     Lazy { id: mixer; component: Mixer {} }
+    Lazy { id: keys; component: Keys {} }
     Deck { id: deck }
     Lazy { id: shot; component: Shot {} }
     Vpn { id: vpn }
@@ -152,7 +154,10 @@ ShellRoot {
     Connections {
         target: Rules.store
         function onUltraChanged() { Theme.apply(); }
-        function onGameChanged() { Rules.motion(); Theme.apply(); }
+    }
+    Connections {
+        target: Rules
+        function onGamingChanged() { Rules.motion(); Theme.apply(); }
     }
 
     // ---- the shell's actions: one table for every way in. On Hyprland they are globals, shell:<name>, bound in
@@ -168,6 +173,7 @@ ShellRoot {
         clip: () => clip.call("toggle"),
         charms: () => charms.call("toggle"),
         mixer: () => mixer.call("toggle"),                 // Ctrl+Alt+V: Hunting Horn
+        keys: () => keys.call("toggle"),                   // Super+/: Hunter's Notes
         wall: () => walls.call("toggle"),
         quests: () => questLog.call("toggle"),
         overview: () => overview.call("toggle"),

@@ -58,6 +58,7 @@ Singleton {
             property bool motion: true
             property bool ultra: false   // режим ultra (setMode 0): 60 Гц и без украшений поверх настроек
             property bool game: false    // игровой, как в caelestia: без анимаций, blur, теней, зазоров и скруглений, tearing (Theme.apply)
+            property bool autoGame: true // the same by itself while a game is fullscreen (services/Game)
             // Colors
             property int palette: 0
             property bool paintHypr: true
@@ -76,6 +77,11 @@ Singleton {
             property int dpmsAfter: 5
             property int sleepAfter: 10
             property bool hibernate: true // suspend-then-hibernate
+            // rise: other minutes on battery (the three above are then for the charger)
+            property bool idleSplit: false
+            property int lockAfterBat: 3
+            property int dpmsAfterBat: 5
+            property int sleepAfterBat: 10
             // System
             property bool roman: true
             // Notices. Тишина (её же ставят обереги): обычные уведомления не показываются, критические — всегда
@@ -131,10 +137,25 @@ Singleton {
     // в первые ~0.5 с жизни лока, роняет qs (#5)
     // RISE_NESTED: a test instance inside another session (niri in a window) — leave that session's hypridle and night light be
     readonly property bool nested: !!Quickshell.env("RISE_NESTED")
+    // the minutes in force: with idleSplit, those of the power source; plugging in or out writes the config again
+    function idleNow() {
+        const s = store, b = s.idleSplit && UPower.onBattery;
+        return { lockAfter: b ? s.lockAfterBat : s.lockAfter, dpmsAfter: b ? s.dpmsAfterBat : s.dpmsAfter, sleepAfter: b ? s.sleepAfterBat : s.sleepAfter };
+    }
+    // turned on: battery starts from what is set now, nothing jumps
+    function splitIdle(on) {
+        if (on) { store.lockAfterBat = store.lockAfter; store.dpmsAfterBat = store.dpmsAfter; store.sleepAfterBat = store.sleepAfter; }
+        store.idleSplit = on;
+        idle();
+    }
+    Connections {
+        target: UPower
+        function onOnBatteryChanged() { if (root.idleDone && root.store.idleSplit) root.idle(); }
+    }
     function idle() {
         if (nested) return;
         idleDone = true;
-        const s = store, dpms = a => Wm.dpmsCmd(a === "on"); // "" — компоновщик без dpms: экран не гасим
+        const s = idleNow(), dpms = a => Wm.dpmsCmd(a === "on"); // "" — компоновщик без dpms: экран не гасим
         const at = (min, on, back) => min ? `\nlistener {\n    timeout = ${min * 60}\n    on-timeout = ${on}${back ? `\n    on-resume = ${back}` : ""}\n}\n` : "";
         const conf = "# rise: пишет Rules.idle() из rules.json, руками не править\n"
             + "general {\n    lock_cmd = ~/.config/quickshell/rice/rice lock\n    inhibit_sleep = 3\n"
@@ -194,9 +215,11 @@ Singleton {
     }
     // что стоит на деле: ultra перекрывает настройки — самые низкие герцы экрана, иначе ближайшие к выбранным
     readonly property int hz: store.ultra ? rates[0] : refreshHz
-    readonly property bool moving: store.motion && !store.ultra && !store.game
-    readonly property bool blurOn: store.blur && !store.ultra && !store.game
-    readonly property bool shadowOn: store.shadow && !store.ultra && !store.game
+    // game mode in force: switched on by hand, or a game is fullscreen. Also quiets toasts (Notes) and Rampage
+    readonly property bool gaming: store.game || store.autoGame && Game.on
+    readonly property bool moving: store.motion && !store.ultra && !gaming
+    readonly property bool blurOn: store.blur && !store.ultra && !gaming
+    readonly property bool shadowOn: store.shadow && !store.ultra && !gaming
 
     // старт шелла: всё, кроме яркости (её крутят клавиши и OSD, перетирать на каждом запуске нельзя)
     function applyAll() {

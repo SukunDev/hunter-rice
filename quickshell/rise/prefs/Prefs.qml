@@ -1229,6 +1229,31 @@ PanelWindow {
                     Lb { visible: !PowerProfiles.hasPerformanceProfile; text: "no performance profile on this machine" }
                 }
             }
+            Card {
+                title: "game mode"
+                kanji: "狩"
+                width: 1048
+                Column {
+                    spacing: 14
+                    Row {
+                        spacing: 20
+                        Toggle { text: "auto in games"; on: root.r.autoGame; onFlip: root.r.autoGame = !root.r.autoGame }
+                        Toggle { text: "always on"; on: root.r.game; onFlip: root.r.game = !root.r.game }
+                    }
+                    Lb { text: "no motion, blur, shadows or gaps · toasts and rampage alerts wait · auto: while a game is fullscreen"; px: 10 }
+                }
+            }
+            Card {
+                visible: Charge.ok
+                title: "battery care"
+                kanji: "電池"
+                width: 1048
+                Row {
+                    spacing: 24
+                    Toggle { text: `charge to ${Charge.end}%`; on: Charge.on; onFlip: Charge.set(!Charge.on) }
+                    Lb { anchors.verticalCenter: parent.verticalCenter; text: Charge.start ? `stops at ${Charge.end}%, charges again below ${Charge.start}%` : `stops at ${Charge.end}%`; px: 10 }
+                }
+            }
         }
 
         // ---- INPUT: держишь клавишу — первая точка сразу, пауза delay, дальше rate в секунду; по живым кольцам ----
@@ -1310,8 +1335,12 @@ PanelWindow {
         // ---- IDLE: шкала минут без ввода. Точки тускнеют на каждом событии: бодр → заперт → экран погас → спит.
         // Метки тянутся вдоль, правее 60 — never ----
         Page {
+            id: idl
             k: 9
             caption: "idle · minutes without input · hypridle"
+            property bool bat: UPower.onBattery // which set the marks show, when there are two
+            readonly property string set: root.r.idleSplit && bat ? "Bat" : ""
+            function put(k, v) { root.r[k + set] = v; Rules.idle(); }
 
             Card {
                 title: "timeline"
@@ -1346,9 +1375,9 @@ PanelWindow {
                         }
                         Lb { x: 62 * 15 - width / 2; y: 272; text: "never"; px: 10 }
 
-                        Mark { id: lk; row: 0; label: "lock"; value: root.r.lockAfter; onMoved: v => { root.r.lockAfter = v; Rules.idle(); } }
-                        Mark { id: dpms; row: 1; label: "screen off"; value: root.r.dpmsAfter; onMoved: v => { root.r.dpmsAfter = v; Rules.idle(); } }
-                        Mark { id: zz; row: 2; label: Rules.hibernateOn ? "sleep · hibernate" : "sleep"; value: root.r.sleepAfter; onMoved: v => { root.r.sleepAfter = v; Rules.idle(); } }
+                        Mark { id: lk; row: 0; label: "lock"; value: root.r["lockAfter" + idl.set]; onMoved: v => idl.put("lockAfter", v) }
+                        Mark { id: dpms; row: 1; label: "screen off"; value: root.r["dpmsAfter" + idl.set]; onMoved: v => idl.put("dpmsAfter", v) }
+                        Mark { id: zz; row: 2; label: Rules.hibernateOn ? "sleep · hibernate" : "sleep"; value: root.r["sleepAfter" + idl.set]; onMoved: v => idl.put("sleepAfter", v) }
                     }
                     Row {
                         spacing: 26
@@ -1362,6 +1391,17 @@ PanelWindow {
                             }
                         }
                     }
+                }
+            }
+            Card {
+                visible: UPower.displayDevice.isLaptopBattery
+                title: "power source"
+                kanji: "電源"
+                width: 1032
+                Row {
+                    spacing: 24
+                    Toggle { text: "own times on battery"; on: root.r.idleSplit; onFlip: Rules.splitIdle(!root.r.idleSplit) }
+                    Pick { visible: root.r.idleSplit; label: "marks for"; opts: ["charger", "battery"]; cur: idl.bat ? 1 : 0; onPicked: i => idl.bat = i === 1 }
                 }
             }
             Card {

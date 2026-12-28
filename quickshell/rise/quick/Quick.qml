@@ -319,8 +319,8 @@ PanelWindow {
                                     width: 44
                                     height: 44
                                     radius: 10
-                                    color: Rules.store.game ? Theme.accent : Theme.s2
-                                    border { width: 1; color: Theme.fade(Theme.gold, Rules.store.game ? 0.8 : 0.18) }
+                                    color: Rules.gaming ? Theme.accent : Theme.s2
+                                    border { width: 1; color: Theme.fade(Theme.gold, Rules.gaming ? 0.8 : 0.18) }
                                     Behavior on color { ColorAnimation { duration: Theme.t } }
                                     Icon { anchors.centerIn: parent; text: "\u{F0297}"; font.pixelSize: 22; color: Theme.fg }
                                     TapHandler { onTapped: { root.pin(); Rules.store.game = !Rules.store.game; } }

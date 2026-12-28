@@ -62,6 +62,11 @@ Scope {
         }
     }
 
+    Connections {
+        target: Notes
+        function onCaughtUp(n) { root.push({ app: "hunt over", summary: `${n} notification${n === 1 ? "" : "s"} while you played`, body: "in Hunter's Kit", glyph: "\u{F0297}" }); }
+    }
+
     // ---- питание: зарядку включили/выдернули, зарядилась, садится (30% — предупредить, 15% — красным; подняты, т.к. батарея изношена). Плашкой в остров,
     // мимо истории уведомлений. armed — не на старте ----
     readonly property var bat: UPower.displayDevice

@@ -24,6 +24,9 @@
 | **Alt-Tab** | kartu jendela dengan thumbnail live, yang terbaru duluan; lepas Alt untuk fokus | `Alt` `Tab` |
 | **Quest Log** | to-do sebagai quest dengan cap QUEST CLEAR dan Hunter Rank (+50 per quest, +25 per sesi fokus) | `Super` `J` |
 | **Rampage alerts** | banner besar saat cpu sedang dikepung, suhunya panas, atau memori atau disk hampir penuh; bisa dimatikan di Options → Shell | |
+| **Hunter's Notes** | semua tombol dan fungsinya, dibaca dari compositor yang sedang jalan; ketik untuk mencari. Bind milikmu ikut tampil: beri `description = "Grup: fungsinya"` | `Super` `/` |
+| **Mode game** | tanpa animasi, blur, bayangan dan gap, notifikasi dan alert Rampage ditahan; otomatis saat game fullscreen, lalu diberi tahu berapa yang terlewat (Options → Power) | |
+| **Perawatan baterai** | berhenti mengisi di 80%, kalau laptopnya mendukung (Options → Power); waktu idle sendiri saat memakai baterai (Options → Idle) | |
 | **Window groups** | border kuningan (crimson kalau dikunci) dan groupbar berupa pill lembut, tab yang dipilih berwarna crimson | |
 | **Tombol laptop** | tombol volume, kecerahan dan media; mic-mute mematikan semua mikrofon, jadi LED di tombolnya menyala walau headset tercolok; tombol touchpad mematikan dan menyalakan touchpad (Hyprland, Sway) | baris `Fn` |
 

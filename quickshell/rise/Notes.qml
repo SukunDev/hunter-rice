@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.settings
 
 // уведомления: новое — остров сверху и вспышка Glyph, история — карточками в быстрых настройках
 Singleton {
@@ -12,6 +13,13 @@ Singleton {
     readonly property var times: JSON.parse(kept.times) // id → когда пришло: у Notification своего времени нет
     PersistentProperties { id: kept; reloadableId: "notes"; property string times: "{}" } // a string: objects don't survive a reload
     signal arrived(var n)
+    // game mode: toasts wait in the list; afterwards one says how many came
+    property int held: 0
+    signal caughtUp(int n)
+    Connections {
+        target: Rules
+        function onGamingChanged() { if (!Rules.gaming && root.held) { if (!Theme.state.dnd) root.caughtUp(root.held); root.held = 0; } }
+    }
 
     // прогресс долгих задач — hint value (notify-send -h int:value:64 …): нижняя полоса Glyph
     readonly property var task: list.slice().reverse().find(n => n.hints?.value !== undefined) ?? null
@@ -28,7 +36,9 @@ Singleton {
             const kept0 = {};
             for (const o of list) if (times[o.id]) kept0[o.id] = times[o.id];
             kept.times = JSON.stringify(Object.assign(kept0, { [n.id]: Date.now() }));
-            if (!Theme.state.dnd || n.urgency === NotificationUrgency.Critical) root.arrived(n);
+            if (n.urgency === NotificationUrgency.Critical) root.arrived(n);
+            else if (Rules.gaming) root.held++;
+            else if (!Theme.state.dnd) root.arrived(n);
         }
     }
 

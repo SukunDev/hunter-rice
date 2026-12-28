@@ -244,9 +244,9 @@ Singleton {
                                  "#4A506B", "#FF5C93", "#9FC79A", "#E2C27E", "#93B4E0", "#C080BE", "#97D6E4", "#E8E4D8"]
 
     function apply() {
-        // игровой режим (Rules.store.game) — поверх настроек, как ultra: рамка 1, без зазоров и скругления, tearing для
+        // игровой режим (Rules.gaming) — поверх настроек, как ultra: рамка 1, без зазоров и скругления, tearing для
         // окон с immediate (игры, hyprland/rules.lua). Вышли — свои значения вернутся, allow_tearing — false, как в general.lua
-        const r = Rules.store, g = r.game;
+        const r = Rules.store, g = Rules.gaming;
         // тень: в тёмной — мягкая чернильная, в светлой — мягкая чёрная. Цвета — hex без '#', 8 знаков с альфой
         Wm.applyLook({
             gapsIn: g ? 0 : r.gapsIn, gapsOut: g ? 0 : r.gapsOut, border: g ? 1 : r.border, tearing: g, rounding: g ? 0 : st.rounding,

@@ -4,16 +4,18 @@ import Quickshell.Wayland
 import qs
 import qs.components
 import qs.services
+import qs.settings
 
 // rise · sunbreak — Rampage alerts: when the machine is in real trouble, a great banner drops at the top centre like the
 // Rampage warning in Kamura — qurio frame, 百竜夜行 in brush (decoration), the trouble in plain English, a gong pulse.
 // Watches cpu load (sustained), cpu temperature, memory and disk. Each kind rests 5 minutes after it fires.
-// Click: open btop. Right-click / 7 s: dismiss. Options → SHELL → rampage alerts turns them off.
+// Click: open btop. Right-click / 7 s: dismiss. Options → SHELL → rampage alerts turns them off; game mode does too.
 Scope {
     id: root
 
+    readonly property bool armed: Theme.state.rampage && !Rules.gaming // a game is meant to load the machine
     // SysStats samples only while home or the deck is visible — keep a slow heartbeat for the alerts
-    Timer { interval: 8000; running: !SysStats.detailed; repeat: true; onTriggered: SysStats.sample() }
+    Timer { interval: 8000; running: root.armed && !SysStats.detailed; repeat: true; onTriggered: SysStats.sample() }
 
     property var last: ({})          // kind → when it last fired (ms)
     property int hot: 0              // consecutive hot cpu samples
@@ -28,13 +30,10 @@ Scope {
     Timer { id: hideT; interval: 7000; onTriggered: root.cur = null }
 
     // switched off: a banner on screen leaves, and the cpu count starts over
-    Connections {
-        target: Theme.state
-        function onRampageChanged() { root.hot = 0; if (!Theme.state.rampage) root.cur = null; }
-    }
+    onArmedChanged: { hot = 0; if (!armed) cur = null; }
     Connections {
         target: SysStats
-        enabled: Theme.state.rampage
+        enabled: root.armed
         function onCpuChanged() {
             root.hot = SysStats.cpu > 0.92 ? root.hot + 1 : 0;
             if (root.hot >= 3) root.fire("cpu", "Rampage incoming", `CPU under siege · ${Math.round(SysStats.cpu * 100)}% for a while`);
