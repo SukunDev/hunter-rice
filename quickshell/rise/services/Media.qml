@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
+import qs
 
 // активный плеер (играющий или первый) и текст песни из lrclib.net
 Singleton {
@@ -26,11 +27,14 @@ Singleton {
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
 
-    // позицию mpris надо опрашивать
+    // the position has to be polled; only while something on screen shows it (Home on an empty workspace, the open deck).
+    // Without this every tick animated the hidden gauges: full-screen repaints behind your windows for as long as music played
+    readonly property bool watched: Wm.focusedCount === 0 || Sys.deckOpen
     Timer {
-        running: root.playing
+        running: root.playing && root.watched
         interval: 500
         repeat: true
+        triggeredOnStart: true
         onTriggered: root.position = root.player?.position ?? 0
     }
 
