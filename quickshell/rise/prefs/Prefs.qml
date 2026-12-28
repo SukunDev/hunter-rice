@@ -599,9 +599,9 @@ PanelWindow {
         Page {
             id: bar
             k: 2
-            caption: `bar · ${Theme.state.bar.length} of ${Theme.bars.length} in the tray · ${onTop ? "top" : "left"} edge`
-            readonly property bool onTop: Theme.state.barAt === "top"
-            readonly property real step: onTop ? 104 : 68 // слот вдоль бара
+            caption: `bar · ${Theme.state.bar.length} of ${Theme.bars.length} in the tray · ${atTop ? "top" : "left"} edge`
+            readonly property bool atTop: Theme.state.barAt === "top"
+            readonly property real step: atTop ? 104 : 68 // слот вдоль бара
             property int cur: 0
             // тянут from (-1 — никого): d — сдвиг курсора вдоль бара в px макета, at — где он, to — куда встанет
             property int from: -1
@@ -610,20 +610,20 @@ PanelWindow {
             readonly property int to: Math.round((at - 10) / step)
 
             Grid {
-                columns: bar.onTop ? 1 : 2
+                columns: bar.atTop ? 1 : 2
                 columnSpacing: 14
                 rowSpacing: 14
 
                 Card {
                     title: "tray"
                     kanji: "帯"
-                    width: col.width + (bar.onTop ? 0 : 150) + 2 * padding
+                    width: col.width + (bar.atTop ? 0 : 150) + 2 * padding
                     Rectangle {
                         id: col
                         readonly property int n: Math.max(1, Theme.state.bar.length)
-                        width: bar.onTop ? n * 104 + 20 : 88
-                        height: bar.onTop ? 116 : n * 68 + 20
-                        radius: Theme.corner(bar.onTop ? 40 : 44)
+                        width: bar.atTop ? n * 104 + 20 : 88
+                        height: bar.atTop ? 116 : n * 68 + 20
+                        radius: Theme.corner(bar.atTop ? 40 : 44)
                         color: Theme.s1
                         border { width: 1; color: col.activeFocus ? Theme.gold : Theme.fade(Theme.gold, 0.25) }
                         Behavior on width { NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide } }
@@ -654,16 +654,16 @@ PanelWindow {
                                     enabled: !bd.active
                                     NumberAnimation { duration: Theme.t; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.glide }
                                 }
-                                x: bar.onTop ? pos : 0
-                                y: bar.onTop ? 0 : pos
-                                width: bar.onTop ? 104 : col.width
-                                height: bar.onTop ? col.height : 68
+                                x: bar.atTop ? pos : 0
+                                y: bar.atTop ? 0 : pos
+                                width: bar.atTop ? 104 : col.width
+                                height: bar.atTop ? col.height : 68
                                 z: bd.active ? 1 : 0
 
                                 Rectangle {
                                     id: bdot
                                     x: (parent.width - width) / 2
-                                    y: bar.onTop ? 18 : (parent.height - height) / 2
+                                    y: bar.atTop ? 18 : (parent.height - height) / 2
                                     width: 52
                                     height: 52
                                     radius: 26
@@ -673,8 +673,8 @@ PanelWindow {
                                     Icon { anchors.centerIn: parent; text: root.icons[bs.modelData] ?? ""; font.pixelSize: 22; color: bs.hot ? Theme.accentText : Theme.silver }
                                 }
                                 Lb {
-                                    x: bar.onTop ? (parent.width - width) / 2 : parent.width + 24
-                                    y: bar.onTop ? bdot.y + bdot.height + 10 : (parent.height - height) / 2
+                                    x: bar.atTop ? (parent.width - width) / 2 : parent.width + 24
+                                    y: bar.atTop ? bdot.y + bdot.height + 10 : (parent.height - height) / 2
                                     text: bs.modelData
                                     px: 10
                                     color: bs.on ? Theme.fg : Theme.grey
@@ -688,9 +688,9 @@ PanelWindow {
                                 DragHandler {
                                     id: bd
                                     target: null
-                                    xAxis.enabled: bar.onTop
-                                    yAxis.enabled: !bar.onTop
-                                    onActiveTranslationChanged: bar.d = (bar.onTop ? activeTranslation.x : activeTranslation.y) / Theme.s
+                                    xAxis.enabled: bar.atTop
+                                    yAxis.enabled: !bar.atTop
+                                    onActiveTranslationChanged: bar.d = (bar.atTop ? activeTranslation.x : activeTranslation.y) / Theme.s
                                     onActiveChanged: {
                                         if (active) {
                                             bar.cur = bs.index;
@@ -720,7 +720,7 @@ PanelWindow {
                         activeFocusOnTab: true
                         Keys.onPressed: e => {
                             if (e.key !== Qt.Key_Left && e.key !== Qt.Key_Right && e.key !== Qt.Key_Space && e.key !== Qt.Key_Return) return;
-                            Theme.state.barAt = bar.onTop ? "left" : "top";
+                            Theme.state.barAt = bar.atTop ? "left" : "top";
                             e.accepted = true;
                         }
                         Repeater {
@@ -728,7 +728,7 @@ PanelWindow {
                             Column {
                                 id: ed
                                 required property string modelData
-                                readonly property bool on: (modelData === "top") === bar.onTop
+                                readonly property bool on: (modelData === "top") === bar.atTop
                                 spacing: 10
                                 Rectangle {
                                     width: 200
@@ -755,7 +755,7 @@ PanelWindow {
                     }
                     Item { width: 1; height: 12 }
                     Toggle { width: 250; text: "window title"; on: Theme.state.barTitle; onFlip: Theme.state.barTitle = !Theme.state.barTitle }
-                    Lb { topPadding: 6; text: bar.onTop ? "left of the clock" : "above the clock"; px: 10 }
+                    Lb { topPadding: 6; text: bar.atTop ? "left of the clock" : "above the clock"; px: 10 }
                 }
                 Card {
                     title: "available"
@@ -1454,11 +1454,11 @@ PanelWindow {
         // бар у своего края: отступ 14 и толщина 64 — px макета, на экране они Theme.s логических
         Rectangle {
             readonly property real u: Theme.s * parent.k
-            readonly property bool onTop: Theme.state.barAt === "top"
+            readonly property bool atTop: Theme.state.barAt === "top"
             x: 14 * u
             y: 14 * u
-            width: onTop ? parent.width - 28 * u : 64 * u
-            height: onTop ? 64 * u : parent.height - 28 * u
+            width: atTop ? parent.width - 28 * u : 64 * u
+            height: atTop ? 64 * u : parent.height - 28 * u
             radius: Theme.corner(Math.min(width, height) / 2)
             color: Theme.s1
             border { width: 1; color: Theme.fade(Theme.gold, 0.35) }

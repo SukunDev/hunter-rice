@@ -1,0 +1,22 @@
+# Does the shell still load? tools/check.sh in an Arch container (quickshell and Qt as RISE's users have them).
+name: Check
+
+on:
+  push:
+    branches: [main]
+    paths: ["quickshell/**", "sddm/**", "bin/**", "install.sh", "tools/**", ".github/workflows/check.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 15
+    steps:
+      - run: pacman -Syu --noconfirm --needed git quickshell qt6-declarative qt6-svg labwc wlr-randr dbus jq curl procps-ng ttf-dejavu
+      - uses: actions/checkout@v5
+      - run: tools/check.sh

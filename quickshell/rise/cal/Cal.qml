@@ -44,12 +44,12 @@ PanelWindow {
     Stage {
         Panel {
             id: panel
-            readonly property bool onTop: Theme.state.barAt === "top"
+            readonly property bool atTop: Theme.state.barAt === "top"
             // top bar: the clock plate hangs to 86 px (bar is unscaled) — the tab (18 above the edge) sits just under its point.
             // Left bar: beside the bar pill (14 + 64) with a 14 gap, centred on the clock
-            readonly property real off: (onTop ? 112 / Theme.s : 92) - 24 * (1 - root.t)
-            x: onTop ? (parent.width - width) / 2 : off
-            y: onTop ? off : (parent.height - height) / 2
+            readonly property real off: (atTop ? 112 / Theme.s : 92) - 24 * (1 - root.t)
+            x: atTop ? (parent.width - width) / 2 : off
+            y: atTop ? off : (parent.height - height) / 2
             width: 480
             height: col.height + 30 + 24
             opacity: root.t
