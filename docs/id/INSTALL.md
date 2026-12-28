@@ -30,7 +30,8 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | `sway/` | `~/.config/sway` (hanya dengan `--sway`) |
 | `quickshell/rise/` | `~/.config/quickshell/rise` |
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
-| `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` di `~/.config` |
+| `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `cava/` `gtk-*/gtk.css` `qtengine.colors` di `~/.config`; `fish/rise.fish` di `~/.config/fish/conf.d`, kalau kamu pakai fish |
+| `quickshell/rise/term/btop/` | `~/.config/btop`: temanya link, `btop.conf` salinan milikmu sendiri |
 | `fonts/` | `~/.local/share/fonts/rise` |
 | `systemd/rise-update.*` | `~/.config/systemd/user` (cek rilis) |
 
@@ -40,7 +41,8 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 `rice start`, `rice restart`, `rice kill` dan `rice lock` mengontrol shell. `rice do <action>` menjalankan panel atau
 aksi apa pun (`rice do` menampilkan daftarnya: `overview`, `quick`, `settings`, `switchNext`…), jadi bind di compositor
 mana pun bisa menjangkau shell; di Hyprland, bind-nya pakai global (`shell:<action>`). Bind dan tweak Hyprland milikmu
-sendiri taruh di `~/.config/rise/user.lua`, dimuat paling akhir dan tidak pernah disentuh update. Shell menyimpan
+sendiri taruh di `~/.config/rise/user.lua`, dimuat paling akhir dan tidak pernah disentuh update;
+setelan kitty milikmu di `~/.config/rise/kitty-user.conf`. Shell menyimpan
 pengaturannya di `~/.config/rise/` (`rules.json`) dan `~/.local/state/rice/rise.json`, cache di `~/.cache/rise/`.
 
 > [!TIP]

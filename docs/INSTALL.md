@@ -30,7 +30,8 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 | `sway/` | `~/.config/sway` (only with `--sway`) |
 | `quickshell/rise/` | `~/.config/quickshell/rise` |
 | `bin/rice` | `~/.config/quickshell/rice/rice`, `~/.local/bin/rice` |
-| `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `btop/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config` |
+| `quickshell/rise/term/` | `kitty/` `qtengine/` `starship.toml` `fastfetch/` `cava/` `gtk-*/gtk.css` `qtengine.colors` in `~/.config`; `fish/rise.fish` in `~/.config/fish/conf.d`, if you use fish |
+| `quickshell/rise/term/btop/` | `~/.config/btop`: the theme is linked, `btop.conf` is a copy of your own |
 | `fonts/` | `~/.local/share/fonts/rise` |
 | `systemd/rise-update.*` | `~/.config/systemd/user` (the release check) |
 
@@ -40,7 +41,8 @@ git clone https://github.com/SukunDev/hunter-rice ~/Documents/hunter-rice
 `rice start`, `rice restart`, `rice kill` and `rice lock` control the shell. `rice do <action>` runs any panel or
 action (`rice do` lists them: `overview`, `quick`, `settings`, `switchNext`…), so the binds of any compositor can reach the
 shell; on Hyprland the binds use its globals (`shell:<action>`) instead. Your own Hyprland binds and tweaks go in
-`~/.config/rise/user.lua`, loaded last and never touched by updates. The shell keeps its settings in `~/.config/rise/`
+`~/.config/rise/user.lua`, loaded last and never touched by updates; your own kitty
+settings go in `~/.config/rise/kitty-user.conf`. The shell keeps its settings in `~/.config/rise/`
 (`rules.json`) and `~/.local/state/rice/rise.json`, caches in `~/.cache/rise/`.
 
 > [!TIP]

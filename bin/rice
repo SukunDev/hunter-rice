@@ -17,17 +17,33 @@ cur=rise # satu-satunya shell; tidak ada switch
 # запуск, открытые cava (USR1) и btop (USR2) перечитывают по сигналу, gtk — при смене темы (дёргаем туда-обратно),
 # qt (qtengine.colors из ~/.config/qtengine/config.json) — при следующем запуске. Настоящий файл (не ссылку) не трогаем
 term() {
-    for f in starship.toml fastfetch cava btop gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine.colors kitty qtengine; do
+    for f in starship.toml fastfetch cava gtk-3.0/gtk.css gtk-4.0/gtk.css qtengine.colors kitty qtengine; do
         [ -e "$q/$1/term/$f" ] || continue
         [ -L "$HOME/.config/$f" ] || [ ! -e "$HOME/.config/$f" ] || continue
         ln -sfn "$q/$1/term/$f" "$HOME/.config/$f"
     done
+    own_btop "$q/$1/term/btop"
+    # fish: the Guild Card (fastfetch) fits the window. Only where fish is used
+    [ -d "$HOME/.config/fish" ] && { mkdir -p "$HOME/.config/fish/conf.d"; ln -sfn "$q/$1/term/fish/rise.fish" "$HOME/.config/fish/conf.d/rise.fish"; }
     pkill -USR1 -x cava; pkill -USR2 -x btop
     folders "$1"
     g=org.gnome.desktop.interface
     t=$(gsettings get $g gtk-theme)
     gsettings set $g gtk-theme Adwaita; gsettings set $g gtk-theme "$t"
     gsettings set $g icon-theme Papirus-Dark; gsettings set $g icon-theme Rice
+}
+
+# btop saves its config on exit, so the folder is yours and only the theme is linked: a link to the whole folder had btop
+# writing into the repo, and `rice update` refuses to run over uncommitted changes. A folder of your own is left alone
+own_btop() {
+    d=$HOME/.config/btop
+    if [ -L "$d" ]; then
+        [ "$(readlink -f "$d")" = "$(readlink -f "$1")" ] || return 0
+        rm "$d"
+    elif [ -e "$d" ]; then return 0; fi
+    mkdir -p "$d/themes"
+    cp "$1/btop.conf" "$d/btop.conf"
+    ln -sfn "$1/themes/rise.theme" "$d/themes/rise.theme"
 }
 
 # папки в цвет шелла (term/folders: grey, carmine… — цвета Papirus): тема значков Rice поверх Papirus-Dark, где folder-*/user-*
@@ -83,6 +99,8 @@ own() {
     mkdir -p "$HOME/.config/rise"
     [ -e "$HOME/.config/rise/rules.json" ] || [ ! -e "$HOME/.config/demonshot/rules.json" ] ||
         cp "$HOME/.config/demonshot/rules.json" "$HOME/.config/rise/rules.json"
+    [ -e "$HOME/.config/rise/kitty-user.conf" ] ||
+        echo "# your kitty settings, loaded last by ~/.config/kitty/kitty.conf; updates never touch this file" > "$HOME/.config/rise/kitty-user.conf"
 }
 
 # rise: updates come as release tags (v1.2.3) on GitHub. By default check only notifies: a click on the toast, or

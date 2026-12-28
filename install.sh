@@ -63,6 +63,7 @@ case "${1:-}" in
     --remove)
         [ -x "$RICE" ] && [ "$("$RICE")" = rise ] && { say "stopping rise"; "$RICE" kill >/dev/null 2>&1 || true; }
         rm -f "$Q/rise" "$FONTS"
+        l="$HOME/.config/fish/conf.d/rise.fish"; [ -L "$l" ] && rm -f "$l"
         for l in "$RICE" "$BIN"; do [ -L "$l" ] && [ "$(readlink -f "$l")" = "$DIR/bin/rice" ] && rm -f "$l"; done
         systemctl --user disable --now rise-update.timer >/dev/null 2>&1 || true
         for u in rise-update.service rise-update.timer; do
