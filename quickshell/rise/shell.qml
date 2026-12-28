@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.components
 import qs.services
+import "auth"
 import "bar"
 import "buds"
 import "cal"
@@ -51,6 +52,7 @@ ShellRoot {
         function onWallRequested() { walls.call("open"); }
     }
     Glyph {}
+    Auth {}
     Rampage { id: rampage }
     Lazy { id: overview; component: Overview {} }
     Switcher { id: switcher }

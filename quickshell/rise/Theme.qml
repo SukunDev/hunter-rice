@@ -170,6 +170,7 @@ Singleton {
             property int paintAt: 0       // какой из тонов обоев
             property var tones: []        // тона обоев, их пишет квантайзер; пусто — серые обои или нет картинки
             property string variant: "tonalspot" // как тон обоев становится палитрой, id из schemes.js (VARIANTS)
+            property bool agent: false     // rise: the Guild Seal (auth/Auth) asks for admin passwords instead of polkit-gnome; Options → SHELL
             property bool rampage: true    // rise: Rampage alerts (cpu, heat, memory, disk); Options → SHELL
             property bool dnd: false  // новые не показываются, критические — всегда
             property int unread: 0    // для лока

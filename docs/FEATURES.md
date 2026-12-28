@@ -27,6 +27,7 @@
 | **Hunter's Notes** | every key and what it does, read from the running compositor; type to search. Your own binds show up too: give them `description = "Group: what it does"` | `Super` `/` |
 | **Game mode** | no motion, blur, shadows or gaps, and toasts and Rampage alerts wait; by itself while a game is fullscreen, with a count of what you missed afterwards (Options → Power) | |
 | **Battery care** | stop charging at 80%, where the laptop supports it (Options → Power); own idle times on battery (Options → Idle) | |
+| **Guild Seal** | the password dialog for admin rights, in the shell's style. Off until you turn it on in Options → Shell; polkit-gnome steps back in when it is off or the shell stops | |
 | **Window groups** | brass border (crimson when locked) and a groupbar of soft pills, the chosen tab in crimson | |
 | **Laptop keys** | volume, brightness and media keys; mic-mute mutes every microphone, so the key's LED lights even with a headset in; the touchpad key turns the touchpad off and on (Hyprland, Sway) | `Fn` row |
 

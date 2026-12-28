@@ -27,6 +27,7 @@
 | **Hunter's Notes** | semua tombol dan fungsinya, dibaca dari compositor yang sedang jalan; ketik untuk mencari. Bind milikmu ikut tampil: beri `description = "Grup: fungsinya"` | `Super` `/` |
 | **Mode game** | tanpa animasi, blur, bayangan dan gap, notifikasi dan alert Rampage ditahan; otomatis saat game fullscreen, lalu diberi tahu berapa yang terlewat (Options → Power) | |
 | **Perawatan baterai** | berhenti mengisi di 80%, kalau laptopnya mendukung (Options → Power); waktu idle sendiri saat memakai baterai (Options → Idle) | |
+| **Guild Seal** | dialog password untuk hak admin, bergaya shell ini. Mati sampai kamu menyalakannya di Options → Shell; polkit-gnome mengambil alih lagi saat fitur ini mati atau shell berhenti | |
 | **Window groups** | border kuningan (crimson kalau dikunci) dan groupbar berupa pill lembut, tab yang dipilih berwarna crimson | |
 | **Tombol laptop** | tombol volume, kecerahan dan media; mic-mute mematikan semua mikrofon, jadi LED di tombolnya menyala walau headset tercolok; tombol touchpad mematikan dan menyalakan touchpad (Hyprland, Sway) | baris `Fn` |
 

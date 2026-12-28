@@ -16,6 +16,8 @@ Singleton {
 
     // deck (панель снизу) открыта — SysStats нужен подробный опрос, как на пустом воркспейсе (Home)
     property bool deckOpen: false
+    // the password dialog (auth/Auth): off, starting, on, failed (another agent holds the session)
+    property string agentState: "off"
     // пикер обоев открыт — дом меняет обои сразу, без волны: её уже показал пикер
     property bool wallOpen: false
 
